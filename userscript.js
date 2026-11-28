@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         DealerBarraDeTarefas
-// @version      1.3.0
+// @version      1.3.1
 // @description  Dealer/Fluxo: barra de tarefas com as janelas abertas no DealerNet, atalhos de teclado, indicador de carregamento, notificação de novos fluxos e temas de cores (alfa).
 // @author       Igor Lima
 // @match        *://*/Portal/default.html*
@@ -69,7 +69,7 @@
 // "Tema Escuro"; o trecho abaixo é copiado de lá por extensao/build.py. Na extensão ele é um content script
 // próprio (dealer-tema.js) e este trecho não vai junto. As opções ficam em Configurações > Tema.
 // ==== Dealer/Tema (gerado a partir de ../Tema Escuro/dealer-tema.lib.js, não editar aqui) ====
-// Dealer/Tema 1.17.10 — biblioteca de temas de cores para o DealerNet Workflow.
+// Dealer/Tema 1.17.11 — biblioteca de temas de cores para o DealerNet Workflow.
 // Usada só embutida no Dealer/Fluxo (não é um userscript instalável sozinho). Fonte única: este arquivo,
 // copiado sem alterações para dentro do Dealer/Fluxo pelo build dele. Como integrar e a API
 // (window.DealerTema): INTEGRACAO-DEALER-FLUXO.md. Precisa rodar em document-start no Portal/default.html, no LoginAux.aspx (tela de login) e no wp_esqueciminhasenha.aspx.
@@ -108,7 +108,7 @@ function dealerTema(window, document) {
     if (document.__dealerTema || window.location.protocol === 'about:') return;
     document.__dealerTema = true;
 
-    const VERSAO = '1.17.10';
+    const VERSAO = '1.17.11';
     const CHAVE = 'DealerTema.config';
     const PREFIXO = 'dealer-tema';
 
@@ -151,6 +151,11 @@ function dealerTema(window, document) {
         + palmeira(120, 560, 440, 60, 1.15) + palmeira(330, 560, 300, -40, .85) + '</g></svg>';
       return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
     }
+
+    // Fonte de letreiro do esquema 'vice' (GTA VI): Anton (só latim), pesada e condensada, no lugar da Pricedown dos jogos
+    // (que não é livre). Embutida para não buscar nada fora do portal.
+    // Anton: Copyright (c) 2020, The Anton Project Authors. Licença SIL Open Font License 1.1 (permite embutir e redistribuir).
+    const FONTE_GTA = `@font-face{font-family:'DT Anton';font-style:normal;font-weight:400;font-display:swap;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}`;
 
     // Fonte do esquema 'cyberpunk': Rajdhani 600/700 (só latim), embutida para não buscar nada fora do portal.
     // Rajdhani: Copyright (c) 2014, Indian Type Foundry. Licença SIL Open Font License 1.1 (permite embutir e redistribuir).
@@ -213,22 +218,52 @@ function dealerTema(window, document) {
             fundo: '#1f1f28', superficie: '#2a2a37', elevado: '#363646', borda: '#54546d', apagado: '#8a8980', texto: '#dcd7ba',
             vermelho: '#e46876', laranja: '#ffa066', amarelo: '#e6c384', verde: '#98bb6c', ciano: '#7aa89f', azul: '#7e9cd8', magenta: '#957fb8' },
         // ---- especiais ----
+        // Esquemas ESPECIAIS (`especial: true`): temas inspirados em algo (jogos etc.) que vão além da troca de cores.
+        // Aparecem num grupo próprio ("Especiais") nos menus do Fluxo. Um esquema especial novo precisa de TUDO isto,
+        // não só de uma paleta (confira cada item no portal, com fotos, antes de dar por pronto):
+        //   1. Paleta completa aqui (com `escuro`), como os outros.
+        //   2. `extra(P, c, x)`: CSS próprio preso a html[data-dealer-tema-esquema="<id>"] (o motor põe esse atributo em
+        //      cada documento), cobrindo: fundo do portal (efeitos, ornamentos desenhados em código, sem imagem externa);
+        //      janelas (moldura, título, maximizada sem cantos), janelas de diálogo/popups do GeneXus; botões de texto
+        //      (.dt-texto, span.BaseRBtn input.BtnText, .btn.btn-default, .x-panel-btns), inclusive hover/foco/primário;
+        //      ícones (.dt-icone.dt-caixa); campos e foco; grades do GeneXus (table.WorkWith/Grid: cabeçalho, linhas,
+        //      linha sob o mouse) E do Ext (.x-grid3-*, ex. Tarefas na tela inicial); abas dos dois tipos (Ext x-tab-strip e
+        //      WWP span.SelectedTab/UnSelectedTab); barra do topo (.x-toolbar x-btn-over/pressed); menus, dicas (x-tip),
+        //      calendários, legendas/títulos de seção, avisos.
+        //   3. Fonte própria, se o visual pedir: embutida como data: URI (licença livre, aviso no comentário).
+        //   4. No Dealer/Fluxo (userscript.js): uma função css<Nome>() com a barra de tarefas (todos os preenchimentos dbte-*,
+        //      formatos dbtf-*, ativo, hover, Iniciar), menus do Fluxo, janela de Configurações (abas, rodapé), avisos,
+        //      busca no menu (#dnf-busca), botão da busca nas listas (#dnf-lupa), aviso "Aguarde" dos relatórios; e
+        //      registrar a função em ESTILOS_ESPECIAIS lá.
+        //   5. Testes de aparência (aparencia_botoes, tema) passando e fotos conferidas em mais de uma tela.
         // GTA VI (id 'vice'): pôr do sol neon da Flórida dos anos 80/2020 (inspirado no visual de GTA VI). Escuro, com o rosa-choque como
         // destaque (o papel "azul" é a cor de destaque do motor), laranja de pôr do sol e turquesa de Miami. O `extra`
         // acrescenta CSS que só um esquema assim usa: degradês de pôr do sol nos títulos e brilho neon.
-        'vice': { nome: 'GTA VI', escuro: true,
+        'vice': { nome: 'GTA VI', escuro: true, especial: true,
             fundo: '#1a0f2e', superficie: '#22143d', elevado: '#2d1a4f', borda: '#4b2d7a', apagado: '#a48cce', texto: '#fff0fa',
             vermelho: '#ff4d6d', laranja: '#ff8c42', amarelo: '#ffd23f', verde: '#46f2a6', ciano: '#2de2e6', azul: '#ff3ea5', magenta: '#b967ff',
-            extra: (P, c, x) => `
+            extra: (P, c, x) => { const A = "'DT Anton','Bebas Neue',Impact,'Arial Narrow',sans-serif";
+                // as três barras do HUD do jogo (rosa, ciano, roxo), de tamanhos diferentes
+                const HUD = 'linear-gradient(#ff3ea5,#ff3ea5) 0 0/100% 3px no-repeat,linear-gradient(#2de2e6,#2de2e6) 0 4px/72% 3px no-repeat,linear-gradient(#b967ff,#b967ff) 0 8px/48% 3px no-repeat';
+                const BR = '#ffffff', ESC = '#1a0f2e';   // seleção como nos menus do jogo: branco com texto escuro
+                return `
+${FONTE_GTA}
 html{background-image:${palmeirasSvg('#36195e', false)},${palmeirasSvg('#2c1550', true)},
   radial-gradient(120% 60% at 50% 115%,rgba(255,120,70,.2),transparent 60%),radial-gradient(80% 50% at 100% 0%,rgba(185,103,255,.10),transparent 60%)!important;
   background-repeat:no-repeat!important;background-position:left -40px bottom,right -40px bottom,0 0,0 0!important;
   background-size:auto min(80vh,640px),auto min(62vh,500px),100% 100%,100% 100%!important;background-attachment:fixed!important}
 body{background-color:transparent!important}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ff3ea5,#ff8c42)!important;border:2px solid ${c(P.fundo)}}
-/* títulos de janela: céu de pôr do sol (roxo -> rosa -> laranja) com letreiro neon */
-.x-window-tl{background-image:linear-gradient(90deg,#3a1760 0%,#8a2470 55%,#ff6a3d 100%)!important;border-bottom:0!important;box-shadow:0 2px 0 0 rgba(255,62,165,.55),0 4px 14px -4px rgba(255,62,165,.5)}
-.x-window-tl .x-window-header,.x-window-header-text{color:#fff!important;text-shadow:0 0 6px rgba(255,62,165,.9),0 0 1px #fff}
+/* títulos de janela: faixa escura com linha de pôr do sol embaixo, as três barras do HUD (vida, fôlego, foco: rosa,
+   ciano, roxo) e o título em letreiro pesado (Anton, no lugar da Pricedown) com o degradê do logo */
+.x-window-tl{background-image:linear-gradient(180deg,#2d1a4f,#1d1036)!important;border-bottom:0!important;
+  box-shadow:inset 0 -2px 0 0 transparent,0 2px 0 0 #ff3ea5,0 4px 14px -4px rgba(255,62,165,.55)}
+.x-window-tl::after{content:'';position:absolute;left:0;right:0;bottom:-2px;height:2px;background:linear-gradient(90deg,#2de2e6,#ff3ea5 45%,#ff8c42);pointer-events:none}
+.x-window-tl{position:relative}
+.x-window-header-text{font:400 15px/1.15 ${A}!important;letter-spacing:.035em;background:linear-gradient(90deg,#ff9ad5,#ff3ea5 45%,#ff8c42);
+  -webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 0 5px rgba(255,62,165,.55))}
+.x-window-header-text::before{content:'';display:inline-block;width:15px;height:11px;margin:0 8px 0 1px;vertical-align:-1px;
+  background:${HUD}}
 .x-window{box-shadow:0 0 0 1px #ff3ea566,0 10px 40px -8px rgba(255,62,165,.35)!important}
 /* barra de cima do portal e barras de ferramentas: faixa neon embaixo */
 .x-toolbar{box-shadow:inset 0 -2px 0 0 transparent;border-image:linear-gradient(90deg,#2de2e6,#ff3ea5,#ff8c42) 0 0 1 0!important;border-bottom-width:1px!important;border-bottom-style:solid!important}
@@ -260,19 +295,63 @@ tr:is(.FreeStyleGridOdd,.FreeStyleGridEven){background-color:transparent!importa
 /* títulos e destaques em neon */
 legend.ContornoTitle,.Title,.TextBlockHeader,#span_vGRUPOEMPRESA_NOME{color:#ffd1ec!important;text-shadow:0 0 8px rgba(255,62,165,.7)}
 a:hover{text-shadow:0 0 6px rgba(45,226,230,.7)}
-` },
+/* letreiros: legendas, títulos de painel e de seção */
+legend.ContornoTitle,.x-fieldset legend,.x-panel-header-text,.x-window-dlg .x-window-header-text{font:400 14px ${A}!important;letter-spacing:.04em}
+/* abas (Ext e WorkWithPlus): escuras; a selecionada como nos menus do jogo, branca com texto escuro e risco rosa */
+html ul.x-tab-strip-top{border-bottom:2px solid #ff3ea5!important;border-image:linear-gradient(90deg,#2de2e6,#ff3ea5 45%,#ff8c42) 0 0 1 0!important}
+html .x-tab-strip-top a.x-tab-right{border-radius:5px 5px 0 0!important;border:1px solid #4b2d7a!important;border-bottom:0!important;background:linear-gradient(180deg,#3b1d63,#26133f)!important}
+html .x-tab-strip-top .x-tab-strip-text{color:#e9d8ff!important;font:400 14px ${A}!important;letter-spacing:.05em;text-transform:uppercase}
+html .x-tab-strip-top li:is(.x-tab-strip-over,:hover):not(.x-tab-strip-active) a.x-tab-right{background:linear-gradient(180deg,#5b2486,#3a1659)!important;border-color:#ff3ea5!important}
+html .x-tab-strip-top li:is(.x-tab-strip-over,:hover):not(.x-tab-strip-active) .x-tab-strip-text{color:#fff!important}
+html .x-tab-strip-top li.x-tab-strip-active a.x-tab-right{background:${BR}!important;border-color:${BR}!important;box-shadow:inset 0 -3px 0 #ff3ea5,0 0 14px -4px rgba(255,62,165,.8)!important}
+html .x-tab-strip-top li.x-tab-strip-active .x-tab-strip-text{color:${ESC}!important}
+html span:is(.SelectedTab,.UnSelectedTab){border-radius:5px 5px 0 0!important;font:400 14px ${A}!important;letter-spacing:.05em;text-transform:uppercase}
+html span.UnSelectedTab{background:linear-gradient(180deg,#3b1d63,#26133f)!important;border-color:#4b2d7a!important;color:#e9d8ff!important}
+html span.UnSelectedTab:hover{background:linear-gradient(180deg,#5b2486,#3a1659)!important;border-color:#ff3ea5!important;color:#fff!important}
+html span.SelectedTab{background:${BR}!important;border-color:${BR}!important;color:${ESC}!important;box-shadow:inset 0 -3px 0 #ff3ea5!important}
+/* barra do topo: sob o mouse fica branca com texto escuro (seleção dos menus do jogo); menu aberto em pôr do sol */
+html .x-toolbar table.x-btn{border-radius:4px!important}
+html .x-toolbar table.x-btn-over{background:${BR}!important;box-shadow:0 0 12px -3px rgba(255,62,165,.8)!important}
+html .x-toolbar table.x-btn-over button.x-btn-text{color:${ESC}!important;text-shadow:none!important}
+html .x-toolbar table:is(.x-btn-menu-active,.x-btn-pressed){background:linear-gradient(100deg,#ff3ea5,#ff8c42)!important;box-shadow:0 4px 14px -4px rgba(255,62,165,.85)!important}
+html .x-toolbar table:is(.x-btn-menu-active,.x-btn-pressed) button.x-btn-text{color:#fff!important;text-shadow:0 1px 2px rgba(80,0,40,.45)!important}
+/* menus: item sob o mouse branco com texto escuro */
+html .x-menu{border-color:#ff3ea5!important;border-radius:6px;box-shadow:0 0 0 1px rgba(255,62,165,.2),0 12px 30px -8px rgba(255,62,165,.55)!important}
+html .x-menu-item-active a.x-menu-item{background:${BR}!important;border-color:${BR}!important;border-radius:3px!important}
+html .x-menu-item-active :is(a.x-menu-item,.x-menu-item-text){color:${ESC}!important;text-shadow:none!important}
+/* botões do título das janelas: rosa claro; sob o mouse brancos (fechar: vermelho) */
+html .x-tool{color:#ffd1ec!important;border-radius:3px!important}
+html .x-tool:hover,html .x-tool[class*="-over"]{color:${ESC}!important;background-color:${BR}!important;box-shadow:0 0 10px -2px rgba(255,62,165,.8)}
+html .x-tool.x-tool-close:hover,html .x-tool.x-tool-close-over{color:#fff!important;background-color:#ff4d6d!important}
+/* estrelas dos favoritos (barra de status) como as estrelas de procurado: brancas com contorno escuro */
+.W5Portal_Icon_BookmarkStar{color:rgba(255,255,255,.55)!important;filter:drop-shadow(0 0 .6px #000) drop-shadow(0 0 .6px #000) drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+.W5Portal_Icon_BookmarkStar:hover{color:#fff!important;filter:drop-shadow(0 0 .6px #000) drop-shadow(0 0 .6px #000) drop-shadow(0 0 6px rgba(255,62,165,.9))}
+/* grades do Ext (ex. Tarefas na tela inicial): cabeçalho com risco rosa, linha sob o mouse rosada, selecionada branca */
+.x-grid3-header{background:#22143d!important;box-shadow:inset 0 -2px 0 #ff3ea5}
+.x-grid3-hd-inner{color:#ffd1ec!important;font:400 13.5px ${A}!important;letter-spacing:.04em}
+table.WorkWith>*>tr>th,table.Grid>*>tr>th,th.WorkWithTitle,th.GridTitle{font-family:${A}!important;font-weight:400!important;font-size:13.5px!important;letter-spacing:.04em;color:#ffd1ec!important}
+.x-grid3-row-over{background:rgba(255,62,165,.14)!important}
+.x-grid3-row-selected{background:${BR}!important}
+.x-grid3-row-selected .x-grid3-cell-inner{color:${ESC}!important}
+table.WorkWith>*>tr:hover>td,table.Grid>*>tr:hover>td{background-color:rgba(255,62,165,.12)!important}
+/* campos: foco com brilho rosa (a rota do GPS) */
+:is(input[type=text],input[type=password],input:not([type]),select,textarea):focus{border-color:#ff3ea5!important;box-shadow:0 0 0 2px rgba(255,62,165,.3),0 0 12px -2px rgba(255,62,165,.6)!important;outline:none}
+/* dicas: cartão de mensagem do celular (canto bem arredondado, vidro escuro) */
+.x-tip{border-radius:14px!important;background:rgba(34,20,61,.94)!important;border:1px solid #4b2d7a!important;box-shadow:0 10px 30px -8px rgba(255,62,165,.55)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.x-tip .x-tip-header-text{font:400 13px ${A}!important;letter-spacing:.04em;color:#ffd1ec!important}
+` } },
         // Cyberpunk 2077 (id 'cyberpunk'): a interface do jogo é vermelho-salmão neon sobre quase preto, com ciano só no que
         // está sob o mouse ou em foco e amarelo em etiquetas pequenas. O `extra` dá as formas: contorno fino com um canto
         // cortado, cantoneiras nas janelas, títulos em caixa alta numa fonte condensada (embutida), régua de marcas nas bordas.
-        'cyberpunk': { nome: 'Cyberpunk 2077', escuro: true,
+        'cyberpunk': { nome: 'Cyberpunk 2077', escuro: true, especial: true,
             fundo: '#0b0d10', superficie: '#11141a', elevado: '#171b22', borda: '#4d2426', apagado: '#b46c66', texto: '#f3dcd8',
             vermelho: '#ff5f56', laranja: '#ff8f4a', amarelo: '#f3e600', verde: '#3fe08a', ciano: '#5ef6ff', azul: '#ff5f56', magenta: '#ff3b8d',
             extra: (P, c, x) => {
                 const R = '#ff5f56', RD = '#7a2f2d', RT = '#ff8a82', CY = '#5ef6ff', BG = '#0b0d10', ESC = '#0b0d10';
                 const F = "'DT Rajdhani','Bahnschrift SemiCondensed','Roboto Condensed','Arial Narrow',sans-serif";
-                const corte = n => `polygon(0 0,100% 0,100% calc(100% - ${n}px),calc(100% - ${n}px) 100%,0 100%)`;
+                const corte = n => `polygon(0 0,calc(100% + 1px) 0,calc(100% + 1px) calc(100% - ${n + 1}px),calc(100% - ${n + 1}px) calc(100% + 1px),0 calc(100% + 1px))`;   // +1px: com largura fracionária a borda direita não some
                 // o clip-path corta a borda junto com o canto: esta camada redesenha a borda na diagonal do corte
-                const corteTopo = n => `polygon(0 0,calc(100% - ${n}px) 0,100% ${n}px,100% 100%,0 100%)`;
+                const corteTopo = n => `polygon(0 0,calc(100% - ${n}px) 0,calc(100% + 1px) ${n + 1}px,calc(100% + 1px) calc(100% + 1px),0 calc(100% + 1px))`;
                 const quinaTopo = (cor, n) => `linear-gradient(to bottom left,transparent 50%,${cor} 50% calc(50% + 1.3px),transparent calc(50% + 1.3px)) right top/${n}px ${n}px no-repeat border-box`;
                 const quina = (cor, n) => `linear-gradient(to top left,transparent 50%,${cor} 50% calc(50% + 1.3px),transparent calc(50% + 1.3px)) right bottom/${n}px ${n}px no-repeat border-box`;
                 const cantoneiras = (cor, t) => [['top', 'left'], ['top', 'right'], ['bottom', 'left'], ['bottom', 'right']]
@@ -349,6 +428,10 @@ html .x-toolbar table.x-btn-over button.x-btn-text{color:${CY}!important}
 html .x-toolbar table:is(.x-btn-menu-active,.x-btn-pressed){background-color:rgba(255,95,86,.18)!important;box-shadow:inset 0 0 0 1px ${R},inset 0 -2px 0 ${R}!important}
 html .x-toolbar table:is(.x-btn-menu-active,.x-btn-pressed) button.x-btn-text{color:#ffe1de!important}
 html .x-toolbar table.x-btn-click{background-color:rgba(94,246,255,.16)!important}
+/* botões do título das janelas e painéis (minimizar, maximizar, fechar...): vermelho; ciano com moldura sob o mouse */
+html .x-tool{color:${RT}!important;border-radius:0!important}
+html .x-tool:hover,html .x-tool[class*="-over"]{color:${CY}!important;background-color:rgba(94,246,255,.1)!important;box-shadow:inset 0 0 0 1px ${CY},0 0 8px -2px rgba(94,246,255,.7)}
+html .x-tool.x-tool-close:hover,html .x-tool.x-tool-close-over{color:${BG}!important;background-color:${R}!important;box-shadow:0 0 8px -2px rgba(255,95,86,.9)}
 /* abas (as do Ext, ex. telas de visualizar, e as do WorkWithPlus): canto de cima cortado, ciano sob o mouse, a ativa vermelha */
 html ul.x-tab-strip-top{border-bottom:1px solid ${R}!important}
 html .x-tab-strip-top a.x-tab-right{border-radius:0!important;border:1px solid ${RD}!important;border-bottom:0!important;background:${quinaTopo(RD, 7)},#0e1014!important;clip-path:${corteTopo(7)}}
@@ -751,6 +834,7 @@ div.calendar tbody td.day{border-radius:0!important}
         caminhao: '<path d="M2 6h11v10H2zM13 9h4l4 4v3h-8z"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
         planilha: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 11h6v7H9zM9 14.5h6M12 11v7"/>',
         pdf: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 17v-4h1.5a1.5 1.5 0 0 1 0 3H9"/>',
+        txt: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><text x="12" y="17.8" text-anchor="middle" textLength="8.8" lengthAdjust="spacingAndGlyphs" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="7.6" fill="currentColor" stroke="none">TXT</text>',
         word: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M8.5 12l1.2 5 1.3-3.5 1.3 3.5 1.2-5"/>',
         calendarioRelogio: '<path d="M11 21H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M3 10h16M8 3v4M14 3v4"/><circle cx="17" cy="17" r="4.5"/><path d="M17 15v2l1.3 1"/>',
         envelopes: '<rect x="2" y="7" width="16" height="12" rx="2"/><path d="M2 9l8 5 8-5M6 4h14a2 2 0 0 1 2 2v9"/>',
@@ -1312,6 +1396,7 @@ div.calendar tbody td.day{border-radius:0!important}
         icoexcel: ['planilha', 'verde', { titulo: 'Excel' }],
         icomaladireta: ['malaDireta', 'verde', { titulo: 'Mala direta (Excel detalhado)' }],
         icoword: ['word', 'azul', { titulo: 'Word' }],
+        icotxt: ['txt', 'laranja', { titulo: 'TXT' }],
         icopdf: ['pdf', 'vermelho', { titulo: 'PDF' }],
         icoprint1: ['imprimir', 'ciano', { titulo: 'Imprimir' }],
         imglogin: ['usuarios', 'azul', { max: 72 }],
@@ -1427,7 +1512,8 @@ div.calendar tbody td.day{border-radius:0!important}
         deleterow: ['lixeira', 'vermelho', { titulo: 'Remover linha' }],
         // Filtro Seleção
         actionalterar: ['atualizar', 'verde', { titulo: 'Atualizar' }],
-        icocancelar: ['limparFiltro', 'vermelho', { titulo: 'Limpar Filtro' }],
+        // nas grades (ex. Notas Fiscais da OS) é cancelar/excluir a linha (lixeira); no Filtro Seleção, "limpar o filtro"
+        icocancelar: ['lixeira', 'vermelho', { titulo: 'Cancelar', variantes: [['table.tbfiltroselecaosel *, table.tbfiltroselecaonormal *, [title^="Limpar" i]', { icone: 'limparFiltro', titulo: 'Limpar Filtro' }]] }],
         whitefirst: ['primeira', null, { titulo: 'Remover todos', caixa: true }],
         whiteprevious: ['anterior', null, { titulo: 'Remover selecionado', caixa: true }],
         whitenext: ['proxima', null, { titulo: 'Adicionar selecionado', caixa: true }],
@@ -1828,10 +1914,26 @@ div.calendar tbody td.day{border-radius:0!important}
         }, 1500);
     }
 
+    // A mesma imagem com sentidos diferentes conforme o lugar: `variantes: [[seletor, mudanças], ...]`. Cada variante
+    // vira um objeto fixo (guardado na regra) para continuar servindo de identidade em px.__regra.
+    function regraNoLugar(el, regra) {
+        if (!regra || !regra.variantes) return regra;
+        for (let i = 0; i < regra.variantes.length; i++) {
+            const v = regra.variantes[i];
+            let ok = false;
+            try { ok = el.matches(v[0]); } catch (e) { /* seletor inválido */ }
+            if (ok) {
+                const cache = regra.__variantes || (regra.__variantes = []);   // por regra: a variante "D" (desativada) tem a sua
+                return cache[i] || (cache[i] = Object.assign({}, regra, v[1], { variantes: null, __variantes: null }));
+            }
+        }
+        return regra;
+    }
+
     function trocarImagem(el) {
         if (!trad || !trocarImagens || el.hasAttribute('data-dealer-tema')) return;
         if (el.tagName === 'INPUT' && el.type !== 'image') return;
-        const regra = regraDe(el.getAttribute('src'));
+        const regra = regraNoLugar(el, regraDe(el.getAttribute('src')));
         if (!regra || regra.generico) anotarSemIcone(el, regra);
         let px = proxyDe.get(el);
         if (px && (px.__regra !== regra || px.parentNode !== el.parentNode)) { desfazerProxy(el); px = null; }
@@ -2461,7 +2563,9 @@ span.SelectedTab a,span.UnSelectedTab a{color:inherit!important;text-decoration:
 /* bandeira do Brasil (idioma): desenho fixo, nas cores da bandeira em qualquer tema */
 .dt-bandeira-br,button.x-btn-text[style*="Portuguese.gif"]::before{background:url("${BANDEIRA_BR}") center/contain no-repeat}
 .dt-bandeira-br{display:inline-block;width:20px;height:14px;vertical-align:middle}
-.x-menu-item .dt-bandeira-br{margin-right:5px}
+/* no menu, o ícone trocado ocupa o lugar do original (absoluto na margem esquerda do item), sem empurrar o texto */
+.x-menu-item{position:relative}
+.x-menu-item>.dt-img{position:absolute!important;left:3px;top:50%;transform:translateY(-50%);margin:0!important}
 button.x-btn-text[style*="Portuguese.gif"]{background-image:none!important;position:relative}
 button.x-btn-text[style*="Portuguese.gif"]::before{content:'';position:absolute;left:50%;top:50%;width:18px;height:13px;margin:-6.5px 0 0 -9px}
 .dt-oculto-site{outline:1px dashed ${c(P.vermelho)};outline-offset:1px;opacity:.5}
@@ -3183,7 +3287,7 @@ li:has(.W5Portal_Icon_Logout) + li img.x-menu-item-icon.W5Portal_Icon_Logout{${m
         window.DealerTema = Object.freeze({
             versao: VERSAO,
             // [{ id, nome, escuro }] na ordem para mostrar (escuros, depois claros)
-            esquemas: () => Object.keys(ESQUEMAS).map(id => ({ id, nome: ESQUEMAS[id].nome, escuro: !!ESQUEMAS[id].escuro })),
+            esquemas: () => Object.keys(ESQUEMAS).map(id => ({ id, nome: ESQUEMAS[id].nome, escuro: !!ESQUEMAS[id].escuro, especial: !!ESQUEMAS[id].especial })),
             // { tema: 'off' | 'auto' | id, claro: id, escuro: id, imagens: bool, debug: bool, ocultos: bool,
             //   fonte: 'original' | id de fontes(), tamanho: % do original (80–150) }
             config: () => Object.assign({}, lerConfig()),
@@ -3268,7 +3372,7 @@ dealerTema(window, document);
     window.__dealerFluxoCarregado = true;
 
     const NOME_EXIBICAO = 'Dealer/Fluxo';
-    const VERSAO_FLUXO = '1.3.0';                // igual ao @version do cabeçalho (o build confere)
+    const VERSAO_FLUXO = '1.3.1';                // igual ao @version do cabeçalho (o build confere)
     const CONTATO = 'igor.lima@grupogr7.com.br';
     const NOME_SCRIPT = 'Dealer/Fluxo';
     const CHAVE_CONFIG = 'DealerBarraDeTarefas.config';
@@ -3800,6 +3904,13 @@ dealerTema(window, document);
         const reflexo = 'linear-gradient(105deg, rgba(255,255,255,0) 40%, rgba(255,255,255,.35) 50%, rgba(255,255,255,0) 60%)';
         const foco = '0 0 0 2px rgba(255,62,165,.3), 0 0 12px -2px rgba(255,62,165,.6)';
         const campos = ':is(input[type=text], input[type=number], input:not([type]), select, textarea)';
+        // GTA VI: letreiro pesado (Anton, embutida pelo Dealer/Tema no lugar da Pricedown) e seleção como nos menus do
+        // jogo, branca com texto escuro (com o risco do pôr do sol embaixo)
+        const A = "'DT Anton', 'Bebas Neue', Impact, 'Arial Narrow', sans-serif";
+        const letreiro = `font-family: ${A}; font-weight: 400; letter-spacing: .04em;`;
+        const selecao = 'linear-gradient(90deg, #ff3ea5, #ff8c42) left bottom / 100% 3px no-repeat, #ffffff';
+        const ESC = '#1a0f2e';
+        const cartao = 'rgba(45,26,79,.9)';   // cartões de mensagem do celular do jogo: vidro escuro bem arredondado
         return `
 /* ---- Barra de tarefas (e a prévia da aba Barra) ---- */
 ${V} { color: #ff3ea5; }   /* contorno dos formatos recortados (currentColor) */
@@ -3817,15 +3928,15 @@ ${V}.dbte-contorno button:not(.ativo):hover, ${V}.dbte-plano button:not(.ativo):
 ${V}.dbth-sublinhar button:not(.ativo):hover { box-shadow: inset 0 -2px 0 #ff3ea5, ${brilhoAceso}; }
 ${V}.dbth-reflexo button:not(.ativo):hover { background: ${reflexo} padding-box, ${vidroAceso};
     background-size: 250% 100%, 100% 100%, 100% 100%; animation: barraTarefasReflexo .7s ease-out; }
-/* janela ativa: cheia com o pôr do sol */
-${V} button.ativo { background: ${porDoSol}; border-color: rgba(255,255,255,.14); color: #ffffff; text-shadow: ${textoDestaque}; box-shadow: ${brilhoDestaque}; }
+/* janela ativa: como o item escolhido nos menus do jogo, branca com texto escuro e o risco do pôr do sol */
+${V} button.ativo { background: ${selecao}; border-color: #ffffff; color: ${ESC}; text-shadow: none; box-shadow: ${brilhoDestaque}; }
 ${V} button.ativo:hover { box-shadow: 0 6px 22px -4px rgba(255,120,80,.9); }
-${V}.dbth-reflexo button.ativo:hover { background: ${reflexo}, ${porDoSol}; background-size: 250% 100%, 100% 100%; animation: barraTarefasReflexo .7s ease-out; }
+${V}.dbth-reflexo button.ativo:hover { background: ${reflexo}, ${selecao}; background-size: 250% 100%, 100% 3px, 100% 100%; animation: barraTarefasReflexo .7s ease-out; }
 ${V}.dbte-relevo button.ativo { box-shadow: inset 0 2px 4px rgba(80,0,40,.55), ${brilhoDestaque}; }
 ${V}.dbta-linha button.ativo { box-shadow: inset 0 -3px 0 #2de2e6, ${brilhoDestaque}; }
 ${V}.dbta-sublinhado button.ativo { background: ${vidro}; color: #ffffff; text-shadow: none; font-weight: bold; box-shadow: inset 0 -3px 0 #ff3ea5, ${brilho}; }
 ${V}.dbta-sublinhado:is(.dbte-plano, .dbte-contorno) button.ativo { background: transparent; }
-${V}.dbta-invertido button.ativo { background: #ffd1ec; border-color: #ffd1ec; color: #3a1760; text-shadow: none; }
+${V}.dbta-invertido button.ativo { background: ${porDoSol}; border-color: rgba(255,255,255,.14); color: #ffffff; text-shadow: ${textoDestaque}; }
 ${V}.dbta-aceso button.ativo { box-shadow: 0 0 0 1px #ff3ea5, 0 0 10px 2px #ff3ea5, 0 0 18px 2px rgba(255,140,66,.6); text-shadow: 0 0 4px rgba(255,255,255,.9); }
 ${V}.dbta-levantado button.ativo { box-shadow: 0 3px 0 #8a2470, 0 6px 14px -4px rgba(255,62,165,.7); }
 /* terminou de carregar em segundo plano: verde-neon (o ✔ e o negrito continuam, não depende só da cor) */
@@ -3840,25 +3951,25 @@ ${H} .dbtPreviaFundo { border-color: #4b2d7a; border-radius: 6px; }
 
 /* ---- Menus (engrenagem, clique direito, sino) ---- */
 ${H} .x-menu { border-color: #ff3ea5 !important; box-shadow: 0 0 0 1px rgba(255,62,165,.2), 0 12px 30px -8px rgba(255,62,165,.55); }
-${H} .x-menu-item-active { background-image: linear-gradient(100deg, rgba(255,62,165,.4), rgba(255,140,66,.28)) !important; border-color: #ff3ea5 !important; }
-${H} .x-menu-item-active .x-menu-item-text { color: #ffffff !important; text-shadow: 0 0 6px rgba(255,62,165,.9); }
+${H} .x-menu-item-active a.x-menu-item { background: #ffffff !important; border-color: #ffffff !important; border-radius: 3px !important; }
+${H} .x-menu-item-active :is(a.x-menu-item, .x-menu-item-text) { color: ${ESC} !important; text-shadow: none; }
 ${H} .x-menu-item-icon.dbt-ico { background-color: #ff8fd0 !important; }
-${H} .x-menu-item-active .x-menu-item-icon.dbt-ico { background-color: #ffffff !important; }
-${H} .barraTarefasMenuTitulo { color: #ffd1ec; border-bottom-color: #4b2d7a; text-shadow: 0 0 8px rgba(255,62,165,.7); }
-${H} .dbtMenuGrupo { color: #2de2e6; }
+${H} .x-menu-item-active .x-menu-item-icon.dbt-ico { background-color: #ff3ea5 !important; }
+${H} .barraTarefasMenuTitulo { color: #ffd1ec; border-bottom-color: #4b2d7a; text-shadow: 0 0 8px rgba(255,62,165,.7); ${letreiro} font-size: 14px; }
+${H} .dbtMenuGrupo { color: #2de2e6; ${letreiro} }
 ${H} .x-tool.x-tool-dbt-inicio { color: #ffd1ec; }
 ${H} .x-tool.x-tool-dbt-inicio-over { color: #ffffff; text-shadow: 0 0 6px rgba(255,62,165,.9); }
 
 /* ---- Janelas de configurações e tutoriais ---- */
 ${H} .barraTarefasConfig fieldset { border-color: #4b2d7a; border-radius: 8px; box-shadow: 0 6px 18px -12px rgba(255,62,165,.6); }
-${H} .barraTarefasConfig legend, ${H} .barraTarefasTutorial h3 { color: #ffd1ec; text-shadow: 0 0 8px rgba(255,62,165,.7); }
+${H} .barraTarefasConfig legend, ${H} .barraTarefasTutorial h3 { color: #ffd1ec; text-shadow: 0 0 8px rgba(255,62,165,.7); ${letreiro} font-size: 14px; }
 ${H} .barraTarefasConfig .dbtAbas { border-bottom: 1px solid #ff3ea5; border-image: linear-gradient(90deg, #2de2e6, #ff3ea5, #ff8c42) 0 0 1 0; }
-${H} .barraTarefasConfig .dbtAba { background: linear-gradient(180deg, #3b1d63, #26133f); border-color: #4b2d7a; color: #e9d8ff; }
+${H} .barraTarefasConfig .dbtAba { background: linear-gradient(180deg, #3b1d63, #26133f); border-color: #4b2d7a; color: #e9d8ff; ${letreiro} font-size: 13.5px; text-transform: uppercase; }
 ${H} .barraTarefasConfig .dbtAba:hover { background: linear-gradient(180deg, #5b2486, #3a1659); color: #ffffff; filter: none; box-shadow: 0 -2px 10px -4px rgba(255,62,165,.7); }
-${H} .barraTarefasConfig .dbtAba.ativa { background: ${porDoSol}; border-color: #ff3ea5; color: #ffffff; text-shadow: ${textoDestaque};
+${H} .barraTarefasConfig .dbtAba.ativa { background: ${selecao}; border-color: #ffffff; color: ${ESC}; text-shadow: none;
     box-shadow: 0 -2px 14px -4px rgba(255,62,165,.85); }
 ${H} .barraTarefasConfig .dbtAbaIco { background-color: #ff8fd0; }
-${H} .barraTarefasConfig .dbtAba.ativa .dbtAbaIco { background-color: #ffffff; }
+${H} .barraTarefasConfig .dbtAba.ativa .dbtAbaIco { background-color: #ff3ea5; }
 ${H} .barraTarefasConfig.dbtBuscando .dbtAbas .dbtAba.ativa { background: linear-gradient(180deg, #3b1d63, #26133f); border-color: #4b2d7a;
     color: #e9d8ff; text-shadow: none; box-shadow: none; }
 ${H} .barraTarefasConfig.dbtBuscando .dbtAbas .dbtAba.ativa .dbtAbaIco { background-color: #ff8fd0; }
@@ -3880,6 +3991,7 @@ ${H} .barraTarefasConfig .dbtSobreNome { background: ${porDoSol}; -webkit-backgr
 ${H} .barraTarefasConfig .dbtAvisoAlfa { background: rgba(255,140,66,.12); border-left-color: #ff8c42; color: #ffd9bd; }
 ${H} .barraTarefasConfig :is(.dbtAvisoDepuracao, .dbtAvisoVolume) { background: rgba(255,77,109,.12); border-left-color: #ff4d6d; color: #ffc2cf; }
 ${H} .barraTarefasTutorial .dbtAviso { background: rgba(255,210,63,.1); border-color: #ffd23f; border-radius: 6px; color: #fff0fa; }
+${H} .barraTarefasTutorial .dbtAviso.dbtAvisoLocal { background: rgba(45,226,230,.08); border-color: #2de2e6; }
 ${H} .barraTarefasTutorial kbd { background: #2d1a4f; border-color: #ff3ea5 #ff3ea5 #ff8c42; color: #fff0fa; box-shadow: 0 0 6px -2px rgba(255,62,165,.7); }
 ${H} .barraTarefasTutorial i.fa { color: #ff6cbd; }
 /* botões do rodapé (Salvar, Cancelar...) e das caixas de mensagem; o principal (Salvar) cheio com o pôr do sol */
@@ -3894,10 +4006,14 @@ ${H} .barraTarefasJanela .x-panel-fbar .x-btn.dbtPrimario button { color: #fffff
 ${H} .barraTarefasJanela .x-panel-fbar .x-btn.dbtPrimario.x-btn-over { filter: brightness(1.1) saturate(1.1); box-shadow: 0 6px 22px -4px rgba(255,120,80,.9); }
 
 /* ---- Aviso de novos fluxos ---- */
-${H} .barraTarefasNotificacao { border: 1px solid transparent; border-left-width: 5px; border-right: none; border-radius: 8px 0 0 8px; color: #fff0fa;
-    background: linear-gradient(180deg, #2d1a4f, #22143d) padding-box, linear-gradient(180deg, #ff3ea5, #ff8c42) border-box;
-    box-shadow: 0 0 0 1px rgba(255,62,165,.2), 0 12px 32px -8px rgba(255,62,165,.6); }
-${H} .barraTarefasNotificacao strong { color: #ffd1ec; text-shadow: 0 0 8px rgba(255,62,165,.75); }
+/* como as mensagens que chegam no celular do jogo: cartão de vidro escuro bem arredondado, ícone do app redondo */
+${H} .barraTarefasNotificacao { border: 1px solid rgba(255,255,255,.1); border-right: none; border-radius: 18px 0 0 18px; color: #fff0fa;
+    background: ${cartao}; -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3);
+    box-shadow: 0 0 0 1px rgba(255,62,165,.18), 0 14px 36px -8px rgba(255,62,165,.6); }
+${H} .barraTarefasNotificacao strong { color: #ffffff; text-shadow: none; ${letreiro} font-size: 15px; font-weight: 400; }
+${H} .barraTarefasNotificacao strong i.fa { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px;
+    margin-right: 8px; border-radius: 50%; background: ${porDoSol}; color: #ffffff; font-size: 12px; vertical-align: -2px;
+    box-shadow: 0 0 10px -2px rgba(255,62,165,.8); }
 ${H} .barraTarefasNotificacao .dbtTempo, ${H} .barraTarefasNotificacao .dbtFechar { color: #a48cce; }
 ${H} .barraTarefasNotificacao .dbtFechar:hover { color: #ffffff; background: #ff4d6d; }
 ${H} .barraTarefasNotificacao .dbtLinhaFluxo:hover { color: #2de2e6; text-shadow: 0 0 6px rgba(45,226,230,.7); }
@@ -3919,9 +4035,9 @@ ${H} #dbtBuscaMenu .dbtBuscaMenuRodape { background-color: #1a0f2e; border-top-c
 
 /* ---- Avisos das telas (dentro de cada tela) ---- */
 ${H} span.ErrorViewer>div { background-color: rgba(255,77,109,.14); border-left-color: #ff4d6d; color: #fff0fa !important; }
-${H} #dnf-aviso { border: 1px solid transparent; border-left-width: 4px; color: #fff0fa;
-    background: linear-gradient(180deg, #2d1a4f, #22143d) padding-box, linear-gradient(160deg, #ff4d6d, #ff3ea5 55%, #ff8c42) border-box;
-    box-shadow: 0 0 0 1px rgba(255,77,109,.25), 0 16px 48px -10px rgba(255,62,165,.65); }
+${H} #dnf-aviso { border: 1px solid rgba(255,77,109,.45); border-radius: 18px; color: #fff0fa;
+    background: ${cartao}; -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3);
+    box-shadow: 0 0 0 1px rgba(255,77,109,.2), 0 16px 48px -10px rgba(255,62,165,.65); }
 ${H} #dnf-aviso svg, ${H} #dnf-aviso-pilula svg { color: #ff4d6d; filter: drop-shadow(0 0 4px rgba(255,77,109,.8)); }
 ${H} #dnf-aviso .dnf-acoes { border-left-color: #4b2d7a; }
 ${H} #dnf-aviso .dnf-acoes button { border-color: transparent; border-radius: 6px; background: ${vidro}; color: #fff0fa; box-shadow: ${brilho}; }
@@ -3965,9 +4081,16 @@ ${H} #dnf-lupa:hover { background: ${porDoSol}; filter: brightness(1.12) saturat
         const brilhoCiano = '0 0 12px -4px rgba(94,246,255,.8)';
         const reflexo = 'linear-gradient(105deg, rgba(94,246,255,0) 40%, rgba(94,246,255,.35) 50%, rgba(94,246,255,0) 60%)';
         const foco = `0 0 0 1px ${CY}, 0 0 12px -2px rgba(94,246,255,.6)`;
-        const corte = n => `polygon(0 0,100% 0,100% calc(100% - ${n}px),calc(100% - ${n}px) 100%,0 100%)`;
+        const corte = n => `polygon(0 0,calc(100% + 1px) 0,calc(100% + 1px) calc(100% - ${n + 1}px),calc(100% - ${n + 1}px) calc(100% + 1px),0 calc(100% + 1px))`;   // +1px: com largura fracionária a borda direita não some
         // o clip-path corta a borda junto com o canto: esta camada redesenha a borda na diagonal do corte
         const quina = (cor, n) => `linear-gradient(to top left, transparent 50%, ${cor} 50% calc(50% + 1.3px), transparent calc(50% + 1.3px)) right bottom / ${n}px ${n}px no-repeat border-box`;
+        // canto de cima à direita (abas, como no site; botões da barra de tarefas)
+        const corteTopo = n => `polygon(0 0, calc(100% - ${n}px) 0, calc(100% + 1px) ${n + 1}px, calc(100% + 1px) calc(100% + 1px), 0 calc(100% + 1px))`;
+        const quinaTopo = (cor, n) => `linear-gradient(to bottom left, transparent 50%, ${cor} 50% calc(50% + 1.3px), transparent calc(50% + 1.3px)) right top / ${n}px ${n}px no-repeat border-box`;
+        // corte em cima à direita que deixa passar o brilho em volta (o clip-path normal apagaria o box-shadow de fora)
+        const corteTopoComBrilho = (n, m = 12) => `polygon(-${m}px -${m}px, calc(100% - ${n + m}px) -${m}px, calc(100% + ${m}px) ${n + m}px, calc(100% + ${m}px) calc(100% + ${m}px), -${m}px calc(100% + ${m}px))`;
+        // formatos sem recorte próprio (reto, arredondado, pílula, folha, aba): ganham o corte em cima à direita
+        const semForma = ':not(.dbtf-chanfrado):not(.dbtf-seta):not(.dbtf-divisa):not(.dbtf-pontas):not(.dbtf-etiqueta):not(.dbtf-inclinado):not(.dbtf-circulo)';
         const campos = ':is(input[type=text], input[type=number], input:not([type]), select, textarea)';
         const letreiro = `font-family: ${F}; font-weight: 700; text-transform: uppercase; letter-spacing: .07em;`;
         return `
@@ -4003,7 +4126,19 @@ ${V}.dbtf-circulo button.concluido { box-shadow: inset 0 0 0 2px ${VE}, 0 0 10px
 /* botão Iniciar: vermelho cheio; nos formatos sem doca, com o canto cortado */
 ${V} button.dbtIniciar { background: ${R}; border-color: ${R}; color: ${BG}; }
 ${V} button.dbtIniciar:hover { background: ${CY}; border-color: ${CY}; color: ${BG}; }
-${V}:not(.dbtf-divisa):not(.dbtf-inclinado):not(.dbtf-etiqueta):not(.dbtf-pontas):not(.dbtf-circulo):not(.dbtf-seta):not(.dbtf-chanfrado) button.dbtIniciar { clip-path: ${corte(8)}; }
+/* canto cortado em cima à direita (o ::after redesenha a borda na diagonal, na cor de --dbt-cp-quina) */
+${V}${semForma} button { border-radius: 0; clip-path: ${corteTopoComBrilho(8)}; --dbt-cp-quina: ${RD}; }
+${V}${semForma} button::after { content: ''; position: absolute; top: -1px; right: -1px; width: 8px; height: 8px; pointer-events: none;
+    background: linear-gradient(to bottom left, transparent 50%, var(--dbt-cp-quina) 50% calc(50% + 1.3px), transparent calc(50% + 1.3px)); }
+${V}${semForma}.dbte-contorno button { --dbt-cp-quina: ${R}; }
+${V}${semForma}.dbte-vidro button { --dbt-cp-quina: rgba(255,95,86,.45); }
+${V}${semForma}.dbte-plano button { --dbt-cp-quina: transparent; }
+${V}${semForma} button:not(.ativo):hover { --dbt-cp-quina: ${CY}; }
+${V}${semForma} :is(button.ativo, button.dbtIniciar) { --dbt-cp-quina: ${R}; }
+${V}${semForma} button.dbtIniciar:hover { --dbt-cp-quina: ${CY}; }
+${V}${semForma}.dbta-sublinhado button.ativo { --dbt-cp-quina: ${RD}; }
+${V}${semForma}.dbta-invertido button.ativo { --dbt-cp-quina: #ffd8d4; }
+${V}.dbtf-aba button::after { top: 0; }
 ${V}:is(.dbtf-divisa, .dbtf-inclinado, .dbtf-etiqueta, .dbtf-pontas) button.dbtIniciar { background: linear-gradient(90deg, #2a0f11, #7a1f1c 60%, ${R}); color: #ffffff; box-shadow: none; }
 ${V}::before { background-color: #2a0f11; background-image: linear-gradient(90deg, #2a0f11, #7a1f1c 60%, ${R}); }
 ${H} .dbtPreviaFundo { border-color: ${RD}; border-radius: 0; }
@@ -4019,14 +4154,15 @@ ${H} .x-tool.x-tool-dbt-inicio-over { color: ${CY}; }
 /* ---- Janelas de configurações e tutoriais ---- */
 ${H} .barraTarefasConfig fieldset { border-color: ${RD}; border-radius: 0; }
 ${H} .barraTarefasConfig legend, ${H} .barraTarefasTutorial h3 { color: ${R}; ${letreiro} letter-spacing: .1em; }
+/* abas como as do site (Ext e WWP no esquema): canto de cima à direita cortado, sem borda embaixo, apoiadas na linha */
 ${H} .barraTarefasConfig .dbtAbas { border-bottom: 1px solid ${R}; }
-${H} .barraTarefasConfig .dbtAba { background: ${quina(RD, 7)}, transparent; border-color: ${RD}; border-radius: 0; color: ${RT}; clip-path: ${corte(7)}; ${letreiro} }
-${H} .barraTarefasConfig .dbtAba:hover { background: ${quina(CY, 7)}, ${placaAcesa}; border-color: ${CY}; color: ${CY}; filter: none; box-shadow: none; }
+${H} .barraTarefasConfig .dbtAba { background: ${quinaTopo(RD, 7)}, #0e1014; border-color: ${RD}; border-bottom-width: 0; margin-bottom: 0; border-radius: 0; color: ${RT}; clip-path: ${corteTopo(7)}; ${letreiro} }
+${H} .barraTarefasConfig .dbtAba:hover { background: ${quinaTopo(CY, 7)}, rgba(94,246,255,.08); border-color: ${CY}; color: ${CY}; filter: none; box-shadow: none; }
 ${H} .barraTarefasConfig .dbtAba:hover .dbtAbaIco { background-color: ${CY}; }
 ${H} .barraTarefasConfig .dbtAba.ativa { background: ${R}; border-color: ${R}; color: ${BG}; box-shadow: none; }
 ${H} .barraTarefasConfig .dbtAbaIco { background-color: ${RT}; }
 ${H} .barraTarefasConfig .dbtAba.ativa .dbtAbaIco { background-color: ${BG}; }
-${H} .barraTarefasConfig.dbtBuscando .dbtAbas .dbtAba.ativa { background: ${quina(RD, 7)}, transparent; border-color: ${RD}; color: ${RT}; }
+${H} .barraTarefasConfig.dbtBuscando .dbtAbas .dbtAba.ativa { background: ${quinaTopo(RD, 7)}, #0e1014; border-color: ${RD}; color: ${RT}; }
 ${H} .barraTarefasConfig.dbtBuscando .dbtAbas .dbtAba.ativa .dbtAbaIco { background-color: ${RT}; }
 ${H} .barraTarefasConfig.dbtBuscando .dbtAbaPainel::before { color: ${R}; border-bottom-color: ${R}; ${letreiro} }
 ${H} ::highlight(dbt-busca-config) { background-color: ${YE}; color: ${BG}; }
@@ -4044,6 +4180,7 @@ ${H} .barraTarefasConfig .dbtSobreNome { color: ${R}; ${letreiro} text-shadow: 0
 ${H} .barraTarefasConfig .dbtAvisoAlfa { background: rgba(243,230,0,.08); border-left-color: ${YE}; color: #fff7a8; }
 ${H} .barraTarefasConfig :is(.dbtAvisoDepuracao, .dbtAvisoVolume) { background: rgba(255,95,86,.12); border-left-color: ${R}; color: #ffc9c4; }
 ${H} .barraTarefasTutorial .dbtAviso { background: rgba(243,230,0,.08); border-color: ${YE}; border-radius: 0; color: #f3dcd8; }
+${H} .barraTarefasTutorial .dbtAviso.dbtAvisoLocal { background: rgba(94,246,255,.06); border-color: ${CY}; }
 ${H} .barraTarefasTutorial kbd { background: #171b22; border-color: ${R}; border-radius: 0; color: #ffe1de; box-shadow: none; }
 ${H} .barraTarefasTutorial i.fa { color: ${R}; }
 /* botões do rodapé (Salvar, Cancelar...) e das caixas de mensagem; o principal (Salvar) vermelho cheio */
@@ -4109,14 +4246,28 @@ ${H} #dnf-lupa:hover { background: ${CY}; }
 `;
     }
 
-    // Põe a folha dos esquemas especiais ("GTA VI", "Cyberpunk 2077") num documento (o portal ou uma tela), uma vez só.
-    // Cada regra fica presa ao seu html[data-dealer-tema-esquema=...], então as duas podem estar sempre presentes.
+    // Esquemas ESPECIAIS do Dealer/Tema (`especial: true` no ESQUEMAS da lib; grupo "Especiais" nos menus): não são só
+    // paleta. Cada um tem aqui a sua função com o visual das partes do Fluxo (barra de tarefas em todos os
+    // preenchimentos/formatos, menus, Configurações, avisos, busca no menu, lupa das listas, "Aguarde"), e o CSS `extra`
+    // dele na lib cobre o portal (janelas, botões, grades GeneXus e Ext, abas dos dois tipos, barra do topo...).
+    // A lista completa do que um especial precisa está no comentário "---- especiais ----" do dealer-tema.lib.js.
+    const ESTILOS_ESPECIAIS = { vice: cssVice, cyberpunk: cssCyberpunk };
+
+    // Põe a folha dos esquemas especiais num documento (o portal ou uma tela), uma vez só.
+    // Cada regra fica presa ao seu html[data-dealer-tema-esquema=...], então todas podem estar sempre presentes.
+    let especiaisConferidos = false;
     function estiloEspeciais(doc) {
         if (!doc || doc.getElementById('dbt-especiais-css')) return;
+        const T = !especiaisConferidos && apiTema();
+        if (T) {
+            especiaisConferidos = true;
+            const faltando = T.esquemas().filter(e => e.especial && !ESTILOS_ESPECIAIS[e.id]).map(e => e.id);
+            if (faltando.length) console.warn(`[${NOME_EXIBICAO}] esquema especial sem visual do Fluxo em ESTILOS_ESPECIAIS:`, faltando.join(', '));
+        }
         const el = doc.createElement('style');
         el.id = 'dbt-especiais-css';
         el.setAttribute('data-dealer-tema', '');   // marcado antes de entrar: o tema não traduz estas cores
-        el.textContent = cssVice() + cssCyberpunk();
+        el.textContent = Object.keys(ESTILOS_ESPECIAIS).map(id => ESTILOS_ESPECIAIS[id]()).join('');
         (doc.head || doc.documentElement).appendChild(el);
     }
 
@@ -4335,6 +4486,7 @@ ${H} #dnf-lupa:hover { background: ${CY}; }
             .barraTarefasTutorial .dbtAviso {
                 background: #fff7d6; border: 1px solid #e0b400; padding: 8px 10px; margin-bottom: 10px;
             }
+            .barraTarefasTutorial .dbtAviso.dbtAvisoLocal { background: #e8f4ec; border-color: #5aa66a; }
             .barraTarefasTutorial kbd {
                 border: 1px solid #bbb; border-bottom-width: 2px; border-radius: 3px; padding: 0 4px;
                 background: #f7f7f7; font: 11px arial;
@@ -4685,6 +4837,9 @@ ${H} #dnf-lupa:hover { background: ${CY}; }
 
         // Busca nas listas de opções (<select>) com muitas opções
         instalarBuscaListas(doc);
+
+        // "Aguarde / Relatório sendo gerado..." dos relatórios: visual novo e sai quando o relatório chega
+        instalarAguarde(doc);
 
         // Impressão da OS: documentos marcados abrem em janelas em vez de baixar
         instalarDocumentosOS(win, doc);
@@ -5247,6 +5402,12 @@ ${H} #dnf-lupa:hover { background: ${CY}; }
                 de extensões do navegador), recarregue a página e tente fazer a mesma coisa de novo. Se o problema sumir,
                 ele é causado pelo ${NOME_EXIBICAO}, e não pelo DealerNet.
             </div>
+            <div class="dbtAviso dbtAvisoLocal">
+                <b>Só neste computador:</b> o ${NOME_EXIBICAO} não muda nada para a empresa e não altera nada no banco de dados
+                do DealerNet. Tudo o que ele faz (barra de tarefas, temas, buscas, configurações) acontece só no navegador
+                deste computador, onde a extensão está instalada. Os outros usuários e computadores continuam vendo o
+                DealerNet como sempre.
+            </div>
             <h3>O que ele faz</h3>
             <ul>
                 <li>Barra de tarefas no rodapé com as janelas abertas: clique para alternar, arraste para reordenar,
@@ -5367,7 +5528,8 @@ ${H} #dnf-lupa:hover { background: ${CY}; }
         const c = T.config(), esquemas = T.esquemas();
         const html = Ext.util.Format.htmlEncode;
         const op = (id, nome, sel) => `<option value="${html(id)}"${id === sel ? ' selected' : ''}>${html(nome)}</option>`;
-        const escuros = esquemas.filter(e => e.escuro), claros = esquemas.filter(e => !e.escuro);
+        const comuns = esquemas.filter(e => !e.especial), especiais = esquemas.filter(e => e.especial);
+        const escuros = comuns.filter(e => e.escuro), claros = comuns.filter(e => !e.escuro);
         const grupo = (titulo, lista, sel) => lista.length ? `<optgroup label="${titulo}">${lista.map(e => op(e.id, e.nome, sel)).join('')}</optgroup>` : '';
         const caixa = (nome, marcado) => `<input type="checkbox" name="${nome}" ${marcado ? 'checked' : ''}>`;
         const liberado = temaLiberado();
@@ -5406,11 +5568,11 @@ ${H} #dnf-lupa:hover { background: ${CY}; }
                     <table>
                         <tr><td>Tema</td>
                             <td><select name="temaEsquema" class="dbtSelectTema">${op('off', 'Original (sem tema)', c.tema)}${op('auto', 'Automático (segue o sistema)', c.tema)}
-                                ${grupo('Escuros', escuros, c.tema)}${grupo('Claros', claros, c.tema)}</select></td></tr>
+                                ${grupo('Escuros', escuros, c.tema)}${grupo('Claros', claros, c.tema)}${grupo('Especiais', especiais, c.tema)}</select></td></tr>
                         <tr class="dbtTemaAuto"><td>... tema claro no automático</td>
-                            <td><select name="temaClaro" class="dbtSelectTema">${claros.map(e => op(e.id, e.nome, c.claro)).join('')}</select></td></tr>
+                            <td><select name="temaClaro" class="dbtSelectTema">${grupo('Claros', claros, c.claro)}${grupo('Especiais', especiais.filter(e => !e.escuro), c.claro)}</select></td></tr>
                         <tr class="dbtTemaAuto"><td>... tema escuro no automático</td>
-                            <td><select name="temaEscuro" class="dbtSelectTema">${escuros.map(e => op(e.id, e.nome, c.escuro)).join('')}</select></td></tr>
+                            <td><select name="temaEscuro" class="dbtSelectTema">${grupo('Escuros', escuros, c.escuro)}${grupo('Especiais', especiais.filter(e => e.escuro), c.escuro)}</select></td></tr>
                         <tr><td>Trocar as imagens do site por botões e ícones</td>
                             <td>${caixa('temaImagens', c.imagens)}</td></tr>
                         <tr><td>Enviar automaticamente as imagens sem ícone, para ajudar a completar o tema (opcional; só com as
@@ -5542,8 +5704,9 @@ ${H} #dnf-lupa:hover { background: ${CY}; }
                 items: [
                     opcao('off', 'Original (sem tema)'),
                     opcao('auto', 'Automático (segue o sistema)'),
-                    '-', grupo('Escuros'), ...esquemas.filter(e => e.escuro).map(e => opcao(e.id, e.nome)),
-                    '-', grupo('Claros'), ...esquemas.filter(e => !e.escuro).map(e => opcao(e.id, e.nome)),
+                    '-', grupo('Escuros'), ...esquemas.filter(e => e.escuro && !e.especial).map(e => opcao(e.id, e.nome)),
+                    '-', grupo('Claros'), ...esquemas.filter(e => !e.escuro && !e.especial).map(e => opcao(e.id, e.nome)),
+                    ...(esquemas.some(e => e.especial) ? ['-', grupo('Especiais'), ...esquemas.filter(e => e.especial).map(e => opcao(e.id, e.nome))] : []),
                     '-', item('Opções do tema...', 'configuracoes', () => abrirConfiguracoes('tema'))
                 ]
             }
@@ -6766,6 +6929,146 @@ span.ErrorViewer>div{display:block!important;margin:4px 0!important;padding:6px 
     // <select> e dispara o "change", como na lista normal. Desligado (config.buscaListas), é a lista do navegador.
     // As cores ficam direto nas propriedades (sem variáveis CSS), como no aviso flutuante, por causa do Dealer/Tema.
     // ---------------------------------------------------------------------------------------------
+
+    // ---------------------------------------------------------------------------------------------
+    // Aviso "Aguarde" dos relatórios
+    // ---------------------------------------------------------------------------------------------
+    // O wp_reportingservices.aspx mostra um aviso do GeneXus (gxui.Message: #msg-div > div.msg) "Aguarde / Relatório
+    // sendo gerado e será exibido em breve..." que entra pelo canto de cima, por cima dos botões de download, e fica
+    // um tempo fixo (o tempo para de contar enquanto o mouse está em cima), mesmo com o relatório já na tela.
+    // Aqui o aviso do site some e, no lugar, a área do relatório fica esmaecida com uma janela "Aguarde" no meio
+    // (marcação de janela do Ext, para o Dealer/Tema vestir igual às outras janelas em cada esquema). A barra de ícones
+    // fica de fora do véu: dá para ver e passar o mouse nos botões enquanto espera. Tudo sai assim que a tela termina
+    // de carregar (mesmo critério do indicador da barra de tarefas). Cores literais: o Dealer/Tema traduz.
+    const AGUARDE_MINIMO = 600;    // ms na tela, para não piscar quando o relatório chega na hora
+    const CSS_AGUARDE = `
+#msg-div .msg[data-dnf-aguarde] { display: none !important; }
+#dnf-aguarde {
+    position: absolute; z-index: 20000; display: flex; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, .72); backdrop-filter: blur(1.5px) grayscale(.4);
+    opacity: 0; transition: opacity .2s ease;
+}
+#dnf-aguarde.dnf-visivel { opacity: 1; }
+#dnf-aguarde.dnf-saindo { opacity: 0; pointer-events: none; transition-duration: .25s; }
+#dnf-aguarde .x-window {
+    position: relative !important; width: 360px; max-width: calc(100% - 32px); visibility: visible !important;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, .22), 0 2px 8px rgba(0, 0, 0, .1);
+    transform: translateY(6px) scale(.98); transition: transform .2s ease;
+}
+#dnf-aguarde.dnf-visivel .x-window { transform: none; }
+#dnf-aguarde .x-window-header { cursor: default !important; }
+#dnf-aguarde .x-window-body {
+    display: flex; align-items: center; gap: 14px; padding: 16px 18px !important; height: auto !important;
+    background: #ffffff; color: #444444; font: 12px/1.5 "Segoe UI", Arial, Helvetica, sans-serif;
+}
+#dnf-aguarde .dnf-giro {
+    flex: none; width: 26px; height: 26px; border-radius: 50%; box-sizing: border-box;
+    border: 3px solid #d5dde8; border-top-color: #3b73b9; animation: dnf-aguarde-giro .8s linear infinite;
+}
+/* sem Dealer/Tema: as imagens da moldura de janela do Ext não carregam nesta tela; moldura própria, no estilo do portal */
+html:not([data-dealer-tema-esquema]) #dnf-aguarde .x-window {
+    background: #ffffff; border: 1px solid #a9b8cc; border-radius: 6px; overflow: hidden; padding: 0;
+}
+html:not([data-dealer-tema-esquema]) #dnf-aguarde :is(.x-window-tl, .x-window-tr, .x-window-tc, .x-window-ml, .x-window-mr, .x-window-mc, .x-window-bl, .x-window-br, .x-window-bc) {
+    background: none !important; padding: 0 !important; margin: 0 !important; border: 0 !important; height: auto !important;
+}
+html:not([data-dealer-tema-esquema]) #dnf-aguarde .x-window-header {
+    padding: 7px 12px !important; background: linear-gradient(#f7f7f7, #e4e4e4); border-bottom: 1px solid #c9c9c9;
+    font: bold 12px Arial, Helvetica, sans-serif; color: #333333;
+}
+html:not([data-dealer-tema-esquema]) #dnf-aguarde .x-window-body { border: 0 !important; }
+@keyframes dnf-aguarde-giro { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+    #dnf-aguarde .dnf-giro { animation-duration: 2.4s; }
+    #dnf-aguarde, #dnf-aguarde .x-window { transition: none; }
+}
+`;
+
+    // Área que o véu cobre: o iframe do relatório (o maior da tela) ou, antes dele existir, tudo abaixo da barra de ícones
+    function areaRelatorio(doc) {
+        let melhor = null, maior = 0;
+        doc.querySelectorAll('iframe').forEach(f => {
+            const r = f.getBoundingClientRect();
+            if (r.width * r.height > maior) { maior = r.width * r.height; melhor = r; }
+        });
+        const vw = doc.documentElement.clientWidth, vh = doc.documentElement.clientHeight;
+        if (melhor && maior > vw * vh * 0.25) return { x: melhor.left, y: melhor.top, w: melhor.width, h: Math.min(melhor.height, vh - melhor.top) };
+        let topo = 0;
+        doc.querySelectorAll('input[type="image" i], img[onclick], .dt-img').forEach(el => {
+            const r = el.getBoundingClientRect();
+            if (r.height && r.top < 120) topo = Math.max(topo, r.bottom + 4);
+        });
+        return { x: 0, y: topo, w: vw, h: vh - topo };
+    }
+
+    function criarAguarde(doc, titulo, texto) {
+        const el = (tag, cls, filhos) => {
+            const e = doc.createElement(tag);
+            if (cls) e.className = cls;
+            (filhos || []).forEach(f => e.appendChild(typeof f === 'string' ? doc.createTextNode(f) : f));
+            return e;
+        };
+        const corpo = el('div', 'x-window-body', [el('div', 'dnf-giro'), el('div', 'dnf-texto', [texto || titulo])]);
+        const cabecalho = el('div', 'x-window-header x-unselectable', [el('span', 'x-window-header-text', [titulo])]);
+        const janela = el('div', 'x-window dnf-aguarde-janela', [
+            el('div', 'x-window-tl', [el('div', 'x-window-tr', [el('div', 'x-window-tc', [cabecalho])])]),
+            el('div', 'x-window-bwrap', [
+                el('div', 'x-window-ml', [el('div', 'x-window-mr', [el('div', 'x-window-mc', [corpo])])]),
+                el('div', 'x-window-bl x-panel-nofooter', [el('div', 'x-window-br', [el('div', 'x-window-bc')])])
+            ])
+        ]);
+        janela.setAttribute('role', 'alertdialog');
+        janela.setAttribute('aria-busy', 'true');
+        const veu = el('div', '', [janela]);
+        veu.id = 'dnf-aguarde';
+        return veu;
+    }
+
+    function instalarAguarde(doc) {
+        if (!doc || doc.__dnfAguarde || !doc.documentElement) return;
+        doc.__dnfAguarde = true;
+        const win = doc.defaultView;
+        const procurar = () => {
+            const caixa = doc.getElementById('msg-div');
+            if (!caixa) return;
+            caixa.querySelectorAll('div.msg:not([data-dnf-aguarde])').forEach(m => {
+                const h3 = m.querySelector('h3');
+                if (!h3 || !/^\s*aguarde\b/i.test(h3.textContent)) return;
+                if (!doc.getElementById('dnf-aguarde-css')) {
+                    const estilo = doc.createElement('style');
+                    estilo.id = 'dnf-aguarde-css';
+                    estilo.textContent = CSS_AGUARDE;
+                    (doc.head || doc.documentElement).appendChild(estilo);
+                }
+                m.setAttribute('data-dnf-aguarde', '');
+                if (doc.getElementById('dnf-aguarde')) return;   // já há uma espera na tela
+                const titulo = h3.textContent.trim();
+                const texto = (m.querySelector('.x-box-mc') || m).textContent.replace(titulo, '').trim();
+                const veu = criarAguarde(doc, titulo, texto);
+                const posicionar = () => {
+                    const a = areaRelatorio(doc);
+                    const sx = win.scrollX || 0, sy = win.scrollY || 0;
+                    Object.assign(veu.style, { left: (a.x + sx) + 'px', top: (a.y + sy) + 'px', width: a.w + 'px', height: Math.max(a.h, 120) + 'px' });
+                };
+                posicionar();
+                doc.body.appendChild(veu);
+                win.requestAnimationFrame(() => veu.classList.add('dnf-visivel'));
+                const inicio = Date.now();
+                const tela = win.frameElement;
+                const timer = win.setInterval(() => {
+                    if (!veu.isConnected) { win.clearInterval(timer); return; }
+                    posicionar();
+                    if (Date.now() - inicio < AGUARDE_MINIMO) return;
+                    if (tela && iframeCarregando(tela)) return;
+                    win.clearInterval(timer);
+                    veu.classList.add('dnf-saindo');
+                    win.setTimeout(() => veu.remove(), 300);
+                }, 200);
+            });
+        };
+        procurar();
+        new win.MutationObserver(procurar).observe(doc.documentElement, { childList: true, subtree: true });
+    }
 
     const CSS_BUSCA_LISTA = `
 #dnf-busca{position:fixed;z-index:2147483001;display:flex;flex-direction:column;box-sizing:border-box;

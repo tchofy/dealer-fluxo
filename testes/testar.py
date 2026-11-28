@@ -1737,6 +1737,11 @@ def relatorio(p):
         p.latencia(0)
     verificar(p.js(f"""() => !!document.querySelector('#{janela} iframe').contentDocument.querySelector('iframe')
         .contentWindow.location.href.includes('reportingservices')"""), "o relatório não carregou na janela")
+    # O aviso "Aguarde" do site (quando aparece) sai assim que o relatório chega, sem esperar o tempo fixo dele
+    p.esperar_js(f"""() => {{ const d = document.querySelector('#{janela} iframe').contentDocument;
+        const v = d.getElementById('dnf-aguarde');
+        return [...d.querySelectorAll('#msg-div .msg')].every(m => m.hasAttribute('data-dnf-aguarde')) && (!v || v.classList.contains('dnf-saindo')); }}""",
+                 2000, "o aviso 'Aguarde' continuou na tela depois que o relatório carregou")
     p.botao(janela).click()
     p.esperar(300)
     verificar("concluido" not in p.classes_botao(janela), "o ✔ não sumiu ao voltar para a janela do relatório")
