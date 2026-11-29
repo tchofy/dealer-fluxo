@@ -43,9 +43,9 @@ Confira cada item no portal, com fotos, antes de dar por pronto.
 4. **`fluxo.js`**: `function css<Nome>()` com todo o CSS preso a `html[data-dealer-tema-esquema="<id>"]`, cobrindo a
    barra de tarefas (todos os preenchimentos `dbte-*`, formatos `dbtf-*`, ativo, hover, Iniciar), os menus do Fluxo,
    a janela de configurações (abas, rodapé), os avisos, a busca no menu (`#dnf-busca`), o botão da busca nas listas
-   (`#dnf-lupa`), o aviso "Aguarde" dos relatórios e a tela de boas-vindas. A folha entra sempre (portal e cada
-   tela), por isso o seletor do esquema em todas as regras.
-5. **Testes** de aparência (`aparencia_botoes`, `tema`) passando e cada parte conferida no portal, em mais de um
+   (`#dnf-lupa`), o aviso "Aguarde" dos relatórios e a tela de boas-vindas. O Fluxo só põe a folha nos documentos
+   com o esquema ativo (e a troca quando ele muda), mas o seletor do esquema continua em todas as regras.
+5. **Testes** de aparência (`aparencia_botoes`, `tema`, `especiais`) passando e cada parte conferida no portal, em mais de um
    tamanho de tela.
 
 ## O que o build confere
@@ -66,6 +66,7 @@ O build não confere se ficou bonito nem se cobre todos os estados: isso é com 
 
 1. Copie `_modelo/` para uma pasta com o id (minúsculas, ex. `src/temas-especiais/neon/`) e troque `<id>`, `<Nome>`
    e `<ID>` nos arquivos. Pastas que começam com `_` ficam de fora do build.
+   Se o especial não for o último, ajuste a `ordem` (posição no grupo "Especiais" dos menus).
 2. Preencha a paleta, o `extra` e o `css<Nome>()` seguindo a lista acima, olhando os especiais que já existem.
 3. `python3 extensao/build.py`: ele diz o que ainda falta.
 4. Rode os testes e confira no portal, em mais de um tamanho de tela.

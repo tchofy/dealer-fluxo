@@ -7,22 +7,45 @@
     // abaixo com { <id>: <funcaoFluxo> } de cada especial.json.
     const ESTILOS_ESPECIAIS = { /* @especiais registro */ };
 
-    // Põe a folha dos esquemas especiais num documento (o portal ou uma tela), uma vez só.
-    // Cada regra fica presa ao seu html[data-dealer-tema-esquema=...], então todas podem estar sempre presentes.
+    // Põe a folha do esquema especial ativo num documento (o portal ou uma tela) e a troca quando o esquema muda.
+    // Só o especial em uso entra (com o tema desligado, nenhum): o CSS de cada um é gerado uma vez e reaproveitado.
+    // O tema marca cada documento com html[data-dealer-tema-esquema=<id>]; um observador nesse atributo cobre a troca
+    // pelo menu, por outra aba e o "automático" (claro/escuro do sistema), em cada tela, sem precisar procurá-las.
     let especiaisConferidos = false;
+    const cssEspeciais = {};
+    function cssDoEspecial(id) {
+        if (!Object.prototype.hasOwnProperty.call(ESTILOS_ESPECIAIS, id)) return '';
+        if (!(id in cssEspeciais)) cssEspeciais[id] = ESTILOS_ESPECIAIS[id]();
+        return cssEspeciais[id];
+    }
     function estiloEspeciais(doc) {
-        if (!doc || doc.getElementById('dbt-especiais-css')) return;
+        if (!doc || !doc.documentElement || doc.__dbtEspeciais) return;
+        doc.__dbtEspeciais = true;
         const T = !especiaisConferidos && apiTema();
         if (T) {
             especiaisConferidos = true;
             const faltando = T.esquemas().filter(e => e.especial && !ESTILOS_ESPECIAIS[e.id]).map(e => e.id);
             if (faltando.length) console.warn(`[${NOME_EXIBICAO}] esquema especial sem visual do Fluxo em ESTILOS_ESPECIAIS:`, faltando.join(', '));
         }
-        const el = doc.createElement('style');
-        el.id = 'dbt-especiais-css';
-        el.setAttribute('data-dealer-tema', '');   // marcado antes de entrar: o tema não traduz estas cores
-        el.textContent = Object.keys(ESTILOS_ESPECIAIS).map(id => ESTILOS_ESPECIAIS[id]()).join('');
-        (doc.head || doc.documentElement).appendChild(el);
+        const raiz = doc.documentElement;
+        const atualizar = () => {
+            const id = raiz.getAttribute('data-dealer-tema-esquema') || '';
+            let el = doc.getElementById('dbt-especiais-css');
+            if (el && el.dataset.especial === id) return;
+            const css = cssDoEspecial(id);
+            if (!css) { if (el) el.remove(); return; }
+            if (!el) {
+                el = doc.createElement('style');
+                el.id = 'dbt-especiais-css';
+                el.setAttribute('data-dealer-tema', '');   // marcado antes de entrar: o tema não traduz estas cores
+            }
+            el.dataset.especial = id;
+            el.textContent = css;
+            if (!el.isConnected) (doc.head || raiz).appendChild(el);
+        };
+        atualizar();
+        new (doc.defaultView || window).MutationObserver(atualizar)
+            .observe(raiz, { attributes: true, attributeFilter: ['data-dealer-tema-esquema'] });
     }
 
     function gerarEstilos(tema) {

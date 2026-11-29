@@ -1542,6 +1542,35 @@ def documentos_os(p):
     p.js("() => oW5Portal.closeAllWindows()")
 
 
+@teste("Esquemas especiais: só o CSS do especial ativo entra (no portal e nas telas), troca junto com o esquema, sai com o tema desligado; fonte embutida carrega")
+def especiais(p):
+    p.preparar()
+    j = p.abrir_pessoas()
+    estado = lambda: p.js(f"""() => [document, document.querySelector('#{j} iframe').contentDocument].map(d => {{
+        const el = d.getElementById('dbt-especiais-css');
+        return el ? [el.dataset.especial, el.textContent.length,
+                     el.textContent.includes('data-dealer-tema-esquema="vice"'),
+                     el.textContent.includes('data-dealer-tema-esquema="cyberpunk"')] : null; }})""")
+    verificar(estado() == [None, None], f"com o tema desligado já há CSS de especial: {estado()}")
+    for id_, outro in (("vice", "cyberpunk"), ("cyberpunk", "vice")):
+        p.js(f"() => DealerTema.definir({{ tema: '{id_}' }})")
+        p.esperar_condicao(lambda: all(e and e[0] == id_ for e in estado()), 8000)
+        e = estado()
+        verificar(all(x and x[0] == id_ and x[1] > 1000 for x in e), f"{id_}: o CSS do especial não entrou no portal e na tela: {e}")
+        verificar(all(x[2] == (id_ == "vice") and x[3] == (id_ == "cyberpunk") for x in e),
+                  f"{id_}: entrou o CSS de outro especial ({outro}): {e}")
+    fonte = p.js("""async () => { await document.fonts.load('16px "DT Rajdhani"'); return document.fonts.check('16px "DT Rajdhani"'); }""")
+    verificar(fonte, "a fonte embutida do Cyberpunk (DT Rajdhani) não carregou")
+    p.js("() => DealerTema.definir({ tema: 'dracula' })")
+    p.esperar_condicao(lambda: estado() == [None, None], 8000)
+    verificar(estado() == [None, None], f"com um esquema comum o CSS do especial ficou: {estado()}")
+    p.js("() => DealerTema.definir({ tema: 'vice' })")
+    p.esperar_condicao(lambda: all(e and e[0] == "vice" for e in estado()), 8000)
+    p.js("() => DealerTema.definir({ tema: 'off' })")
+    p.esperar_condicao(lambda: estado() == [None, None], 8000)
+    verificar(estado() == [None, None], f"com o tema desligado o CSS do especial ficou: {estado()}")
+
+
 @teste("Tema (alfa): desligado; caixa de aceite libera a aba e o menu Tema da engrenagem; muda na hora e Cancelar volta; aceite da depuração; aceite e menu da fonte; ícones e sino com tema; mantém ao recarregar")
 def tema(p):
     p.preparar()
