@@ -92,6 +92,7 @@
         carroBusca: '<path d="M4 11l1.5-4h9l1.5 4"/><rect x="2.5" y="11" width="15" height="5" rx="1.5"/><circle cx="6" cy="16.5" r="1.5"/><circle cx="14" cy="16.5" r="1.5"/><circle cx="18" cy="6" r="3"/><path d="M20.2 8.2L22.5 10.5"/>',
         enviar: '<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
         trocar: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+        repetir: '<path d="M17 2.5l3.5 3.5-3.5 3.5"/><path d="M3.5 11.5V10a4 4 0 0 1 4-4h13"/><path d="M7 21.5L3.5 18 7 14.5"/><path d="M20.5 12.5V14a4 4 0 0 1-4 4h-13"/>',
         envelopeCheck: '<path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h7"/><path d="M3 7l9 6 9-6M15 18l2 2 4-4"/>',
         envelopeX: '<path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h7"/><path d="M3 7l9 6 9-6M16 16l4 4M20 16l-4 4"/>',
         codigoBarras: '<path d="M4 5v14M7 5v14M10 5v14M14 5v14M16 5v14M20 5v14"/>',

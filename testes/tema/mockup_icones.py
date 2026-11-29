@@ -6,6 +6,7 @@ se a escala está certa (o quadro tracejado é o tamanho da imagem original).
 
     python3 testes/tema/mockup_icones.py            # gera privado/imagens/icones-mockup.png
     python3 testes/tema/mockup_icones.py --baixar   # baixa de novo as originais que faltavam no cache
+    python3 testes/tema/mockup_icones.py --novos    # folha nova só com o que mudou desde a última folha de novidades
 
 Roda sozinho (hook do Claude Code) sempre que src/tema/ muda nas tabelas de ícones; ver README.
 - As regras vêm de BOTOES e IMG_ICONES da biblioteca (lidas do código-fonte).
@@ -139,7 +140,8 @@ def definicoes(fonte):
 
 
 BASE_NOVOS = os.path.join(AQUI, '.cache', 'base-icones.json')
-SAIDA_NOVOS = os.path.join(RAIZ, 'privado', 'imagens', 'icones-novos.png')
+# Cada folha de novidades é um arquivo novo (icones-novos-<data-hora>.png), só com o que mudou desde a anterior
+PASTA_NOVOS = os.path.join(RAIZ, 'privado', 'imagens')
 
 
 def pagina(itens, faltando, titulo=None):
@@ -186,6 +188,8 @@ def main():
     ap.add_argument('--base', metavar='LIB', help='define a base da folha de novidades a partir de outra cópia da biblioteca')
     ap.add_argument('--marcar-visto', action='store_true', help='a versão atual vira a base: a folha de novidades zera')
     ap.add_argument('--se-mudou', action='store_true', help='só gera se os ícones mudaram desde a última folha')
+    ap.add_argument('--novos', action='store_true', help='só a folha de novidades: um arquivo novo com o que mudou desde '
+                    'a anterior (a base avança, então a próxima folha não repete estes)')
     a = ap.parse_args()
 
     fonte = ler_tema(LIB)
@@ -195,6 +199,9 @@ def main():
         ver = (re.search(r"const VERSAO = '([^']+)'", orig) or [None, '?'])[1]
         json.dump({'versao': ver, 'definicoes': definicoes(orig)}, open(BASE_NOVOS, 'w'), ensure_ascii=False)
         print(f'base da folha de novidades: versão {ver}')
+    if a.novos:
+        novidades(fonte)
+        return
     marca = os.path.join(AQUI, '.cache', 'mockup.hash')
     sig = assinatura(fonte)
     if a.se_mudou and os.path.exists(marca) and os.path.exists(a.saida) and open(marca).read() == sig:
@@ -275,11 +282,11 @@ def main():
     print(f'{a.saida}: {total} pares, {len(faltando)} sem original no portal' + (f', {sem} não trocados pelo tema' if sem else ''))
     if sobre:
         print(f'ATENÇÃO: {len(sobre)} pares se sobrepõem: ' + ', '.join(sobre))
-    novidades(fonte)
 
 
 def novidades(fonte):
-    """Folha só com o que mudou desde a base (regra nova, regra alterada ou desenho do ícone alterado)."""
+    """Folha só com o que mudou desde a base (regra nova, regra alterada ou desenho do ícone alterado), num arquivo
+    novo a cada vez. Depois a base avança para a versão atual: cada folha mostra uma leva só."""
     if not os.path.exists(BASE_NOVOS):
         print('sem base para a folha de novidades (use --base LIB ou --marcar-visto)')
         return
@@ -287,12 +294,16 @@ def novidades(fonte):
     atual = definicoes(fonte)
     novos = sorted(k for k, v in atual.items() if base['definicoes'].get(k) != v)
     if not novos:
-        if os.path.exists(SAIDA_NOVOS): os.remove(SAIDA_NOVOS)
-        print(f'nada novo desde a {base["versao"]}')
+        print(f'nada novo desde a última folha de novidades ({base["versao"]})')
         return
-    import subprocess
-    subprocess.run([sys.executable, os.path.abspath(__file__), '--so', ','.join(novos), '--saida', SAIDA_NOVOS,
-                    '--titulo', f'Dealer/Tema: ícones novos ou alterados desde a {base["versao"]} ({len(novos)})'], check=True)
+    import datetime, subprocess
+    agora = datetime.datetime.now()
+    saida = os.path.join(PASTA_NOVOS, f'icones-novos-{agora:%Y-%m-%d-%H%M%S}.png')
+    subprocess.run([sys.executable, os.path.abspath(__file__), '--so', ','.join(novos), '--saida', saida,
+                    '--titulo', f'Dealer/Tema: ícones novos ou alterados ({len(novos)}), {agora:%d/%m/%Y %H:%M}'], check=True)
+    ver = (re.search(r"const VERSAO = '([^']+)'", fonte) or [None, '?'])[1]
+    json.dump({'versao': f'{ver}, {agora:%d/%m/%Y %H:%M}', 'definicoes': atual}, open(BASE_NOVOS, 'w'), ensure_ascii=False)
+    print(f'{os.path.relpath(saida, RAIZ)}: {len(novos)} novos ou alterados: {", ".join(novos)}')
 
 
 if __name__ == '__main__':

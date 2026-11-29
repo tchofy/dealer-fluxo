@@ -178,11 +178,12 @@ Usam o endereço do portal da variável `DN_URL` (e o usuário de `DN_USUARIO`),
   `--baixar` tenta de novo as ausentes.
 - **Tamanho:** a mesma rodada mede cada ícone (caixa visível da original contra o desenho do substituto) e lista
   os que ficaram com menos de 80% (`testes/tema/.cache/tamanhos.json`). Botões com caixa ficam de fora.
-- **Novidades:** `icones-novos.png` mostra só as imagens cuja regra ou desenho mudou desde uma base
-  (`--base outra-copia.js` define a base, `--marcar-visto` faz da versão atual a base). `--so a,b,c` gera uma folha
-  só com essas imagens.
+- **Novidades:** `--novos` gera um arquivo novo, `privado/imagens/icones-novos-<data-hora>.png`, só com as imagens
+  cuja regra ou desenho mudou desde a folha de novidades anterior, e avança a base: cada folha é uma leva, para
+  conferir e comentar. `--base outra-copia.js` define a base, `--marcar-visto` faz da versão atual a base sem gerar
+  folha. `--so a,b,c` gera uma folha só com essas imagens.
 - **Automático:** um hook do Claude Code (PostToolUse em Edit/Write/Bash, em `.claude/settings.local.json`) pode chamar
-  `testes/tema/hook_mockup.sh`. Ele roda `mockup_icones.py --se-mudou` em segundo plano: só refaz a folha quando muda o
+  `testes/tema/hook_mockup.sh`. Ele roda `mockup_icones.py --se-mudou` em segundo plano: só refaz a folha completa (não a de novidades) quando muda o
   hash de `ICONES`, `BOTOES`, `IMG_ICONES` ou do código de tamanho em `trocarImagem` (log em `testes/tema/.cache/mockup.log`).
 
 ## Limitações conhecidas
