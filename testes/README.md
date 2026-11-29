@@ -2,7 +2,8 @@
 
 Testes automáticos que entram no portal DealerNet de verdade e usam o Dealer/Fluxo como um usuário:
 abrem telas pelos menus, clicam na barra, usam os atalhos, arrastam janelas com o mouse, etc.
-Rode sempre que mudar o `userscript.js`.
+Rode sempre que mudar o código em `src/`. Sem `--extensao`, o código é lido direto de `src/` e injetado na página
+(não precisa rodar o build antes).
 
 ## Rodar
 

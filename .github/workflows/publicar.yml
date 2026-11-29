@@ -3,7 +3,7 @@ name: Publicar
 # Publica uma versão nova nas lojas quando uma tag de versão é enviada:
 #     git tag -a v1.3.0 -m "Novidades: ..."     (a mensagem da tag vira o texto da versão no GitHub)
 #     git push origin v1.3.0
-# A tag precisa ser igual ao @version do userscript.js. Antes de enviar, roda todos os testes.
+# A tag precisa ser igual à VERSAO_FLUXO de src/fluxo/fluxo.js. Antes de enviar, roda todos os testes.
 # "Run workflow" (aba Actions) só confere as chaves das lojas e mostra o que cada uma tem publicado: não envia nada.
 # Chaves e como gerá-las: extensao/README.md, seção Publicar.
 
@@ -61,13 +61,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: A tag é a versão do userscript.js
+      - name: A tag é a versão do código
         id: versao
         run: |
-          VERSAO=$(sed -n 's#^// @version *##p' userscript.js | head -1)
+          VERSAO=$(sed -n "s#^ *const VERSAO_FLUXO = '\([^']*\)'.*#\1#p" src/fluxo/fluxo.js | head -1)
           TAG="${GITHUB_REF_NAME}"
           if [ "v$VERSAO" != "$TAG" ]; then
-            echo "::error::A tag $TAG não bate com o @version do userscript.js ($VERSAO)"; exit 1
+            echo "::error::A tag $TAG não bate com a VERSAO_FLUXO de src/fluxo/fluxo.js ($VERSAO)"; exit 1
           fi
           echo "versao=$VERSAO" >> "$GITHUB_OUTPUT"
       - name: Build

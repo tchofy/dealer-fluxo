@@ -124,11 +124,14 @@ Os testes automáticos rodam a cada envio para o GitHub; veja [`testes/README.md
 
 | Pasta | Conteúdo |
 |---|---|
-| `userscript.js` | O código que roda no portal (barra, atalhos, avisos, configurações). |
+| `src/fluxo/` | O código que roda no portal (barra, atalhos, avisos, configurações). |
+| `src/tema/` | O Dealer/Tema: esquemas de cores, ícones e fontes ([detalhes](src/tema/README.md)). |
 | `extensao/` | A parte própria da extensão, o build, os ícones e o material das lojas ([detalhes](extensao/README.md)). |
 | `servidor/` | O servidor das estatísticas de uso ([detalhes](servidor/README.md)). |
-| `testes/` | Testes automáticos com Playwright num DealerNet de verdade ([detalhes](testes/README.md)). |
-| `legado/` | Os scripts antigos do Tampermonkey (DealerBarraDeTarefas e DealerNotificaFluxo), descontinuados. |
+| `testes/` | Testes automáticos com Playwright num DealerNet de verdade ([detalhes](testes/README.md)); `testes/tema/` tem as ferramentas do tema. |
+| `AGENTS.md` | Guia do código para quem for mudar algo (pessoas ou assistentes de IA como o Claude Code). |
+
+O Dealer/Fluxo é só extensão: o antigo userscript do Tampermonkey não é mais publicado.
 
 ---
 

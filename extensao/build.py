@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Gera a extensão Dealer/Fluxo para Chrome e Firefox a partir do userscript.
+Gera a extensão Dealer/Fluxo para Chrome e Firefox a partir do código-fonte em ../src/.
 
     python3 build.py
 
@@ -10,16 +10,12 @@ Resultado:
     dist/dealer-fluxo-chrome-<versão>.zip   -> enviar para a Chrome Web Store
     dist/dealer-fluxo-firefox-<versão>.zip  -> enviar para addons.mozilla.org
 
-O código da página é o mesmo do userscript (../userscript.js), sem o cabeçalho ==UserScript==.
-Tema de cores (Dealer/Tema): a fonte é ../../Tema Escuro/dealer-tema.lib.js, quando essa pasta existe (na máquina
-do autor). Sem ela (ex.: quem clonou só este repositório), o build usa a cópia que já está dentro do userscript.js.
-O build copia o arquivo sem alterar: (1) para dentro do userscript.js, entre os marcadores
-"// ==== Dealer/Tema" e "// ==== fim do Dealer/Tema ====" (atualiza o userscript.js se o tema mudou), e
-(2) para a extensão como dealer-tema.js, um content script próprio em document_start (o portal já abre com
-as cores do tema). Nunca edite o trecho do tema dentro do userscript.js: rode o build de novo.
-O Sortable vai junto em vendor/ (as lojas não aceitam código carregado de CDN).
-src/ tem a parte própria da extensão: background.js (registra o script nos portais que o usuário
-ativou), popup.html (botão da extensão) e opcoes.html (configurações), que usam sites.js e sites.css.
+Dois scripts vão para a página (mundo MAIN):
+    ../src/tema/tema.js   -> dealer-tema.js  (tema de cores, document_start: o portal já abre com as cores do tema)
+    ../src/fluxo/fluxo.js -> dealerfluxo.js  (barra, atalhos, avisos..., document_idle)
+A versão é a VERSAO_FLUXO de src/fluxo/fluxo.js. O Sortable vai junto em vendor/ (as lojas não aceitam código
+carregado de CDN). src/ desta pasta tem a parte própria da extensão: background.js (registra o script nos portais
+que o usuário ativou), popup.html (botão da extensão) e opcoes.html (configurações), que usam sites.js e sites.css.
 
 A versão de teste já vem com permissão para todos os sites: os testes automáticos não conseguem clicar
 no pedido de permissão do navegador. O resto é igual.
@@ -31,10 +27,9 @@ import shutil
 import zipfile
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-USERSCRIPT = os.path.join(AQUI, "..", "userscript.js")
-TEMA = os.path.join(AQUI, "..", "..", "Tema Escuro", "dealer-tema.lib.js")
-INICIO_TEMA = "// ==== Dealer/Tema (gerado a partir de ../Tema Escuro/dealer-tema.lib.js, não editar aqui) ===="
-FIM_TEMA = "// ==== fim do Dealer/Tema ===="
+RAIZ = os.path.join(AQUI, "..")
+FONTE_FLUXO = os.path.join(RAIZ, "src", "fluxo", "fluxo.js")
+FONTE_TEMA = os.path.join(RAIZ, "src", "tema", "tema.js")
 
 # ID da extensão no Firefox. Depois de publicado, NÃO pode mudar (é o que liga as atualizações).
 ID_FIREFOX = "dealerfluxo@igorslime"
@@ -56,51 +51,16 @@ PAGINAS_TEMA = PAGINAS + [
 ]
 
 
-def ler_tema():
-    if not os.path.exists(TEMA):                     # sem a pasta do Dealer/Tema: a cópia que já está no userscript.js
-        with open(USERSCRIPT, encoding="utf-8") as f:
-            texto = f.read()
-        i, j = texto.find(INICIO_TEMA), texto.find(FIM_TEMA)
-        if i < 0 or j < i:
-            raise SystemExit("Marcadores do Dealer/Tema não encontrados em userscript.js")
-        codigo = texto[i + len(INICIO_TEMA):j].strip("\n") + "\n"
-        versao = re.search(r"const VERSAO = '([^']+)'", codigo)
-        return (versao.group(1) if versao else "?") + " (cópia do userscript.js)", codigo
-    with open(TEMA, encoding="utf-8") as f:
+def ler_codigo():
+    """(versão, código do Dealer/Fluxo, código do tema), como vão para a extensão. Usada também pelos testes."""
+    with open(FONTE_TEMA, encoding="utf-8") as f:
+        codigo_tema = f.read()
+    with open(FONTE_FLUXO, encoding="utf-8") as f:
         codigo = f.read()
-    versao = re.search(r"const VERSAO = '([^']+)'", codigo)
-    return (versao.group(1) if versao else "?"), codigo
-
-
-def atualizar_tema_no_userscript(codigo_tema):
-    """Coloca o tema atual entre os marcadores do userscript.js (o userscript publicado é um arquivo só)."""
-    with open(USERSCRIPT, encoding="utf-8") as f:
-        texto = f.read()
-    i, j = texto.find(INICIO_TEMA), texto.find(FIM_TEMA)
-    if i < 0 or j < i:
-        raise SystemExit("Marcadores do Dealer/Tema não encontrados em userscript.js")
-    novo = texto[:i] + INICIO_TEMA + "\n" + codigo_tema.rstrip("\n") + "\n" + texto[j:]
-    if novo != texto:
-        with open(USERSCRIPT, "w", encoding="utf-8") as f:
-            f.write(novo)
-        print("userscript.js: trecho do Dealer/Tema atualizado")
-
-
-def ler_userscript():
-    with open(USERSCRIPT, encoding="utf-8") as f:
-        texto = f.read()
-    # Na extensão o tema vai num content script separado (document_start); tira o trecho dele daqui
-    i, j = texto.find(INICIO_TEMA), texto.find(FIM_TEMA)
-    if i >= 0 and j > i:
-        texto = texto[:i] + texto[j + len(FIM_TEMA):]
-    cabecalho = re.match(r"\s*// ==UserScript==.*?// ==/UserScript==\s*", texto, re.S)
-    if not cabecalho:
-        raise SystemExit("Cabeçalho ==UserScript== não encontrado em userscript.js")
-    versao = re.search(r"//\s*@version\s+(\S+)", cabecalho.group(0)).group(1)
-    no_codigo = re.search(r"const VERSAO_FLUXO = '([^']+)'", texto)
-    if not no_codigo or no_codigo.group(1) != versao:
-        raise SystemExit(f"VERSAO_FLUXO no userscript.js ({no_codigo and no_codigo.group(1)}) diferente do @version ({versao})")
-    return versao, texto[cabecalho.end():]
+    versao = re.search(r"const VERSAO_FLUXO = '([^']+)'", codigo)
+    if not versao:
+        raise SystemExit("VERSAO_FLUXO não encontrada em src/fluxo/fluxo.js")
+    return versao.group(1), codigo, codigo_tema
 
 
 def manifesto(navegador, versao, teste=False):
@@ -180,7 +140,7 @@ def gerar(navegador, versao, codigo, codigo_tema, teste=False):
     with open(os.path.join(destino, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(manifesto(navegador, versao, teste), f, ensure_ascii=False, indent=2)
     with open(os.path.join(destino, "dealerfluxo.js"), "w", encoding="utf-8") as f:
-        f.write(f"// Dealer/Fluxo {versao} - gerado a partir de userscript.js por build.py\n")
+        f.write(f"// Dealer/Fluxo {versao} - gerado a partir de src/fluxo/ por build.py\n")
         f.write(codigo)
     with open(os.path.join(destino, "dealer-tema.js"), "w", encoding="utf-8") as f:
         f.write(codigo_tema)
@@ -216,10 +176,9 @@ def gerar(navegador, versao, codigo, codigo_tema, teste=False):
 
 
 if __name__ == "__main__":
-    versao_tema, codigo_tema = ler_tema()
-    print(f"Dealer/Tema {versao_tema}")
-    atualizar_tema_no_userscript(codigo_tema)
-    versao, codigo = ler_userscript()
+    versao, codigo, codigo_tema = ler_codigo()
+    versao_tema = re.search(r"const VERSAO = '([^']+)'", codigo_tema)
+    print(f"Dealer/Fluxo {versao}, Dealer/Tema {versao_tema.group(1) if versao_tema else '?'}")
     for navegador in ("chrome", "firefox"):
         gerar(navegador, versao, codigo, codigo_tema)
     gerar("chrome", versao, codigo, codigo_tema, teste=True)

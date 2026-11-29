@@ -9,7 +9,7 @@ Uso:
 
 Opções:
     --tela 1280x620        tamanho da área da página (pode repetir; padrão: 1280x620 e 1920x960)
-    --extensao             testa a extensão gerada (extensao/build/chrome-teste) em vez de injetar o userscript;
+    --extensao             testa a extensão gerada (extensao/build/chrome-teste) em vez de injetar o código na página;
                            inclui o teste "outro_dominio" (portal em outro endereço, via um proxy local)
     --navegador firefox    roda no Firefox do Playwright (padrão: chromium). No Firefox a extensão é instalada
                            como temporária, e o teste que precisa de rede lenta simulada é pulado
@@ -45,7 +45,8 @@ import proxy_portal
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(AQUI)
-USERSCRIPT = os.path.join(RAIZ, "userscript.js")
+sys.path.insert(0, os.path.join(RAIZ, "extensao"))
+import build   # noqa: E402  (ler_codigo: o mesmo código que vai para a extensão)
 SORTABLE = os.path.join(RAIZ, "extensao", "vendor", "Sortable.min.js")
 # Versão de teste da extensão: igual à normal, mas já com permissão para todos os sites (os testes não
 # conseguem clicar no pedido de permissão do navegador)
@@ -185,10 +186,12 @@ class Portal:
         fazer_login(pagina or self.page, base or self.args.url, usuario, senha)
 
     def instalar_script(self):
-        """Sem a extensão (modo rápido para desenvolver): injeta o Sortable e o código-fonte direto na página."""
+        """Sem a extensão (modo rápido para desenvolver): injeta o tema, o Sortable e o Dealer/Fluxo direto na página,
+        lidos do código-fonte como o build faz (não precisa rodar o build antes)."""
+        _, codigo, codigo_tema = build.ler_codigo()
+        self.page.add_script_tag(content=codigo_tema)
         self.page.add_script_tag(path=SORTABLE)
-        with open(USERSCRIPT, encoding="utf-8") as f:
-            self.page.add_script_tag(content=f.read())
+        self.page.add_script_tag(content=codigo)
 
     def preparar(self, config=None, mostrar_tutoriais=False):
         """Recarrega o portal com uma configuração conhecida e sem janelas abertas."""
@@ -2242,7 +2245,7 @@ def main():
     todos = {}
     with sync_playwright() as pw:
         for tela in telas:
-            print(f"\nTela {tela} ({'extensão' if args.extensao else 'userscript'}, {args.navegador}):")
+            print(f"\nTela {tela} ({'extensão' if args.extensao else 'injetado'}, {args.navegador}):")
             todos[tela] = rodar_em_tela(pw, args, tela, usuario, senha, selecionados, pasta)
 
     falhas = [(tela, r) for tela, rs in todos.items() for r in rs if not r[1]]

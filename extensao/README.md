@@ -1,17 +1,18 @@
 # Dealer/Fluxo (extensão para Chrome e Firefox)
 
 Barra de tarefas, atalhos de teclado, indicador de carregamento e aviso de novos fluxos para o
-DealerNet Workflow. É o mesmo código do userscript (`../userscript.js`), empacotado como extensão.
+DealerNet Workflow, com os temas de cores do Dealer/Tema. O código da página fica em `../src/`; esta pasta tem o build
+e a parte própria da extensão.
 
 ## Estrutura
 
 | Arquivo | O que é |
 |---|---|
-| `../userscript.js` | **Código-fonte único.** Edite aqui; a extensão é gerada a partir dele. O trecho entre `// ==== Dealer/Tema` e `// ==== fim do Dealer/Tema ====` é copiado pelo build: não edite. |
-| `../../Tema Escuro/dealer-tema.lib.js` | Motor de temas de cores (Dealer/Tema, em alfa, desligado por padrão), mantido naquela pasta (na máquina do autor; sem ela, o build usa a cópia que já está no `userscript.js`). O build copia sem alterar para dentro do `userscript.js` e para a extensão como `dealer-tema.js`. Opções em Configurações > Tema. |
+| `../src/fluxo/fluxo.js` | Código do Dealer/Fluxo na página. Vira `dealerfluxo.js` (content script no mundo da página, `document_idle`). |
+| `../src/tema/tema.js` | Motor de temas de cores (Dealer/Tema, desligado por padrão). Vira `dealer-tema.js` (content script no mundo da página, `document_start`, também na tela de login). Opções em Configurações > Tema. |
 | `src/` | Parte própria da extensão: `background.js` (registra o script nos portais que o usuário ativou), `popup.html` (botão da extensão), `opcoes.html` (configurações), `sites.js`/`sites.css` (usados pelos dois). |
 | `loja/` | Material das lojas: `descricao-loja.txt` (descrição longa; nenhuma palavra mais de 5 vezes, para não parecer lista de palavras-chave), capturas 1280x800 (`testes/capturas_loja.py`) e imagens promocionais (`loja/gerar_promocionais.py`). |
-| `gerar_pix.py` | Gera o QR code do Pix da aba "Sobre" (doação opcional) e grava no `userscript.js` entre marcadores. Precisa do `segno` (`pip install segno`) só para rodar; para trocar a chave, cole o novo "Pix copia e cola" nele e rode de novo (o CRC é conferido). |
+| `gerar_pix.py` | Gera o QR code do Pix da aba "Sobre" (doação opcional) e grava no `../src/fluxo/fluxo.js` entre marcadores. Precisa do `segno` (`pip install segno`) só para rodar; para trocar a chave, cole o novo "Pix copia e cola" nele e rode de novo (o CRC é conferido). |
 | `build.py` | Gera as pastas `build/chrome`, `build/firefox`, `build/chrome-teste` (só para os testes automáticos; nunca publique) e os zips em `dist/`. |
 | `vendor/Sortable.min.js` | SortableJS 1.15.7 oficial (cdnjs), sem alterações. SHA-256 `bf4241bc73fef7f11c59a283a69fe8051cdd31c6d8ff5a2b9ba219e7831fcf76`. Licença MIT em `vendor/Sortable.LICENSE` (vai junto na extensão). |
 | `../LICENSE` | Licença do Dealer/Fluxo: GNU GPL versão 3 (`GPL-3.0-only`). Vai junto na extensão. |
@@ -23,8 +24,8 @@ DealerNet Workflow. É o mesmo código do userscript (`../userscript.js`), empac
 python3 build.py
 ```
 
-A versão vem do `@version` do cabeçalho do `userscript.js`. Para lançar uma versão nova, mude o
-`@version` lá e rode o build de novo.
+A versão vem da `VERSAO_FLUXO` de `../src/fluxo/fluxo.js`. Para lançar uma versão nova, mude o número lá e
+rode o build de novo.
 
 ## DealerNet em outros endereços
 
@@ -93,7 +94,7 @@ da página onde foi ativado (ex.: `portal.exemplo.com.br/Portal/default.html`), 
 
 ### Versão nova (automático, por tag)
 
-1. Suba o `@version` (e `VERSAO_FLUXO`) no `userscript.js`, rode `python3 extensao/build.py` e faça o commit.
+1. Suba a `VERSAO_FLUXO` em `src/fluxo/fluxo.js`, rode `python3 extensao/build.py` e faça o commit.
 2. Crie e envie a tag com as novidades na mensagem (ela vira o texto da versão no GitHub):
    ```bash
    git tag -a v1.3.0 -m "Novidades da 1.3.0: ..."

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Gera o QR code do Pix da aba "Café" das configurações e grava no ../userscript.js, entre os marcadores
+Gera o QR code do Pix da aba "Café" das configurações e grava no ../src/fluxo/fluxo.js, entre os marcadores
 "// ==== Pix (gerado por extensao/gerar_pix.py" e "// ==== fim do Pix ====".
 
     pip install segno          (só para rodar este script; a extensão não usa biblioteca de QR)
@@ -22,7 +22,7 @@ PIX = ("00020126580014BR.GOV.BCB.PIX01367cd8e5d6-030c-487a-b111-ea27ee04777e5204
 PIXELS_POR_MODULO = 4      # QR versão 8 = 49 módulos + 4 de margem de cada lado = 57 -> 228 px
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-USERSCRIPT = os.path.join(AQUI, "..", "userscript.js")
+FONTE_FLUXO = os.path.join(AQUI, "..", "src", "fluxo", "fluxo.js")
 INICIO = "// ==== Pix (gerado por extensao/gerar_pix.py, não editar aqui) ===="
 FIM = "// ==== fim do Pix ===="
 
@@ -69,11 +69,11 @@ def main():
     tamanho = len(matriz)
     uri = "data:image/png;base64," + png_preto_e_branco(matriz)
 
-    with open(USERSCRIPT, encoding="utf-8") as f:
+    with open(FONTE_FLUXO, encoding="utf-8") as f:
         texto = f.read()
     i, j = texto.find(INICIO), texto.find(FIM)
     if i < 0 or j < i:
-        raise SystemExit("Marcadores do Pix não encontrados em userscript.js")
+        raise SystemExit("Marcadores do Pix não encontrados em src/fluxo/fluxo.js")
     recuo = re.search(r"([ \t]*)$", texto[:i]).group(1)
     bloco = (f"{INICIO}\n"
              f"{recuo}const PIX_COPIA_E_COLA = '{PIX}';\n"
@@ -82,11 +82,11 @@ def main():
              f"{recuo}")
     novo = texto[:i] + bloco + texto[j:]
     if novo != texto:
-        with open(USERSCRIPT, "w", encoding="utf-8") as f:
+        with open(FONTE_FLUXO, "w", encoding="utf-8") as f:
             f.write(novo)
-        print(f"userscript.js: Pix atualizado (QR versão {qr.version}, {len(uri)} caracteres)")
+        print(f"src/fluxo/fluxo.js: Pix atualizado (QR versão {qr.version}, {len(uri)} caracteres)")
     else:
-        print("userscript.js: Pix já estava atualizado")
+        print("src/fluxo/fluxo.js: Pix já estava atualizado")
 
 
 if __name__ == "__main__":

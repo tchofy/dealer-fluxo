@@ -26,14 +26,14 @@ jobs:
           node-version: "22"
       - name: Build
         run: python3 extensao/build.py
-      - name: O build não muda o código versionado (trecho do tema e versões em dia)
+      - name: O build não muda o código versionado
         run: git diff --exit-code
       - name: Validação do Firefox (a mesma da addons.mozilla.org)
         run: npx --yes web-ext@8 lint --source-dir extensao/build/firefox --warnings-as-errors
       - name: Sintaxe
         run: |
-          for f in userscript.js extensao/src/*.js legado/*.user.js; do node --check "$f" || exit 1; done
-          python3 -m py_compile extensao/*.py extensao/loja/*.py testes/*.py
+          for f in src/fluxo/*.js src/tema/*.js extensao/src/*.js; do node --check "$f" || exit 1; done
+          python3 -m py_compile extensao/*.py extensao/loja/*.py testes/*.py testes/tema/*.py
 
   # Servidor de estatísticas: testes com banco local (inclusive os de ataque), sem conta da Cloudflare
   servidor:
