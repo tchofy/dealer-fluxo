@@ -8,7 +8,7 @@ Não é um produto oficial da DealerNet. Código, comentários e textos em **por
 
 | Caminho | O que é |
 |---|---|
-| `src/fluxo/fluxo.js` | Dealer/Fluxo na página: um IIFE grande, dividido em seções marcadas por comentários de bloco. |
+| `src/fluxo/NN-nome.js` | Dealer/Fluxo na página: um IIFE grande, em fragmentos (um por seção) que o build junta em ordem de nome. |
 | `src/tema/tema.js` | Dealer/Tema: motor de cores, esquemas (`ESQUEMAS`), ícones (`ICONES`, `IMG_ICONES`, `BOTOES`), fontes e a API `window.DealerTema`. |
 | `src/tema/README.md` | O que o tema cobre, como funciona e as ferramentas dele. |
 | `extensao/build.py` | Gera a extensão a partir de `src/` (`build/chrome`, `build/firefox`, versões `-teste` e zips em `dist/`). |
@@ -37,7 +37,7 @@ python3 testes/testar.py --extensao --navegador firefox      # testa a extensão
 
 - Dois content scripts no **mundo da página** (`world: MAIN`, para acessar `Ext` e `oW5Portal` do portal):
   `dealer-tema.js` (de `src/tema/tema.js`, em `document_start`, também na tela de login `LoginAux.aspx`) e
-  `dealerfluxo.js` (de `src/fluxo/fluxo.js`, em `document_idle`, só no `Portal/default.html`).
+  `dealerfluxo.js` (de `src/fluxo/*.js`, em `document_idle`, só no `Portal/default.html`).
 - O código da página não acessa as APIs da extensão: a telemetria passa por `telemetria-ponte.js` (mundo isolado,
   eventos `dealerfluxo:telemetria`) até o `background.js`, que filtra tudo por listas fixas de campos.
 - Cada tela do portal é um **iframe da mesma origem**. Os scripts rodam só na janela principal e se instalam nos
@@ -101,6 +101,15 @@ com **estilização completa**, não só uma paleta. Um especial novo precisa de
    `ESTILOS_ESPECIAIS`.
 5. Testes de aparência passando e cada parte conferida no portal, em mais de um tamanho de tela.
 
+## Fragmentos
+
+`src/fluxo/` não tem módulos: são pedaços de um só arquivo, juntados por `build.juntar()` sem nada entre eles,
+em ordem de nome (`00-inicio.js` abre o IIFE e define as constantes; o último fecha). Tudo continua no mesmo escopo,
+então uma função de um fragmento enxerga as dos outros. Um fragmento sozinho não é JavaScript válido: o
+`node --check` da CI roda no arquivo gerado. Cada fragmento começa com o comentário de seção e termina com quebra
+de linha; o build recusa nomes fora do padrão `NN-nome.js` e números repetidos. Para criar uma seção, crie um
+fragmento com o número na posição certa (renumerar os outros é só renomear arquivos).
+
 ## Regras do código
 
 - **Sem `innerHTML` com valor variável** (o lint da addons.mozilla.org avisa): crie elementos, ou use DOMParser +
@@ -111,6 +120,6 @@ com **estilização completa**, não só uma paleta. Um especial novo precisa de
 - `fieldset.Contorno` e outras classes do GeneXus são compartilhadas por muitas telas: ajustes de tamanho só com escopo
   por página (`form[action^="wp_…" i]`).
 - Diferencie estados também por forma ou espessura, não só pela cor (acessibilidade para daltonismo).
-- **Versão:** `VERSAO_FLUXO` em `src/fluxo/fluxo.js` é a versão da extensão (a tag `v<versão>` precisa ser igual).
+- **Versão:** `VERSAO_FLUXO` em `src/fluxo/00-inicio.js` é a versão da extensão (a tag `v<versão>` precisa ser igual).
   Uma versão por publicação: não suba o número a cada mudança. Como publicar: `extensao/README.md`.
 - Textos com acento quebrado vindos do site ("AtenÃ§Ã£o") são bug de codificação do próprio site: deixe como estão.

@@ -12,8 +12,10 @@ Resultado:
 
 Dois scripts vão para a página (mundo MAIN):
     ../src/tema/tema.js   -> dealer-tema.js  (tema de cores, document_start: o portal já abre com as cores do tema)
-    ../src/fluxo/fluxo.js -> dealerfluxo.js  (barra, atalhos, avisos..., document_idle)
-A versão é a VERSAO_FLUXO de src/fluxo/fluxo.js. O Sortable vai junto em vendor/ (as lojas não aceitam código
+    ../src/fluxo/*.js     -> dealerfluxo.js  (barra, atalhos, avisos..., document_idle)
+O Dealer/Fluxo está dividido em fragmentos (src/fluxo/NN-nome.js), juntados em ordem de nome, sem nada entre eles:
+não são módulos, só pedaços do mesmo IIFE (o 00 abre, o último fecha). Sozinho, um fragmento não é JavaScript válido.
+A versão é a VERSAO_FLUXO de src/fluxo/00-inicio.js. O Sortable vai junto em vendor/ (as lojas não aceitam código
 carregado de CDN). src/ desta pasta tem a parte própria da extensão: background.js (registra o script nos portais
 que o usuário ativou), popup.html (botão da extensão) e opcoes.html (configurações), que usam sites.js e sites.css.
 
@@ -28,7 +30,7 @@ import zipfile
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.join(AQUI, "..")
-FONTE_FLUXO = os.path.join(RAIZ, "src", "fluxo", "fluxo.js")
+PASTA_FLUXO = os.path.join(RAIZ, "src", "fluxo")
 FONTE_TEMA = os.path.join(RAIZ, "src", "tema", "tema.js")
 
 # ID da extensão no Firefox. Depois de publicado, NÃO pode mudar (é o que liga as atualizações).
@@ -51,15 +53,37 @@ PAGINAS_TEMA = PAGINAS + [
 ]
 
 
+def fragmentos(pasta):
+    """Caminhos dos fragmentos NN-nome.js de uma pasta, na ordem em que são juntados."""
+    nomes = sorted(n for n in os.listdir(pasta) if n.endswith(".js"))
+    ruins = [n for n in nomes if not re.fullmatch(r"\d\d-[a-z0-9-]+\.js", n)]
+    if ruins or not nomes:
+        raise SystemExit(f"{os.path.relpath(pasta, RAIZ)}: fragmentos fora do padrão NN-nome.js: {ruins or 'nenhum'}")
+    numeros = [n[:2] for n in nomes]
+    if len(set(numeros)) != len(numeros):
+        raise SystemExit(f"{os.path.relpath(pasta, RAIZ)}: dois fragmentos com o mesmo número")
+    return [os.path.join(pasta, n) for n in nomes]
+
+
+def juntar(pasta):
+    partes = []
+    for caminho in fragmentos(pasta):
+        with open(caminho, encoding="utf-8") as f:
+            texto = f.read()
+        if not texto.endswith("\n"):
+            raise SystemExit(f"{os.path.relpath(caminho, RAIZ)}: precisa terminar com uma quebra de linha")
+        partes.append(texto)
+    return "".join(partes)
+
+
 def ler_codigo():
     """(versão, código do Dealer/Fluxo, código do tema), como vão para a extensão. Usada também pelos testes."""
     with open(FONTE_TEMA, encoding="utf-8") as f:
         codigo_tema = f.read()
-    with open(FONTE_FLUXO, encoding="utf-8") as f:
-        codigo = f.read()
+    codigo = juntar(PASTA_FLUXO)
     versao = re.search(r"const VERSAO_FLUXO = '([^']+)'", codigo)
     if not versao:
-        raise SystemExit("VERSAO_FLUXO não encontrada em src/fluxo/fluxo.js")
+        raise SystemExit("VERSAO_FLUXO não encontrada em src/fluxo/00-inicio.js")
     return versao.group(1), codigo, codigo_tema
 
 

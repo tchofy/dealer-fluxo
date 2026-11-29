@@ -159,7 +159,7 @@ function dealerTema(window, document) {
         //      WWP span.SelectedTab/UnSelectedTab); barra do topo (.x-toolbar x-btn-over/pressed); menus, dicas (x-tip),
         //      calendários, legendas/títulos de seção, avisos.
         //   3. Fonte própria, se o visual pedir: embutida como data: URI (licença livre, aviso no comentário).
-        //   4. No Dealer/Fluxo (src/fluxo/fluxo.js): uma função css<Nome>() com a barra de tarefas (todos os preenchimentos dbte-*,
+        //   4. No Dealer/Fluxo (src/fluxo/, num fragmento NN-estilo-<id>.js): uma função css<Nome>() com a barra de tarefas (todos os preenchimentos dbte-*,
         //      formatos dbtf-*, ativo, hover, Iniciar), menus do Fluxo, janela de Configurações (abas, rodapé), avisos,
         //      busca no menu (#dnf-busca), botão da busca nas listas (#dnf-lupa), aviso "Aguarde" dos relatórios; e
         //      registrar a função em ESTILOS_ESPECIAIS lá.
