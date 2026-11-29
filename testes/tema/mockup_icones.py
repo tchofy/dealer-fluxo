@@ -7,7 +7,7 @@ se a escala está certa (o quadro tracejado é o tamanho da imagem original).
     python3 testes/tema/mockup_icones.py            # gera privado/imagens/icones-mockup.png
     python3 testes/tema/mockup_icones.py --baixar   # baixa de novo as originais que faltavam no cache
 
-Roda sozinho (hook do Claude Code) sempre que src/tema/tema.js muda nas tabelas de ícones; ver README.
+Roda sozinho (hook do Claude Code) sempre que src/tema/ muda nas tabelas de ícones; ver README.
 - As regras vêm de BOTOES e IMG_ICONES da biblioteca (lidas do código-fonte).
 - As originais são baixadas uma vez do portal (só GET de imagens públicas em Resources/, sem login) e ficam em
   testes/tema/.cache/originais. As que não existem em nenhuma pasta conhecida ficam listadas no fim da folha.
@@ -17,7 +17,9 @@ import argparse, urllib.error, base64, concurrent.futures as cf, hashlib, html, 
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.join(AQUI, '..', '..')
-LIB = os.path.join(RAIZ, 'src', 'tema', 'tema.js')
+LIB = os.path.join(RAIZ, 'src', 'tema')   # pasta de fragmentos (ou um dealer-tema.js já juntado)
+sys.path.insert(0, os.path.join(RAIZ, 'extensao'))
+from build import ler_tema   # noqa: E402
 SAIDA = os.path.join(RAIZ, 'privado', 'imagens', 'icones-mockup.png')
 CACHE = os.path.join(AQUI, '.cache', 'originais')
 INDICE = os.path.join(CACHE, 'indice.json')
@@ -186,10 +188,10 @@ def main():
     ap.add_argument('--se-mudou', action='store_true', help='só gera se os ícones mudaram desde a última folha')
     a = ap.parse_args()
 
-    fonte = open(LIB, encoding='utf-8').read()
+    fonte = ler_tema(LIB)
     if a.base or a.marcar_visto:
         os.makedirs(os.path.dirname(BASE_NOVOS), exist_ok=True)
-        orig = open(a.base, encoding='utf-8').read() if a.base else fonte
+        orig = ler_tema(a.base) if a.base else fonte
         ver = (re.search(r"const VERSAO = '([^']+)'", orig) or [None, '?'])[1]
         json.dump({'versao': ver, 'definicoes': definicoes(orig)}, open(BASE_NOVOS, 'w'), ensure_ascii=False)
         print(f'base da folha de novidades: versão {ver}')

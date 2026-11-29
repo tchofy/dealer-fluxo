@@ -183,7 +183,7 @@ ${H} #dnf-lupa:hover { background: ${CY}; }
     // paleta. Cada um tem aqui a sua função com o visual das partes do Fluxo (barra de tarefas em todos os
     // preenchimentos/formatos, menus, Configurações, avisos, busca no menu, lupa das listas, "Aguarde"), e o CSS `extra`
     // dele na lib cobre o portal (janelas, botões, grades GeneXus e Ext, abas dos dois tipos, barra do topo...).
-    // A lista completa do que um especial precisa está no comentário "---- especiais ----" de src/tema/tema.js.
+    // A lista completa do que um especial precisa está no comentário "---- especiais ----" de src/tema/03-esquemas.js.
     const ESTILOS_ESPECIAIS = { vice: cssVice, cyberpunk: cssCyberpunk };
 
     // Põe a folha dos esquemas especiais num documento (o portal ou uma tela), uma vez só.

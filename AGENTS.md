@@ -9,7 +9,7 @@ Não é um produto oficial da DealerNet. Código, comentários e textos em **por
 | Caminho | O que é |
 |---|---|
 | `src/fluxo/NN-nome.js` | Dealer/Fluxo na página: um IIFE grande, em fragmentos (um por seção) que o build junta em ordem de nome. |
-| `src/tema/tema.js` | Dealer/Tema: motor de cores, esquemas (`ESQUEMAS`), ícones (`ICONES`, `IMG_ICONES`, `BOTOES`), fontes e a API `window.DealerTema`. |
+| `src/tema/NN-nome.js` | Dealer/Tema, também em fragmentos: motor de cores, esquemas (`ESQUEMAS`), ícones (`ICONES`, `IMG_ICONES`, `BOTOES`), fontes e a API `window.DealerTema`. |
 | `src/tema/README.md` | O que o tema cobre, como funciona e as ferramentas dele. |
 | `extensao/build.py` | Gera a extensão a partir de `src/` (`build/chrome`, `build/firefox`, versões `-teste` e zips em `dist/`). |
 | `extensao/src/` | Parte própria da extensão: `background.js` (sites extras, telemetria), `telemetria-ponte.js`, popup e opções. |
@@ -36,7 +36,7 @@ python3 testes/testar.py --extensao --navegador firefox      # testa a extensão
 ## Como a extensão roda
 
 - Dois content scripts no **mundo da página** (`world: MAIN`, para acessar `Ext` e `oW5Portal` do portal):
-  `dealer-tema.js` (de `src/tema/tema.js`, em `document_start`, também na tela de login `LoginAux.aspx`) e
+  `dealer-tema.js` (de `src/tema/*.js`, em `document_start`, também na tela de login `LoginAux.aspx`) e
   `dealerfluxo.js` (de `src/fluxo/*.js`, em `document_idle`, só no `Portal/default.html`).
 - O código da página não acessa as APIs da extensão: a telemetria passa por `telemetria-ponte.js` (mundo isolado,
   eventos `dealerfluxo:telemetria`) até o `background.js`, que filtra tudo por listas fixas de campos.
@@ -67,7 +67,7 @@ python3 testes/testar.py --extensao --navegador firefox      # testa a extensão
 ### API `window.DealerTema` (só na janela principal)
 
 ```js
-DealerTema.versao              // versão do tema
+DealerTema.versao              // versão da extensão (o build põe a VERSAO_FLUXO no lugar de '@VERSAO@')
 DealerTema.esquemas()          // [{ id, nome, escuro, especial }]
 DealerTema.config()            // { tema: 'off'|'auto'|id, claro, escuro, imagens, debug, ocultos, fonte: 'original'|id, tamanho: 80..150 }
 DealerTema.definir(parcial)    // grava, aplica em tudo (todas as janelas e abas) e devolve a config completa
@@ -89,7 +89,7 @@ A lista "sem ícone" (`DealerTema.semIcone`) se limpa sozinha quando uma versão
 
 Esquemas com `especial: true` (hoje GTA VI `vice` e Cyberpunk 2077 `cyberpunk`) são temas inspirados em algo (jogos etc.),
 com **estilização completa**, não só uma paleta. Um especial novo precisa de tudo o que está na lista do comentário
-`// ---- especiais ----` em `src/tema/tema.js`, em resumo:
+`// ---- especiais ----` em `src/tema/03-esquemas.js`, em resumo:
 
 1. Paleta completa em `ESQUEMAS`, com `escuro` e `especial: true`.
 2. `extra(P, c, x)`: CSS preso a `html[data-dealer-tema-esquema="<id>"]` cobrindo fundo, janelas, diálogos, botões,
@@ -103,12 +103,17 @@ com **estilização completa**, não só uma paleta. Um especial novo precisa de
 
 ## Fragmentos
 
-`src/fluxo/` não tem módulos: são pedaços de um só arquivo, juntados por `build.juntar()` sem nada entre eles,
-em ordem de nome (`00-inicio.js` abre o IIFE e define as constantes; o último fecha). Tudo continua no mesmo escopo,
-então uma função de um fragmento enxerga as dos outros. Um fragmento sozinho não é JavaScript válido: o
-`node --check` da CI roda no arquivo gerado. Cada fragmento começa com o comentário de seção e termina com quebra
-de linha; o build recusa nomes fora do padrão `NN-nome.js` e números repetidos. Para criar uma seção, crie um
-fragmento com o número na posição certa (renumerar os outros é só renomear arquivos).
+`src/fluxo/` e `src/tema/` não têm módulos: são pedaços de um só arquivo cada, juntados por `build.juntar()` sem
+nada entre eles, em ordem de nome (`00-inicio.js` abre o IIFE e define as constantes; o último fecha). Tudo continua
+no mesmo escopo, então uma função de um fragmento enxerga as dos outros. Os testes e as ferramentas leem o código com
+`build.ler_codigo()` / `build.ler_tema()`, como a extensão.
+
+- Um fragmento sozinho não é JavaScript válido: o `node --check` da CI roda nos arquivos gerados.
+- Cada fragmento começa com o comentário de seção e termina com quebra de linha; o build recusa nomes fora do padrão
+  `NN-nome.js` e números repetidos. Para criar uma seção, crie um fragmento com o número na posição certa
+  (renumerar os outros é só renomear arquivos).
+- Os especiais têm fragmentos próprios: `NN-recursos-<id>.js` e `NN-esquema-<id>.js` no tema, `NN-estilo-<id>.js`
+  no Fluxo.
 
 ## Regras do código
 
@@ -120,6 +125,7 @@ fragmento com o número na posição certa (renumerar os outros é só renomear 
 - `fieldset.Contorno` e outras classes do GeneXus são compartilhadas por muitas telas: ajustes de tamanho só com escopo
   por página (`form[action^="wp_…" i]`).
 - Diferencie estados também por forma ou espessura, não só pela cor (acessibilidade para daltonismo).
-- **Versão:** `VERSAO_FLUXO` em `src/fluxo/00-inicio.js` é a versão da extensão (a tag `v<versão>` precisa ser igual).
+- **Versão:** `VERSAO_FLUXO` em `src/fluxo/00-inicio.js` é a versão da extensão e também a do tema (a tag `v<versão>`
+  precisa ser igual).
   Uma versão por publicação: não suba o número a cada mudança. Como publicar: `extensao/README.md`.
 - Textos com acento quebrado vindos do site ("AtenÃ§Ã£o") são bug de codificação do próprio site: deixe como estão.

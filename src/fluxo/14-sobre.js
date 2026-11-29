@@ -9,12 +9,11 @@
     // ==== fim do Pix ====
 
     function htmlConfigSobre() {
-        const T = apiTema();
         return `
                 <div class="dbtAbaPainel" data-painel="sobre">
                 <div class="dbtSobre">
                     <div class="dbtSobreNome">${NOME_EXIBICAO}</div>
-                    <div class="dbtSobreVersoes">Versão ${VERSAO_FLUXO}${T && T.versao ? ` &nbsp;·&nbsp; Dealer/Tema ${T.versao}` : ''}</div>
+                    <div class="dbtSobreVersoes">Versão ${VERSAO_FLUXO}</div>
                     <p>Esta janela é do <b>${NOME_EXIBICAO}</b>, uma extensão gratuita e não oficial para o DealerNet Workflow,
                         desenvolvida por <b>Igor Lima</b>. Ela não tem relação com a DealerNet.</p>
                     <p>Dúvidas, sugestões ou problemas: <a href="mailto:${CONTATO}">${CONTATO}</a></p>

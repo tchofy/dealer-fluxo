@@ -15,8 +15,10 @@ from playwright.sync_api import sync_playwright
 # Sem ela, um endereço genérico (serve para as páginas falsas, sem rede; não para abrir o portal de verdade).
 BASE = os.environ.get('DN_URL', 'https://portal.dealernetworkflow.com.br/').rstrip('/') + '/'
 AQUI = os.path.dirname(os.path.abspath(__file__))
-LIB = os.path.join(AQUI, '..', '..', 'src', 'tema', 'tema.js')
+LIB = os.path.join(AQUI, '..', '..', 'src', 'tema')   # pasta de fragmentos (ou um dealer-tema.js já juntado)
 sys.path.insert(0, AQUI)
+sys.path.insert(0, os.path.join(AQUI, '..', '..', 'extensao'))
+from build import ler_tema   # noqa: E402
 
 
 @contextlib.contextmanager
@@ -52,7 +54,7 @@ def abrir_portal(ctx, tema='dracula', lib=LIB, espera=7000):
     pg.on('pageerror', lambda e: pg.erros.append(str(e)[:150]))
     if tema:
         pg.add_init_script(script="try{localStorage.setItem('DealerTema.config', JSON.stringify({tema:%r,imagens:true}))}catch(e){}" % tema)
-        pg.add_init_script(script=open(lib).read())
+        pg.add_init_script(script=ler_tema(lib))
     pg.goto(BASE + 'Portal/default.html'); pg.wait_for_timeout(espera)
     return pg
 

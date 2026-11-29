@@ -116,7 +116,7 @@
                         ${'ocultos' in c ? `<tr><td>Mostrar os botões que o site esconde (tracejados e esmaecidos)</td>
                             <td>${caixa('temaOcultos', c.ocultos)}</td></tr>` : ''}
                     </table>
-                    <div class="dbtDica">Só valem com um tema de cores ligado. Dealer/Tema ${html(T.versao || '')}.</div>
+                    <div class="dbtDica">Só valem com um tema de cores ligado.</div>
                 </fieldset>
                 </div>`;
     }

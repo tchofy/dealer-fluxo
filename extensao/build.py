@@ -11,10 +11,10 @@ Resultado:
     dist/dealer-fluxo-firefox-<versão>.zip  -> enviar para addons.mozilla.org
 
 Dois scripts vão para a página (mundo MAIN):
-    ../src/tema/tema.js   -> dealer-tema.js  (tema de cores, document_start: o portal já abre com as cores do tema)
+    ../src/tema/*.js      -> dealer-tema.js  (tema de cores, document_start: o portal já abre com as cores do tema)
     ../src/fluxo/*.js     -> dealerfluxo.js  (barra, atalhos, avisos..., document_idle)
-O Dealer/Fluxo está dividido em fragmentos (src/fluxo/NN-nome.js), juntados em ordem de nome, sem nada entre eles:
-não são módulos, só pedaços do mesmo IIFE (o 00 abre, o último fecha). Sozinho, um fragmento não é JavaScript válido.
+Os dois estão divididos em fragmentos (NN-nome.js), juntados em ordem de nome, sem nada entre eles: não são
+módulos, só pedaços do mesmo IIFE (o 00 abre, o último fecha). Sozinho, um fragmento não é JavaScript válido.
 A versão é a VERSAO_FLUXO de src/fluxo/00-inicio.js. O Sortable vai junto em vendor/ (as lojas não aceitam código
 carregado de CDN). src/ desta pasta tem a parte própria da extensão: background.js (registra o script nos portais
 que o usuário ativou), popup.html (botão da extensão) e opcoes.html (configurações), que usam sites.js e sites.css.
@@ -31,7 +31,7 @@ import zipfile
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.join(AQUI, "..")
 PASTA_FLUXO = os.path.join(RAIZ, "src", "fluxo")
-FONTE_TEMA = os.path.join(RAIZ, "src", "tema", "tema.js")
+PASTA_TEMA = os.path.join(RAIZ, "src", "tema")
 
 # ID da extensão no Firefox. Depois de publicado, NÃO pode mudar (é o que liga as atualizações).
 ID_FIREFOX = "dealerfluxo@igorslime"
@@ -76,15 +76,33 @@ def juntar(pasta):
     return "".join(partes)
 
 
-def ler_codigo():
-    """(versão, código do Dealer/Fluxo, código do tema), como vão para a extensão. Usada também pelos testes."""
-    with open(FONTE_TEMA, encoding="utf-8") as f:
-        codigo_tema = f.read()
-    codigo = juntar(PASTA_FLUXO)
+def ler_tema(caminho=None):
+    """Código do Dealer/Tema como vai para a extensão. caminho: uma pasta de fragmentos (padrão: src/tema/) ou um
+    arquivo já juntado (ex. o dealer-tema.js de outra versão, para as ferramentas de testes/tema/ compararem)."""
+    caminho = caminho or PASTA_TEMA
+    if not os.path.isdir(caminho):
+        with open(caminho, encoding="utf-8") as f:
+            return f.read()
+    # Uma versão só para os dois scripts: a do tema (DealerTema.versao, que a telemetria das imagens sem ícone
+    # manda como versaoTema) é a da extensão
+    codigo = juntar(caminho)
+    if codigo.count("'@VERSAO@'") != 1:
+        raise SystemExit("src/tema/: o marcador '@VERSAO@' da versão precisa aparecer uma vez (em 00-inicio.js)")
+    return codigo.replace("'@VERSAO@'", f"'{versao_fluxo(juntar(PASTA_FLUXO))}'")
+
+
+def versao_fluxo(codigo):
     versao = re.search(r"const VERSAO_FLUXO = '([^']+)'", codigo)
     if not versao:
         raise SystemExit("VERSAO_FLUXO não encontrada em src/fluxo/00-inicio.js")
-    return versao.group(1), codigo, codigo_tema
+    return versao.group(1)
+
+
+def ler_codigo():
+    """(versão, código do Dealer/Fluxo, código do tema), como vão para a extensão. Usada também pelos testes."""
+    codigo_tema = ler_tema()
+    codigo = juntar(PASTA_FLUXO)
+    return versao_fluxo(codigo), codigo, codigo_tema
 
 
 def manifesto(navegador, versao, teste=False):
@@ -201,8 +219,7 @@ def gerar(navegador, versao, codigo, codigo_tema, teste=False):
 
 if __name__ == "__main__":
     versao, codigo, codigo_tema = ler_codigo()
-    versao_tema = re.search(r"const VERSAO = '([^']+)'", codigo_tema)
-    print(f"Dealer/Fluxo {versao}, Dealer/Tema {versao_tema.group(1) if versao_tema else '?'}")
+    print(f"Dealer/Fluxo {versao}")
     for navegador in ("chrome", "firefox"):
         gerar(navegador, versao, codigo, codigo_tema)
     gerar("chrome", versao, codigo, codigo_tema, teste=True)

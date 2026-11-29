@@ -9,7 +9,7 @@ e a parte própria da extensão.
 | Arquivo | O que é |
 |---|---|
 | `../src/fluxo/*.js` | Código do Dealer/Fluxo na página, em fragmentos juntados em ordem de nome. Vira `dealerfluxo.js` (content script no mundo da página, `document_idle`). |
-| `../src/tema/tema.js` | Motor de temas de cores (Dealer/Tema, desligado por padrão). Vira `dealer-tema.js` (content script no mundo da página, `document_start`, também na tela de login). Opções em Configurações > Tema. |
+| `../src/tema/*.js` | Motor de temas de cores (Dealer/Tema, desligado por padrão), também em fragmentos e com a mesma versão. Vira `dealer-tema.js` (content script no mundo da página, `document_start`, também na tela de login). Opções em Configurações > Tema. |
 | `src/` | Parte própria da extensão: `background.js` (registra o script nos portais que o usuário ativou), `popup.html` (botão da extensão), `opcoes.html` (configurações), `sites.js`/`sites.css` (usados pelos dois). |
 | `loja/` | Material das lojas: `descricao-loja.txt` (descrição longa; nenhuma palavra mais de 5 vezes, para não parecer lista de palavras-chave), capturas 1280x800 (`testes/capturas_loja.py`) e imagens promocionais (`loja/gerar_promocionais.py`). |
 | `gerar_pix.py` | Gera o QR code do Pix da aba "Sobre" (doação opcional) e grava no `../src/fluxo/14-sobre.js` entre marcadores. Precisa do `segno` (`pip install segno`) só para rodar; para trocar a chave, cole o novo "Pix copia e cola" nele e rode de novo (o CRC é conferido). |

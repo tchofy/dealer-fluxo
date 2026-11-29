@@ -714,8 +714,9 @@ def configuracoes(p):
     p.aba_config("sobre")
     sobre = cfg.locator('[data-painel="sobre"]').inner_text()
     versao_tema = p.js("() => window.DealerTema ? DealerTema.versao : null")
-    verificar(re.search(r"Versão \d+\.\d+\.\d+", sobre) and (not versao_tema or f"Dealer/Tema {versao_tema}" in sobre),
-              f"a aba Sobre não mostra as versões: {sobre[:120]!r}")
+    versao = re.search(r"Versão (\d+\.\d+\.\d+)", sobre)
+    verificar(versao, f"a aba Sobre não mostra a versão: {sobre[:120]!r}")
+    verificar(not versao_tema or versao_tema == versao.group(1), f"versão do tema ({versao_tema}) diferente da extensão ({versao.group(1)})")
     verificar("Igor Lima" in sobre and "igor.lima@grupogr7.com.br" in sobre and "Doações" in sobre and "bloqueado" in sobre,
               "a aba Sobre está sem autor, contato ou o texto das doações")
     verificar(p.js("() => { const i = document.querySelector('.dbtPixQr'); return i.complete && i.naturalWidth > 0; }"),

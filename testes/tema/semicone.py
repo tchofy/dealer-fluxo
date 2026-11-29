@@ -8,7 +8,7 @@ ainda não resolve.
 
 1. Baixa os relatos com o relatorio.py do dealer-fluxo-ping (`--semicone`, só leitura; usa o wrangler já logado).
    O relatório pode estar desatualizado: os relatos vêm de versões antigas do tema.
-2. Carrega o src/tema/tema.js atual num Chromium sem rede (página falsa no domínio do portal) e pergunta a
+2. Carrega o Dealer/Tema atual (src/tema/) num Chromium sem rede (página falsa no domínio do portal) e pergunta a
    `DealerTema.aindaSemIcone(arquivo)` para cada imagem.
 3. Lista o que ainda falta e o que já foi resolvido. Sai com 0 sempre; o que falta é para perguntar ao usuário
    se quer gerar os ícones (o script não gera nada sozinho).
@@ -17,7 +17,9 @@ import argparse, collections, json, os, subprocess, sys, tempfile
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.join(AQUI, '..', '..')
-LIB = os.path.join(RAIZ, 'src', 'tema', 'tema.js')
+LIB = os.path.join(RAIZ, 'src', 'tema')   # pasta de fragmentos (ou um dealer-tema.js já juntado)
+sys.path.insert(0, os.path.join(RAIZ, 'extensao'))
+from build import ler_tema   # noqa: E402
 RELATORIO = os.path.join(RAIZ, 'servidor', 'relatorio.py')
 PAGINA = os.environ.get('DN_URL', 'https://portal.dealernetworkflow.com.br/').rstrip('/') + '/__dealer_tema_teste__.html'
 
@@ -25,7 +27,7 @@ PAGINA = os.environ.get('DN_URL', 'https://portal.dealernetworkflow.com.br/').rs
 def baixar(relatorio):
     with tempfile.TemporaryDirectory() as d:
         arq = os.path.join(d, 'semicone.json')
-        r = subprocess.run([sys.executable, relatorio, '--semicone', '--json', arq],
+        r = subprocess.run([sys.executable, relatorio, '--semicone', '--sem-conferir', '--json', arq],
                            cwd=os.path.dirname(relatorio), capture_output=True, text=True)
         if r.returncode != 0 or not os.path.exists(arq):
             sys.exit(f'relatorio.py falhou:\n{r.stderr or r.stdout}')
@@ -55,7 +57,7 @@ def conferir(nomes, lib):
             pg.route('**/*', lambda r: r.fulfill(status=200, content_type='text/html',
                                                  body='<!doctype html><html><head></head><body></body></html>')
                      if r.request.url == PAGINA else r.abort())
-            pg.add_init_script(script=open(lib, encoding='utf-8').read())
+            pg.add_init_script(script=ler_tema(lib))
             pg.goto(PAGINA)
             pg.wait_for_function('() => window.DealerTema && DealerTema.aindaSemIcone')
             versao = pg.evaluate('() => DealerTema.versao')

@@ -6,6 +6,10 @@ Relatório das estatísticas do Dealer/Fluxo guardadas no D1 (dealer-fluxo-pings
     python3 relatorio.py --dias 7
     python3 relatorio.py --semicone      # só as imagens sem ícone (todas as versões do tema)
     python3 relatorio.py --json dados.json   # também grava o que baixou, para abrir em outro lugar
+    python3 relatorio.py --sem-conferir  # não confere as imagens sem ícone com o código atual
+
+Cada imagem sem ícone sai marcada "ainda falta" ou "já coberto", conferindo com o Dealer/Tema de src/tema/ (o
+mesmo teste de testes/tema/semicone.py, num Chromium sem rede). Sem o Playwright, a coluna fica vazia.
 
 Usa o wrangler desta pasta (npx wrangler, já logado na conta da Cloudflare). Só lê: nada é alterado no banco.
 Cada linha de "pings" é uma instalação num dia (sem identificador), então "instalações" num dia = linhas do dia.
@@ -14,6 +18,20 @@ import argparse, collections, json, os, re, subprocess, sys
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 BANCO = "dealer-fluxo-pings"
+FERRAMENTAS_TEMA = os.path.join(AQUI, "..", "testes", "tema")
+
+
+def cobertura(arquivos):
+    """{arquivo: True se o código atual ainda não tem ícone}, ou None se não deu para conferir."""
+    if not arquivos:
+        return {}
+    try:
+        sys.path.insert(0, FERRAMENTAS_TEMA)
+        from semicone import conferir, LIB
+        return conferir(sorted(set(arquivos)), LIB)[1]
+    except Exception as e:   # sem Playwright/Chromium: o relatório sai assim mesmo
+        print(f"\n  (não deu para conferir com o código atual: {str(e).splitlines()[0][:100]})")
+        return None
 
 
 CONTROLE = re.compile(r"[\x00-\x1f\x7f-\x9f]")
@@ -111,7 +129,7 @@ def pings(dias):
     return linhas
 
 
-def semicone(todas):
+def semicone(todas, conferir=True):
     resumo = consultar("SELECT versao_tema, COUNT(*) AS imagens, SUM(relatos) AS relatos, MAX(ultimo_dia) AS ultimo "
                        "FROM semicone GROUP BY versao_tema ORDER BY ultimo DESC")
     secao("IMAGENS SEM ÍCONE (relatos opt-in da aba Tema)")
@@ -128,10 +146,19 @@ def semicone(todas):
         lista = consultar(f"SELECT arquivo, situacao, dica, tela, relatos, primeiro_dia, ultimo_dia FROM semicone "
                           f"WHERE versao_tema = '{v}' ORDER BY relatos DESC, arquivo")
         itens += [{**i, "versao_tema": v} for i in lista]
+    falta = cobertura([i["arquivo"] for i in itens]) if conferir else None
+    for v in versoes:
+        lista = [i for i in itens if i["versao_tema"] == v]
         print(f"\n  Versão {v}: {len(lista)} imagens (mais relatadas primeiro)")
-        print(f"    {'relatos':>7}  {'arquivo':<34}{'tela':<28}{'situação':<17}dica")
+        print(f"    {'relatos':>7}  {'arquivo':<34}{'tela':<28}{'situação':<17}{'agora':<13}dica")
         for i in lista:
-            print(f"    {i['relatos']:>7}  {i['arquivo'][:33]:<34}{i['tela'][:27]:<28}{i['situacao']:<17}{i['dica']}")
+            agora = "" if falta is None else ("ainda falta" if falta.get(i["arquivo"]) else "já coberto")
+            if falta is not None:
+                i["agora"] = agora
+            print(f"    {i['relatos']:>7}  {i['arquivo'][:33]:<34}{i['tela'][:27]:<28}{i['situacao']:<17}{agora:<13}{i['dica']}")
+    if falta is not None and itens:
+        n = sum(1 for a in {i["arquivo"] for i in itens} if falta.get(a))
+        print(f"\n  Com o código atual: {n} ainda faltam, {len({i['arquivo'] for i in itens}) - n} já cobertas.")
     return itens
 
 
@@ -140,11 +167,12 @@ def main():
     ap.add_argument("--dias", type=int, default=30, help="quantos dias para trás (padrão 30)")
     ap.add_argument("--semicone", action="store_true", help="só as imagens sem ícone, de todas as versões do tema")
     ap.add_argument("--json", metavar="ARQUIVO", help="grava também os dados baixados em JSON")
+    ap.add_argument("--sem-conferir", action="store_true", help="não confere as imagens sem ícone com o código atual")
     a = ap.parse_args()
     saida = {}
     if not a.semicone:
         saida["pings"] = pings(max(1, a.dias))
-    saida["semicone"] = semicone(todas=a.semicone)
+    saida["semicone"] = semicone(todas=a.semicone, conferir=not a.sem_conferir)
     if a.json:
         with open(a.json, "w", encoding="utf-8") as f:
             json.dump(saida, f, ensure_ascii=False, indent=1)

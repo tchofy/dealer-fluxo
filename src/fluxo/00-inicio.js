@@ -15,8 +15,8 @@
 
 /*
     Código da página da extensão Dealer/Fluxo (Chrome e Firefox): extensao/build.py gera dealerfluxo.js juntando
-    os fragmentos de src/fluxo/ (este é o primeiro), em ordem de nome. O tema de cores (Dealer/Tema) é outro content script, gerado de src/tema/, que roda antes deste
-    em document_start e expõe window.DealerTema.
+    os fragmentos de src/fluxo/ (este é o primeiro), em ordem de nome. O tema de cores (Dealer/Tema) é outro
+    content script, gerado de src/tema/, que roda antes deste em document_start e expõe window.DealerTema.
 */
 
 /*
