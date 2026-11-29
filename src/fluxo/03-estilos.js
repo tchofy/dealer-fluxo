@@ -348,3 +348,6 @@
             .dbtPreviaBarra button { font-family: arial, tahoma, verdana, helvetica; }`;
     }
 
+    // Visual do Fluxo nos esquemas especiais: o build troca a linha abaixo pelo fluxo.js de cada pasta de
+    // src/temas-especiais/ (uma função css<Nome>() cada).
+    // @especiais fluxo

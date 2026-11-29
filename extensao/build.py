@@ -15,6 +15,9 @@ Dois scripts vão para a página (mundo MAIN):
     ../src/fluxo/*.js     -> dealerfluxo.js  (barra, atalhos, avisos..., document_idle)
 Os dois estão divididos em fragmentos (NN-nome.js), juntados em ordem de nome, sem nada entre eles: não são
 módulos, só pedaços do mesmo IIFE (o 00 abre, o último fecha). Sozinho, um fragmento não é JavaScript válido.
+Os esquemas especiais ficam cada um numa pasta de ../src/temas-especiais/ (ver o README de lá): as linhas
+"// @especiais <parte>" dos fragmentos viram as partes de todos os especiais, em ordem, e as fontes (.woff2)
+entram embutidas no lugar de @fonte:<arquivo>@. Cada especial é conferido aqui (conferir_especial).
 A versão é a VERSAO_FLUXO de src/fluxo/00-inicio.js. O Sortable vai junto em vendor/ (as lojas não aceitam código
 carregado de CDN). src/ desta pasta tem a parte própria da extensão: background.js (registra o script nos portais
 que o usuário ativou), popup.html (botão da extensão) e opcoes.html (configurações), que usam sites.js e sites.css.
@@ -22,6 +25,7 @@ que o usuário ativou), popup.html (botão da extensão) e opcoes.html (configur
 A versão de teste já vem com permissão para todos os sites: os testes automáticos não conseguem clicar
 no pedido de permissão do navegador. O resto é igual.
 """
+import base64
 import json
 import os
 import re
@@ -32,6 +36,23 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.join(AQUI, "..")
 PASTA_FLUXO = os.path.join(RAIZ, "src", "fluxo")
 PASTA_TEMA = os.path.join(RAIZ, "src", "tema")
+PASTA_ESPECIAIS = os.path.join(RAIZ, "src", "temas-especiais")
+
+# O mínimo que cada esquema especial precisa cobrir, conferido no build: seletores que têm de aparecer em cada
+# parte. A lista completa (e o que não dá para conferir assim) está em src/temas-especiais/README.md.
+COBERTURA_ESPECIAL = {
+    # portal e telas (CSS `extra` do esquema): janelas, abas dos dois tipos, grades Ext e GeneXus, menus, dicas,
+    # barras, campos
+    "esquema.js": [".x-window", "x-tab", "Tab", ".x-grid", "WorkWith", ".x-menu", ".x-tip", "x-toolbar", "input"],
+    # Dealer/Fluxo: barra de tarefas, menus, configurações e janelas, avisos, tutoriais/boas-vindas, busca no menu,
+    # lupa da busca nas listas
+    "fluxo.js": ["#barraDeTarefas", ".x-menu", ".barraTarefasConfig", "barraTarefasJanela", ".barraTarefasNotificacao",
+                 "dnf-aviso", ".barraTarefasTutorial", "#dnf-busca", "#dnf-lupa"],
+}
+PARTES_ESPECIAL = ("recursos.js", "esquema.js", "fluxo.js")
+RE_MARCA_ESPECIAIS = re.compile(r"^[ \t]*// @especiais (recursos|esquema|fluxo)\n", re.M)
+MARCA_REGISTRO = "/* @especiais registro */"
+RE_FONTE = re.compile(r"@fonte:([A-Za-z0-9._-]+)@")
 
 # ID da extensão no Firefox. Depois de publicado, NÃO pode mudar (é o que liga as atualizações).
 ID_FIREFOX = "dealerfluxo@igorslime"
@@ -76,6 +97,93 @@ def juntar(pasta):
     return "".join(partes)
 
 
+def conferir_especial(pasta):
+    """Lê e confere um esquema especial (uma pasta de src/temas-especiais/). Devolve o especial.json com "pasta"."""
+    nome = os.path.basename(pasta)
+    erro = lambda msg: SystemExit(f"src/temas-especiais/{nome}: {msg}")
+    try:
+        with open(os.path.join(pasta, "especial.json"), encoding="utf-8") as f:
+            meta = json.load(f)
+    except (OSError, ValueError) as e:
+        raise erro(f"especial.json ausente ou inválido ({e})")
+    faltam = {"id", "nome", "ordem", "funcaoFluxo", "fontes"} - set(meta)
+    if faltam:
+        raise erro(f"faltam campos no especial.json: {', '.join(sorted(faltam))}")
+    id_ = meta["id"]
+    if id_ != nome or not re.fullmatch(r"[a-z][a-z0-9-]*", id_):
+        raise erro(f"o id ({id_!r}) precisa ser igual ao nome da pasta, em minúsculas")
+    if not isinstance(meta["ordem"], int) or not re.fullmatch(r"css[A-Z]\w*", str(meta["funcaoFluxo"])):
+        raise erro("ordem precisa ser um número e funcaoFluxo um nome como cssNome")
+    textos = {}
+    for parte in PARTES_ESPECIAL:
+        try:
+            with open(os.path.join(pasta, parte), encoding="utf-8") as f:
+                textos[parte] = f.read()
+        except OSError:
+            raise erro(f"falta o arquivo {parte}")
+        if not textos[parte].endswith("\n"):
+            raise erro(f"{parte} precisa terminar com uma quebra de linha")
+        if RE_MARCA_ESPECIAIS.search(textos[parte]) or MARCA_REGISTRO in textos[parte]:
+            raise erro(f"{parte} não pode ter marcadores @especiais")
+    esquema, fluxo = textos["esquema.js"], textos["fluxo.js"]
+    if esquema.count(f"'{id_}': {{") != 1 or "especial: true" not in esquema or f"nome: '{meta['nome']}'" not in esquema:
+        raise erro(f"esquema.js precisa ter uma entrada '{id_}': {{ nome: '{meta['nome']}', ..., especial: true, ... }}")
+    if f"function {meta['funcaoFluxo']}(" not in fluxo:
+        raise erro(f"fluxo.js precisa definir function {meta['funcaoFluxo']}()")
+    if f'html[data-dealer-tema-esquema="{id_}"]' not in fluxo:
+        raise erro(f'o CSS de fluxo.js precisa ficar preso a html[data-dealer-tema-esquema="{id_}"]')
+    for parte, seletores in COBERTURA_ESPECIAL.items():
+        sem = [s for s in seletores if s not in textos[parte]]
+        if sem:
+            raise erro(f"{parte} não cobre: {', '.join(sem)} (ver src/temas-especiais/README.md)")
+    usadas = set(RE_FONTE.findall("".join(textos.values())))
+    declaradas = set(meta["fontes"])
+    if usadas != declaradas:
+        raise erro(f"fontes usadas ({sorted(usadas)}) diferentes das declaradas no especial.json ({sorted(declaradas)})")
+    for arquivo, licenca in meta["fontes"].items():
+        if not str(licenca).strip():
+            raise erro(f"a fonte {arquivo} precisa da licença no especial.json")
+        try:
+            with open(os.path.join(pasta, arquivo), "rb") as f:
+                if f.read(4) != b"wOF2":
+                    raise erro(f"{arquivo} não é uma fonte WOFF2")
+        except OSError:
+            raise erro(f"falta o arquivo da fonte {arquivo}")
+    return {**meta, "pasta": pasta}
+
+
+def especiais():
+    """Os esquemas especiais, conferidos e na ordem do especial.json. Pastas que começam com _ (o modelo) ficam de fora."""
+    lista = [conferir_especial(os.path.join(PASTA_ESPECIAIS, n)) for n in sorted(os.listdir(PASTA_ESPECIAIS))
+             if not n.startswith("_") and os.path.isdir(os.path.join(PASTA_ESPECIAIS, n))]
+    for campo in ("ordem", "funcaoFluxo"):
+        valores = [e[campo] for e in lista]
+        if len(set(valores)) != len(valores):
+            raise SystemExit(f"src/temas-especiais/: dois especiais com {campo} igual")
+    return sorted(lista, key=lambda e: e["ordem"])
+
+
+def parte_especial(especial, parte):
+    """Uma parte de um especial (recursos, esquema ou fluxo), com as fontes embutidas."""
+    with open(os.path.join(especial["pasta"], parte + ".js"), encoding="utf-8") as f:
+        texto = f.read()
+    def embutir(m):
+        with open(os.path.join(especial["pasta"], m.group(1)), "rb") as f:
+            return "data:font/woff2;base64," + base64.b64encode(f.read()).decode("ascii")
+    return RE_FONTE.sub(embutir, texto)
+
+
+def com_especiais(codigo, onde, partes):
+    """Troca as linhas "// @especiais <parte>" (e o marcador do registro do Fluxo) pelas partes dos especiais."""
+    lista = especiais()
+    achadas = [m.group(1) for m in RE_MARCA_ESPECIAIS.finditer(codigo)] + (["registro"] if MARCA_REGISTRO in codigo else [])
+    if sorted(achadas) != sorted(partes):
+        raise SystemExit(f"{onde}: marcadores @especiais encontrados {achadas}, esperados {list(partes)} (uma vez cada)")
+    codigo = RE_MARCA_ESPECIAIS.sub(lambda m: "".join(parte_especial(e, m.group(1)) for e in lista), codigo)
+    chave = lambda i: i if re.fullmatch(r"[a-z_][a-z0-9_]*", i) else f"'{i}'"
+    return codigo.replace(MARCA_REGISTRO, ", ".join(f"{chave(e['id'])}: {e['funcaoFluxo']}" for e in lista))
+
+
 def ler_tema(caminho=None):
     """Código do Dealer/Tema como vai para a extensão. caminho: uma pasta de fragmentos (padrão: src/tema/) ou um
     arquivo já juntado (ex. o dealer-tema.js de outra versão, para as ferramentas de testes/tema/ compararem)."""
@@ -85,7 +193,7 @@ def ler_tema(caminho=None):
             return f.read()
     # Uma versão só para os dois scripts: a do tema (DealerTema.versao, que a telemetria das imagens sem ícone
     # manda como versaoTema) é a da extensão
-    codigo = juntar(caminho)
+    codigo = com_especiais(juntar(caminho), "src/tema/", ("recursos", "esquema"))
     if codigo.count("'@VERSAO@'") != 1:
         raise SystemExit("src/tema/: o marcador '@VERSAO@' da versão precisa aparecer uma vez (em 00-inicio.js)")
     return codigo.replace("'@VERSAO@'", f"'{versao_fluxo(juntar(PASTA_FLUXO))}'")
@@ -101,7 +209,7 @@ def versao_fluxo(codigo):
 def ler_codigo():
     """(versão, código do Dealer/Fluxo, código do tema), como vão para a extensão. Usada também pelos testes."""
     codigo_tema = ler_tema()
-    codigo = juntar(PASTA_FLUXO)
+    codigo = com_especiais(juntar(PASTA_FLUXO), "src/fluxo/", ("fluxo", "registro"))
     return versao_fluxo(codigo), codigo, codigo_tema
 
 

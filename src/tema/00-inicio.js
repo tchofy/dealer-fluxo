@@ -39,3 +39,6 @@ function dealerTema(window, document) {
     const VERSAO = '@VERSAO@';                  // o build põe aqui a versão da extensão (VERSAO_FLUXO)
     const CHAVE = 'DealerTema.config';
     const PREFIXO = 'dealer-tema';
+    // Recursos dos esquemas especiais (desenhos em SVG, fontes): o build troca a linha abaixo pelo recursos.js de
+    // cada pasta de src/temas-especiais/.
+    // @especiais recursos

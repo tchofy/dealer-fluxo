@@ -11,6 +11,7 @@ Não é um produto oficial da DealerNet. Código, comentários e textos em **por
 | `src/fluxo/NN-nome.js` | Dealer/Fluxo na página: um IIFE grande, em fragmentos (um por seção) que o build junta em ordem de nome. |
 | `src/tema/NN-nome.js` | Dealer/Tema, também em fragmentos: motor de cores, esquemas (`ESQUEMAS`), ícones (`ICONES`, `IMG_ICONES`, `BOTOES`), fontes e a API `window.DealerTema`. |
 | `src/tema/README.md` | O que o tema cobre, como funciona e as ferramentas dele. |
+| `src/temas-especiais/` | Um esquema especial por pasta (paleta, CSS do portal, visual do Fluxo, fontes) e o `_modelo/`. |
 | `extensao/build.py` | Gera a extensão a partir de `src/` (`build/chrome`, `build/firefox`, versões `-teste` e zips em `dist/`). |
 | `extensao/src/` | Parte própria da extensão: `background.js` (sites extras, telemetria), `telemetria-ponte.js`, popup e opções. |
 | `servidor/` | Servidor das estatísticas de uso (Cloudflare Worker + D1) e `relatorio.py`. |
@@ -88,17 +89,19 @@ A lista "sem ícone" (`DealerTema.semIcone`) se limpa sozinha quando uma versão
 ## Esquemas especiais
 
 Esquemas com `especial: true` (hoje GTA VI `vice` e Cyberpunk 2077 `cyberpunk`) são temas inspirados em algo (jogos etc.),
-com **estilização completa**, não só uma paleta. Um especial novo precisa de tudo o que está na lista do comentário
-`// ---- especiais ----` em `src/tema/03-esquemas.js`, em resumo:
+com **estilização completa**, não só uma paleta. Cada um fica numa pasta de `src/temas-especiais/<id>/`
+(`especial.json`, `recursos.js`, `esquema.js`, `fluxo.js` e as fontes `.woff2`), que o build encaixa nos dois scripts.
+O que um especial precisa, o que o build confere e como criar um (a partir de `_modelo/`): `src/temas-especiais/README.md`.
+Em resumo:
 
-1. Paleta completa em `ESQUEMAS`, com `escuro` e `especial: true`.
-2. `extra(P, c, x)`: CSS preso a `html[data-dealer-tema-esquema="<id>"]` cobrindo fundo, janelas, diálogos, botões,
-   ícones, campos, grades do GeneXus **e** do Ext, os dois tipos de abas, barra do topo, menus, dicas, calendários,
-   legendas e avisos.
-3. Fonte própria, se o visual pedir (licença livre, embutida).
-4. No Fluxo: uma função `css<Nome>()` (barra de tarefas em todos os formatos, menus, janela de configurações, avisos,
-   busca no menu, botão da busca nas listas, aviso "Aguarde" dos relatórios, tela de boas-vindas), registrada em
-   `ESTILOS_ESPECIAIS`.
+1. Paleta completa, com `escuro` e `especial: true`.
+2. `extra(P, c, x)`: o CSS do portal e das telas (só entra com o esquema ligado), cobrindo fundo, janelas, diálogos,
+   botões, ícones, campos, grades do GeneXus **e** do Ext, os dois tipos de abas, barra do topo, menus, dicas,
+   calendários, legendas e avisos.
+3. Fonte própria, se o visual pedir (licença livre, `.woff2` na pasta, embutida pelo build).
+4. No Fluxo: `css<Nome>()` preso a `html[data-dealer-tema-esquema="<id>"]` (barra de tarefas em todos os formatos,
+   menus, janela de configurações, avisos, busca no menu, botão da busca nas listas, aviso "Aguarde" dos relatórios,
+   tela de boas-vindas). O registro `ESTILOS_ESPECIAIS` é gerado pelo build.
 5. Testes de aparência passando e cada parte conferida no portal, em mais de um tamanho de tela.
 
 ## Fragmentos
@@ -112,8 +115,7 @@ no mesmo escopo, então uma função de um fragmento enxerga as dos outros. Os t
 - Cada fragmento começa com o comentário de seção e termina com quebra de linha; o build recusa nomes fora do padrão
   `NN-nome.js` e números repetidos. Para criar uma seção, crie um fragmento com o número na posição certa
   (renumerar os outros é só renomear arquivos).
-- Os especiais têm fragmentos próprios: `NN-recursos-<id>.js` e `NN-esquema-<id>.js` no tema, `NN-estilo-<id>.js`
-  no Fluxo.
+- Linhas `// @especiais <parte>` marcam onde entram as partes dos esquemas especiais (`src/temas-especiais/`).
 
 ## Regras do código
 

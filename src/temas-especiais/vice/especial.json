@@ -1,0 +1,9 @@
+{
+  "id": "vice",
+  "nome": "GTA VI",
+  "ordem": 1,
+  "funcaoFluxo": "cssVice",
+  "fontes": {
+    "anton.woff2": "Anton: Copyright (c) 2020, The Anton Project Authors. SIL Open Font License 1.1"
+  }
+}

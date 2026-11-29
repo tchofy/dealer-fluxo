@@ -40,21 +40,7 @@
             fundo: '#1f1f28', superficie: '#2a2a37', elevado: '#363646', borda: '#54546d', apagado: '#8a8980', texto: '#dcd7ba',
             vermelho: '#e46876', laranja: '#ffa066', amarelo: '#e6c384', verde: '#98bb6c', ciano: '#7aa89f', azul: '#7e9cd8', magenta: '#957fb8' },
         // ---- especiais ----
-        // Esquemas ESPECIAIS (`especial: true`): temas inspirados em algo (jogos etc.) que vão além da troca de cores.
-        // Aparecem num grupo próprio ("Especiais") nos menus do Fluxo. Um esquema especial novo precisa de TUDO isto,
-        // não só de uma paleta (confira cada item no portal, com fotos, antes de dar por pronto):
-        //   1. Paleta completa aqui (com `escuro`), como os outros.
-        //   2. `extra(P, c, x)`: CSS próprio preso a html[data-dealer-tema-esquema="<id>"] (o motor põe esse atributo em
-        //      cada documento), cobrindo: fundo do portal (efeitos, ornamentos desenhados em código, sem imagem externa);
-        //      janelas (moldura, título, maximizada sem cantos), janelas de diálogo/popups do GeneXus; botões de texto
-        //      (.dt-texto, span.BaseRBtn input.BtnText, .btn.btn-default, .x-panel-btns), inclusive hover/foco/primário;
-        //      ícones (.dt-icone.dt-caixa); campos e foco; grades do GeneXus (table.WorkWith/Grid: cabeçalho, linhas,
-        //      linha sob o mouse) E do Ext (.x-grid3-*, ex. Tarefas na tela inicial); abas dos dois tipos (Ext x-tab-strip e
-        //      WWP span.SelectedTab/UnSelectedTab); barra do topo (.x-toolbar x-btn-over/pressed); menus, dicas (x-tip),
-        //      calendários, legendas/títulos de seção, avisos.
-        //   3. Fonte própria, se o visual pedir: embutida como data: URI (licença livre, aviso no comentário).
-        //   4. No Dealer/Fluxo (src/fluxo/, num fragmento NN-estilo-<id>.js): uma função css<Nome>() com a barra de tarefas (todos os preenchimentos dbte-*,
-        //      formatos dbtf-*, ativo, hover, Iniciar), menus do Fluxo, janela de Configurações (abas, rodapé), avisos,
-        //      busca no menu (#dnf-busca), botão da busca nas listas (#dnf-lupa), aviso "Aguarde" dos relatórios; e
-        //      registrar a função em ESTILOS_ESPECIAIS lá.
-        //   5. Testes de aparência (aparencia_botoes, tema) passando e fotos conferidas em mais de uma tela.
+        // Esquemas ESPECIAIS (`especial: true`; grupo "Especiais" nos menus do Fluxo): temas inspirados em algo (jogos
+        // etc.), com estilização completa. Cada um fica numa pasta de src/temas-especiais/, com a lista do que precisa
+        // no README de lá. O build troca a linha abaixo pelo esquema.js de cada especial, na ordem do especial.json.
+        // @especiais esquema
