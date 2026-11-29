@@ -15,7 +15,7 @@ Não é um produto oficial da DealerNet. Código, comentários e textos em **por
 | `extensao/build.py` | Gera a extensão a partir de `src/` (`build/chrome`, `build/firefox`, versões `-teste` e zips em `dist/`). |
 | `extensao/src/` | Parte própria da extensão: `background.js` (sites extras, telemetria), `telemetria-ponte.js`, popup e opções. |
 | `servidor/` | Servidor das estatísticas de uso (Cloudflare Worker + D1) e `relatorio.py`. |
-| `testes/testar.py` | Testes com Playwright num portal DealerNet de verdade (ver `testes/README.md`). |
+| `testes/testar.py` | Testes com Playwright num portal DealerNet de verdade (ver `testes/README.md`): `testar.py` roda, `nucleo.py` tem o login e a classe `Portal`, os testes ficam em `testes/casos/` por assunto. |
 | `testes/tema/` | Ferramentas do tema: folha de conferência dos ícones, imagens relatadas sem ícone, simular temas de conta. |
 
 ## Gerar e testar

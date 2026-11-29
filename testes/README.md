@@ -45,6 +45,15 @@ faz o que o popup e as configurações fazem chamando o fundo da extensão diret
 é testada no Chromium, o código é o mesmo). O teste `indicador_carregamento` é pulado no Firefox porque só o
 Chromium simula rede lenta.
 
+## Onde fica cada coisa
+
+| Arquivo | O que é |
+|---|---|
+| `testar.py` | Roda os testes (opções acima), em cada tela e navegador, e mostra o resumo |
+| `nucleo.py` | Login, a classe `Portal` (ações de usuário: abrir menus, preparar o portal, ler a configuração) e o decorador `@teste` |
+| `extensoes.py` | A extensão gerada no Chromium e no Firefox, e o servidor local que recebe a telemetria da build de teste |
+| `casos/` | Os testes, por assunto: `barra`, `configuracoes`, `fluxos`, `telas`, `tema`, `extensao`. Um teste novo é uma função com `@teste("descrição")` no arquivo do assunto; a ordem dos arquivos está em `casos/__init__.py` |
+
 ## O que é testado
 
 `python3 testes/testar.py --lista` mostra a lista atualizada. Resumindo:
@@ -56,6 +65,7 @@ Chromium simula rede lenta.
 - atalhos de teclado com o cursor dentro das telas;
 - menu de contexto (ícones, alinhamento, fecha ao clicar dentro de uma tela);
 - arrastar e redimensionar rápido soltando o mouse sobre outra janela;
+- esquemas especiais: só o CSS do especial ativo entra, troca com o esquema e a fonte embutida carrega;
 - botão "Início" (aparência e função) e indicador de carregamento (com rede lenta simulada), inclusive ao gerar um
   relatório (Financeiro > Relatórios > Contas a Receber > Títulos Emitidos a Receber);
 - avisos das telas (mensagens em vermelho do GeneXus): cartão no meio com "Copiar erro(s)" e "Fechar" à direita,

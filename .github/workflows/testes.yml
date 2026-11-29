@@ -34,7 +34,7 @@ jobs:
         run: |
           # src/fluxo/ e src/tema/ são fragmentos (não valem sozinhos): confere o que o build juntou
           for f in extensao/build/chrome/dealerfluxo.js extensao/build/chrome/dealer-tema.js extensao/src/*.js; do node --check "$f" || exit 1; done
-          python3 -m py_compile extensao/*.py extensao/loja/*.py testes/*.py testes/tema/*.py
+          python3 -m py_compile extensao/*.py extensao/loja/*.py testes/*.py testes/casos/*.py testes/tema/*.py
 
   # Servidor de estatísticas: testes com banco local (inclusive os de ataque), sem conta da Cloudflare
   servidor:
