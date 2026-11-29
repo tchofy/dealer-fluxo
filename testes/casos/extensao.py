@@ -142,10 +142,10 @@ def outro_dominio(p):
         # três por site: o tema (document_start), a ponte da telemetria e o Dealer/Fluxo
         verificar(registrados == [f"http://{HOST_PROXY}/Portal/default.html*"] * 3, f"scripts registrados: {registrados}")
 
-        # Endereço novo = configurações novas: o aviso de boas-vindas aparece; fecha como um usuário
-        portal.locator(".barraTarefasTutorial").wait_for(timeout=10000)
-        portal.get_by_role("button", name="Entendi").click()
-        # ... e depois dele, o aviso das estatísticas de uso
+        # Endereço novo = configurações novas: a configuração inicial aparece; "Configurar depois" fecha
+        portal.locator(".dbtAssistente").wait_for(timeout=10000)
+        portal.get_by_role("button", name="Configurar depois").click()
+        # ... e depois dela, uma vez, o aviso das estatísticas de uso
         portal.locator("#dbtAvisoTelemetria").wait_for(timeout=10000)
         portal.get_by_role("button", name="OK").click()
         portal.wait_for_timeout(800)

@@ -124,7 +124,8 @@
                 <li>Minimizar: ${atalho('minimizar')} &nbsp; Voltar para o início: ${atalho('inicio')}</li>
                 <li>Reabrir a última janela fechada: ${atalho('reabrir')}</li>
             </ul>
-            <p style="margin-top:8px;color:#777">Este aviso pode ser aberto de novo pela engrenagem, em "Ajuda e aviso".</p>
+            <p style="margin-top:8px;color:#777">Este aviso pode ser aberto de novo pela engrenagem, em "Ajuda e aviso". Para escolher
+                tema, estilo da barra e avisos passo a passo, use "Configuração inicial...".</p>
         `, forcar);
     }
 
@@ -158,3 +159,286 @@
         `, forcar);
     }
 
+
+    // ---- Configuração inicial ----
+    // Assistente em 5 passos (boas-vindas e avisos, aparência, barra de tarefas, avisos e buscas, pronto) que aparece uma
+    // vez para todos, inclusive quem já usava: subir VERSAO_CONFIG_INICIAL faz aparecer de novo. Todos os campos começam
+    // com a configuração atual (nas instalações novas, o padrão), então quem já tinha escolhido algo vê o que escolheu.
+    // O tema e o estilo da barra mudam na hora; fechar sem concluir volta ao que estava.
+    const VERSAO_CONFIG_INICIAL = 2;
+    const ALTURAS_ASSISTENTE = [[26, 'Compacta'], [32, 'Normal'], [40, 'Alta']];
+    const POSICOES_ASSISTENTE = [['barra', 'Barra de status e de tarefas'], ['status', 'Só na barra de status'], ['alto', 'No alto'], ['oculto', 'Escondido']];
+    let janelaAssistente = null;
+
+    function precisaConfigInicial() {
+        return (Number(config.configuracaoInicial) || 0) < VERSAO_CONFIG_INICIAL;
+    }
+
+    function escolhaDoEstilo(chave) {
+        const pronto = PREDEFINICOES_BOTAO[chave];
+        return pronto ? Object.fromEntries(CAMPOS_APARENCIA.map(([nome], i) => [nome, pronto[i + 1]]))
+                      : Object.fromEntries(CAMPOS_APARENCIA.map(([nome]) => [nome, config[nome]]));
+    }
+
+    function htmlAssistente() {
+        const T = apiTema();
+        const c = T ? T.config() : null;
+        const html = Ext.util.Format.htmlEncode;
+        const atalho = (nome) => config.atalhos[nome] ? `<kbd>${nomeAtalho(config.atalhos[nome], nome === 'numero')}</kbd>` : '(sem atalho)';
+        const seg = (nome, opcoes, atual) => `<div class="dbtSeg" role="radiogroup">${opcoes.map(([valor, rotulo]) =>
+            `<label><input type="radio" name="${nome}" value="${html(String(valor))}"${String(valor) === String(atual) ? ' checked' : ''}><span>${rotulo}</span></label>`).join('')}</div>`;
+        // Só o título e a chave respondem ao clique (as caixas extras, como o som, ficam fora do <label>)
+        const opcao = (nome, marcado, titulo, texto, extra = '') => `<div class="dbtOpcaoAssistente">
+                <span class="dbtOpcaoTexto"><label for="dbtAs-${nome}"><b>${titulo}</b><span>${texto}</span></label>${extra}</span>
+                <input type="checkbox" class="dbtChave" id="dbtAs-${nome}" name="${nome}"${marcado ? ' checked' : ''}></div>`;
+        const caixa = (nome, marcado, titulo, texto) => `<label class="dbtCaixaAssistente"><input type="checkbox" name="${nome}"${marcado ? ' checked' : ''}>
+                <span>${titulo}${texto ? `<small>${texto}</small>` : ''}</span></label>`;
+
+        // 1. Boas-vindas
+        const novidade = tinhaConfigSalva ? `<div class="dbtNovidade20"><b>Novidade: versão ${VERSAO_FLUXO}.</b> Esta versão tem muitas opções novas,
+                então vale passar por esta configuração. Ela já vem com as <b>suas configurações atuais</b>: é só conferir e mudar o que quiser.</div>` : '';
+        const passo1 = `${novidade}
+            <h2>Bem-vindo ao ${NOME_EXIBICAO}${tinhaConfigSalva ? ' ' + VERSAO_FLUXO.replace(/\.0$/, '') : ''}</h2>
+            <p class="dbtSub">Barra de tarefas, atalhos, buscas e temas para o DealerNet. Leva um minuto para configurar.</p>
+            <div class="dbtAviso"><b>Não é oficial.</b> O ${NOME_EXIBICAO} não tem relação com a DealerNet. Se algo estranho acontecer,
+                desative a extensão e tente de novo <b>antes de abrir um chamado</b>: se o problema sumir, ele é do ${NOME_EXIBICAO}.</div>
+            <div class="dbtAviso dbtAvisoLocal"><b>Só neste computador.</b> O ${NOME_EXIBICAO} <b>não muda nada para os outros usuários</b> nem
+                para a empresa, e não altera nada no banco de dados do DealerNet. Tudo o que ele faz acontece só neste navegador.</div>
+            <p class="dbtCinza">Dá para abrir esta configuração de novo pela engrenagem, em <b>Configuração inicial...</b></p>`;
+
+        // 2. Aparência
+        let passo2 = '<h2>Como você quer ver o DealerNet?</h2><p class="dbtSub">O tema de cores não está disponível nesta página.</p>';
+        if (T) {
+            const temaLigado = c.tema !== 'off' && temaLiberado();
+            const semIcone = temaLigado ? !!config.telemetriaSemIcone : true;   // ao ligar o tema agora, vem marcado
+            let tamanho = '';
+            if (fontesDisponiveis()) {
+                const sugeridos = [...new Set([...T.tamanhos().sugeridos, c.tamanho])].sort((a, b) => a - b);
+                tamanho = `<h3>Tamanho do texto</h3>${seg('temaTamanho', sugeridos.map(n => [n, nomeTamanho(n)]), c.tamanho)}
+                    <p class="dbtCinza dbtPequeno">Texto maior pode cortar palavras em botões e colunas estreitas de algumas telas.</p>`;
+            }
+            passo2 = `<h2>Como você quer ver o DealerNet?</h2>
+                <p class="dbtSub">O tema aparece na hora, atrás desta janela. Dá para trocar depois pela engrenagem, em <b>Tema</b>.</p>
+                ${htmlSeletorTema(temaLigado ? c : { ...c, tema: 'off' })}
+                <div class="dbtNotaLocal">${TEXTO_TEMA_LOCAL}</div>
+                <div class="dbtSoComTema">
+                    <div class="dbtAvisoAlfa">&#9888; <b>Versão alfa:</b> algumas telas podem ficar com cores estranhas ou ícones faltando.
+                        Para voltar, escolha "Original".</div>
+                    ${caixa('telemetriaSemIcone', semIcone, 'Ajudar a completar o tema: enviar as imagens que ainda não têm ícone',
+                        `Só o nome do arquivo da imagem, a dica dela e o nome da tela; nada de clientes, valores ou usuário. Só vale com as
+                         estatísticas de uso ligadas (no último passo).<span class="dbtSemIconeFirefox"></span>`)}
+                </div>
+                ${tamanho}`;
+        }
+
+        // 3. Barra de tarefas
+        const atual = predefinicaoAtual(config);
+        const estilos = Object.keys(PREDEFINICOES_BOTAO);          // todos os estilos prontos
+        if (!atual) estilos.unshift('atual');                       // e o da pessoa, se for personalizado
+        const exemplo = ['Ordem de Serviço', 'Pessoas', 'Títulos'];
+        const cartaoEstilo = (chave) => `<label class="dbtEstiloBarra"><input type="radio" name="estiloBarra" value="${chave}"${chave === (atual || 'atual') ? ' checked' : ''}>
+                <span class="dbtPreviaFundo"><span class="dbtPreviaBarra" data-estilo="${chave}">${exemplo.map((t, i) =>
+                    `<button type="button" tabindex="-1" class="${i === 0 ? 'ativo' : ''}" data-iniciais="${iniciaisTitulo(t)}">${t}</button>`).join('')}</span></span>
+                <span class="dbtNomeEstilo">${chave === 'atual' ? 'O seu (personalizado)' : PREDEFINICOES_BOTAO[chave][0]}</span></label>`;
+        const alturas = ALTURAS_ASSISTENTE.some(([n]) => n === config.alturaBarra) ? ALTURAS_ASSISTENTE
+            : [...ALTURAS_ASSISTENTE, [config.alturaBarra, `${config.alturaBarra} px (a sua)`]];
+        const passo3 = `<h2>Barra de tarefas</h2>
+            <p class="dbtSub">As janelas abertas ficam numa barra no rodapé: clique para trocar de janela, arraste para reordenar.
+                A barra de verdade muda junto.</p>
+            <h3>Estilo dos botões</h3>
+            <div class="dbtEstilosBarra">${estilos.map(cartaoEstilo).join('')}</div>
+            <p class="dbtCinza dbtPequeno">Cada parte (formato, preenchimento, janela ativa, efeitos) também pode ser trocada
+                separadamente em Configurações &gt; Barra.</p>
+            <h3>Altura da barra</h3>${seg('alturaBarra', alturas, config.alturaBarra)}
+            ${opcao('botaoMeioFecha', config.botaoMeioFecha, 'Botão do meio do mouse fecha a janela', 'Como nas abas do navegador.')}
+            ${opcao('indicadorCarregamento', config.indicadorCarregamento, 'Indicador de carregamento',
+                'Mostra no botão quando uma consulta está rodando, e um &#10004; quando termina em segundo plano.')}`;
+
+        // 4. Avisos e buscas
+        const f = config.fluxos;
+        const posicoes = POSICOES_ASSISTENTE.filter(([p]) => POSICOES_BUSCA_MENU[p]);
+        const passo4 = `<h2>Avisos e buscas</h2>
+            ${opcao('fluxosAtivo', f.ativo, '<i class="fa fa-bell"></i> Aviso de novos fluxos', 'Um aviso no canto quando chega algo novo na Caixa de Entrada.',
+                `<span class="dbtSubOpcoes">${caixa('som', f.som, 'Tocar um som <a href="#" data-ouvir-som>&#9654; ouvir</a>')}
+                 ${caixa('notificacaoSistema', f.notificacaoSistema, 'Notificação do Windows quando o navegador estiver em segundo plano')}</span>`)}
+            ${opcao('avisosTela', config.avisosTela, 'Avisos das telas em destaque',
+                'Os avisos em vermelho do DealerNet aparecem no meio da tela, com um botão para copiar o texto.')}
+            ${opcao('buscaListas', config.buscaListas, 'Busca nas listas',
+                `Listas com muitas opções ganham uma busca que tolera erros de digitação (${atalho('buscaLista')}).`)}
+            ${opcao('documentosOSJanelas', config.documentosOSJanelas, 'Documentos da OS em janelas',
+                'Na impressão da OS, cada documento abre numa janela em vez de baixar um ZIP.')}
+            <h3>Botão "Buscar tela" <span class="dbtCinza">(${atalho('buscaMenu')} funciona sempre)</span></h3>
+            ${seg('buscaMenuPosicao', posicoes, config.buscaMenuPosicao)}`;
+
+        // 5. Pronto
+        const linhaAtalho = (nome) => `<div class="dbtAtalhoTecla">${config.atalhos[nome] ? nomeAtalho(config.atalhos[nome], nome === 'numero')
+                .split('+').map(t => `<kbd>${html(t === '[1-9]' ? '1 a 9' : t)}</kbd>`).join('<span>+</span>') : '<span class="dbtCinza">(sem atalho)</span>'}</div>
+            <div class="dbtAtalhoTexto">${html(DESCRICAO_ATALHOS[nome])}</div>`;
+        const passo5 = `<h2>Pronto! Atalhos de teclado</h2>
+            <p class="dbtSub">Funcionam também com o cursor dentro das telas. Para trocar um atalho: Configurações &gt; Atalhos.</p>
+            <div class="dbtAtalhosAssistente">${Object.keys(DESCRICAO_ATALHOS).map(linhaAtalho).join('')}</div>
+            <p class="dbtDicaEngrenagem"><i class="fa fa-cog"></i> A engrenagem no canto de baixo, à direita, tem as configurações,
+                a ajuda e esta configuração inicial.</p>
+            <h3>Privacidade</h3>
+            ${caixa('telemetria', config.telemetria, 'Enviar estatísticas de uso anônimas (uma vez por dia)',
+                `Quais opções são usadas, navegador e tamanho de tela. Nunca usuário, empresa ou dados das telas.
+                 <a href="#" data-telemetria-previa>O que é enviado</a> · <a href="${ENDERECO_PRIVACIDADE}" target="_blank" rel="noopener">Política de privacidade</a>`)}
+            <div class="dbtSituacaoTelemetria dbtCinza dbtPequeno"></div>`;
+
+        const passos = [passo1, passo2, passo3, passo4, passo5];
+        return `<div class="barraTarefasConfig barraTarefasTutorial dbtAssistente">${passos.map((p, i) =>
+            `<div class="dbtPasso" data-passo="${i + 1}"${i ? ' hidden' : ''}>${p}</div>`).join('')}</div>`;
+    }
+
+    function abrirConfigInicial() {
+        if (janelaAssistente) {
+            janelaAssistente.toFront();
+            return;
+        }
+        const T = apiTema();
+        const temaOriginal = T ? T.config() : null;
+        const TITULOS = ['Boas-vindas', 'Aparência', 'Barra de tarefas', 'Avisos e buscas', 'Pronto'];
+        let passo = 1, concluido = false, raiz = null;
+        const titulo = () => `Configurar o ${NOME_EXIBICAO} · ${TITULOS[passo - 1]}`;
+        const progresso = new Ext.BoxComponent({ autoEl: { tag: 'div', cls: 'dbtPassosAssistente' } });
+        const bDepois = new Ext.Button({ text: 'Configurar depois', handler: () => janela.close() });
+        const bVoltar = new Ext.Button({ text: '&lsaquo; Voltar', handler: () => irPara(passo - 1) });
+        const bProximo = new Ext.Button({ text: 'Começar &rsaquo;', cls: 'dbtPrimario', handler: () => (passo < TITULOS.length ? irPara(passo + 1) : concluir()) });
+        const alturaJanela = () => Math.min(640, Ext.getBody().getViewSize().height - 30);
+        const janela = janelaAssistente = new Ext.Window({
+            title: titulo(),
+            width: Math.min(640, Ext.getBody().getViewSize().width - 16),
+            height: alturaJanela(),
+            modal: true,
+            resizable: false,
+            cls: 'barraTarefasJanela dbtJanelaAssistente',
+            bodyStyle: 'padding: 14px 18px; background: #fff; overflow-y: auto;',
+            html: htmlAssistente(),
+            buttonAlign: 'left',
+            fbar: [progresso, '->', bDepois, bVoltar, bProximo],
+            listeners: {
+                afterrender: (w) => { raiz = w.body.dom; configurar(); },
+                beforeclose: () => {
+                    if (concluido) return;
+                    // Fechou sem concluir: volta o que mudou na hora; as boas-vindas contam como vistas, e o aviso das
+                    // estatísticas (que estava no último passo) aparece depois, uma vez, como antes
+                    if (T) aplicarEscolhaTema(temaOriginal);
+                    aplicarAparenciaBotoes(containerBotoes, config);
+                    const novo = copiar(config);
+                    novo.configuracaoInicial = VERSAO_CONFIG_INICIAL;
+                    novo.tutoriaisOcultos.boasVindas = true;
+                    salvarConfig(novo);
+                    setTimeout(() => quandoSemJanelas(mostrarAvisoTelemetria), 300);
+                },
+                destroy: () => { janelaAssistente = null; Ext.EventManager.removeResizeListener(ajustar); }
+            }
+        });
+        const ajustar = () => {
+            if (!janela.rendered || janela.isDestroyed) return;
+            const area = Ext.getBody().getViewSize();
+            janela.setSize(Math.min(640, area.width - 16), alturaJanela());
+            janela.center();
+        };
+
+        const campo = (nome) => raiz.querySelector(`[name="${nome}"]`);
+        const marcado = (nome) => { const c = campo(nome); return c ? c.checked : undefined; };
+        const radio = (nome) => { const r = raiz.querySelector(`[name="${nome}"]:checked`); return r ? r.value : null; };
+        const lerTema = () => {
+            const escolha = { tema: campo('temaEsquema').value, claro: campo('temaClaro').value, escuro: campo('temaEscuro').value };
+            if (radio('temaTamanho')) escolha.tamanho = Number(radio('temaTamanho'));
+            return escolha;
+        };
+
+        function irPara(n) {
+            passo = Math.max(1, Math.min(TITULOS.length, n));
+            raiz.querySelectorAll('.dbtPasso').forEach(p => { p.hidden = Number(p.dataset.passo) !== passo; });
+            janela.setTitle(titulo());
+            janela.body.dom.scrollTop = 0;
+            bDepois.setVisible(passo === 1);
+            bVoltar.setVisible(passo > 1);
+            bProximo.setText(passo === 1 ? 'Começar &rsaquo;' : passo === TITULOS.length ? 'Concluir' : 'Próximo &rsaquo;');
+            const pontos = progresso.el && progresso.el.dom;
+            if (pontos) {
+                pontos.replaceChildren(...TITULOS.map((t, i) => elemento(document, 'i', { className: i < passo ? 'feito' : '', title: t })),
+                                       elemento(document, 'span', {}, `Passo ${passo} de ${TITULOS.length}`));
+            }
+        }
+
+        function configurar() {
+            // Aparência: o tema muda na hora; o aviso de alfa e o envio das imagens só aparecem com um tema escolhido
+            if (T && campo('temaEsquema')) {
+                configurarSeletorTema(raiz);
+                const comTema = () => raiz.querySelector('.dbtSoComTema').hidden = campo('temaEsquema').value === 'off';
+                const aplicar = () => { comTema(); aplicarEscolhaTema(lerTema()); };
+                campo('temaEsquema').addEventListener('change', aplicar);
+                ['temaClaro', 'temaEscuro'].forEach(n => campo(n).addEventListener('change', aplicar));
+                raiz.querySelectorAll('[name="temaTamanho"]').forEach(r => r.addEventListener('change', aplicar));
+                comTema();
+            }
+            // Barra: cada cartão mostra o estilo dele; escolher muda a barra de verdade na hora
+            let fundo = null;
+            try {
+                const estilo = getComputedStyle(oW5Portal.statusbar.getEl().dom);
+                fundo = [estilo.backgroundColor, estilo.backgroundImage];
+            } catch (e) { /* sem barra de status: fundo branco */ }
+            raiz.querySelectorAll('.dbtEstiloBarra .dbtPreviaBarra').forEach(p => {
+                aplicarAparenciaBotoes(p, escolhaDoEstilo(p.dataset.estilo));
+                if (fundo) {
+                    p.parentNode.setAttribute('data-dealer-tema', '');   // já é a cor final: o tema não traduz de novo
+                    p.parentNode.style.backgroundColor = fundo[0];
+                    p.parentNode.style.backgroundImage = fundo[1];
+                }
+            });
+            raiz.querySelectorAll('[name="estiloBarra"]').forEach(r => r.addEventListener('change', () => {
+                aplicarAparenciaBotoes(containerBotoes, escolhaDoEstilo(radio('estiloBarra')));
+            }));
+            // Avisos: som e notificação dependem do aviso ligado; a notificação pede a permissão do navegador
+            const fluxos = campo('fluxosAtivo'), sub = raiz.querySelector('.dbtSubOpcoes');
+            const apagar = () => sub.classList.toggle('dbtApagado', !fluxos.checked);
+            fluxos.addEventListener('change', apagar);
+            apagar();
+            campo('notificacaoSistema').addEventListener('change', () => {
+                if (campo('notificacaoSistema').checked && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+            });
+            raiz.querySelector('[data-ouvir-som]').addEventListener('click', (e) => { e.preventDefault(); tocarSom(); });
+            // Privacidade: situação vinda da extensão (empresa, Firefox), prévia do que é enviado
+            configurarPrivacidade(raiz);
+            irPara(1);
+        }
+
+        function concluir() {
+            const novo = copiar(config);
+            const estilo = radio('estiloBarra');
+            if (estilo) Object.assign(novo, escolhaDoEstilo(estilo));
+            const altura = Number(radio('alturaBarra'));
+            if (altura) novo.alturaBarra = altura;
+            ['botaoMeioFecha', 'indicadorCarregamento', 'avisosTela', 'buscaListas', 'documentosOSJanelas', 'telemetria']
+                .forEach(nome => { if (campo(nome)) novo[nome] = marcado(nome); });
+            novo.fluxos.ativo = marcado('fluxosAtivo');
+            novo.fluxos.som = marcado('som');
+            novo.fluxos.notificacaoSistema = marcado('notificacaoSistema');
+            if (POSICOES_BUSCA_MENU[radio('buscaMenuPosicao')]) novo.buscaMenuPosicao = radio('buscaMenuPosicao');
+            let escolhaTema = null;
+            if (T && campo('temaEsquema')) {
+                escolhaTema = lerTema();
+                if (escolhaTema.tema !== 'off') {
+                    novo.temaAlfaAceito = true;
+                    novo.telemetriaSemIcone = marcado('telemetriaSemIcone');
+                }
+                if (escolhaTema.tamanho && escolhaTema.tamanho !== 100) novo.temaFonteAceita = true;
+                if (escolhaTema.tema !== temaOriginal.tema) contarTelemetria('temaConfig');
+            }
+            novo.configuracaoInicial = VERSAO_CONFIG_INICIAL;
+            novo.tutoriaisOcultos.boasVindas = true;
+            novo.tutoriaisOcultos.privacidade = true;
+            concluido = true;
+            estadoFluxos.silenciarProxima = true;
+            salvarConfig(novo);
+            if (escolhaTema) aplicarEscolhaTema(escolhaTema);
+            verificarFluxos();
+            janela.close();
+        }
+
+        janela.show();
+        Ext.EventManager.onWindowResize(ajustar);
+    }

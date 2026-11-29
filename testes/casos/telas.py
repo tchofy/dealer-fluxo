@@ -490,3 +490,21 @@ def relatorio(p):
     p.botao(janela).click()
     p.esperar(300)
     verificar("concluido" not in p.classes_botao(janela), "o ✔ não sumiu ao voltar para a janela do relatório")
+
+
+@teste("Download pela tela (botão Excel de Títulos Emitidos a Receber): o arquivo baixa e o indicador de carregamento para (não fica girando)")
+def download_indicador(p):
+    p.preparar()
+    if p.page.get_by_role("button", name="Financeiro").count() == 0:
+        print("         (pulado: a conta não tem o menu Financeiro)")
+        return
+    rel = p.abrir_relatorio_titulos()
+    downloads = []
+    p.page.on("download", lambda d: downloads.append(d))
+    p.tela(rel).locator("#IMAGE3").click()     # Excel: o GeneXus gera e navega para aprc_reportingservices.aspx
+    p.esperar_condicao(lambda: len(downloads) > 0, 60000)
+    verificar(downloads and downloads[0].suggested_filename.lower().endswith((".xlsx", ".xls")),
+              f"o Excel não baixou: {[d.suggested_filename for d in downloads]}")
+    p.esperar_condicao(lambda: "carregando" not in p.classes_botao(rel), 5000)
+    verificar("carregando" not in p.classes_botao(rel), "o indicador continuou girando depois do download")
+    p.js("() => oW5Portal.closeAllWindows()")

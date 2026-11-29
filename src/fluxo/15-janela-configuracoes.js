@@ -342,6 +342,7 @@
                     tooltip: 'Ver de novo as explicações que aparecem na primeira vez',
                     menu: {
                         items: [
+                            { text: 'Configuração inicial', handler: () => { janelaConfig.close(); abrirConfigInicial(); } },
                             { text: 'Boas-vindas e aviso', handler: () => mostrarBoasVindas(true) },
                             { text: 'Notificação de fluxos', handler: () => mostrarTutorialFluxos(true) },
                             { text: 'Estatísticas de uso (privacidade)', handler: () => mostrarAvisoTelemetria(true) }

@@ -70,6 +70,7 @@ python3 testes/testar.py --extensao --navegador firefox      # testa a extensão
 ```js
 DealerTema.versao              // versão da extensão (o build põe a VERSAO_FLUXO no lugar de '@VERSAO@')
 DealerTema.esquemas()          // [{ id, nome, escuro, especial }]
+DealerTema.paleta(id)          // { fundo, superficie, elevado, borda, apagado, texto, vermelho, ..., azul, magenta } ou null
 DealerTema.config()            // { tema: 'off'|'auto'|id, claro, escuro, imagens, debug, ocultos, fonte: 'original'|id, tamanho: 80..150 }
 DealerTema.definir(parcial)    // grava, aplica em tudo (todas as janelas e abas) e devolve a config completa
 DealerTema.aoMudar(fn)         // fn(config) a cada mudança (inclusive de outra aba); devolve a função de cancelar

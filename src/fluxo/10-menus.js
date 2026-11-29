@@ -27,6 +27,7 @@
             ...itemMenuTema(),
             ...itemMenuFonte(),
             item('Notificação de fluxos...', 'sino', abrirConfigFluxos),
+            item('Configuração inicial...', 'assistente', abrirConfigInicial),
             item('Ajuda e aviso', 'ajuda', () => mostrarBoasVindas(true))
         ];
     }

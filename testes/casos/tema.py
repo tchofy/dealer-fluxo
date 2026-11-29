@@ -53,24 +53,35 @@ def tema(p):
     p.menu_engrenagem("Configurações...")
     p.aba_config("tema")
     cfg = p.page.locator(".barraTarefasConfig")
-    lista = cfg.locator('select[name="temaEsquema"]')
+    modo_escuro = cfg.locator('.dbtModoTema[data-modo="escuro"]')
     aceite = cfg.locator('input[name="temaAlfaAceito"]')
+
+    def escolher(id_):
+        """Seletor com amostras: o modo Escuro mostra as amostras dos temas escuros; clicar numa aplica."""
+        if not cfg.locator(f'.dbtChipTema[data-esquema="{id_}"]').is_visible():
+            modo_escuro.click()
+            p.esperar(300)
+        cfg.locator(f'.dbtChipTema[data-esquema="{id_}"]').click()
     p.verificar_na_tela(".x-window.barraTarefasJanela", "janela de configurações (aba Tema)")
     aviso_alfa = cfg.locator('.dbtAvisoAlfa:has(input[name="temaAlfaAceito"])')
     verificar(aviso_alfa.is_visible() and "alfa" in aviso_alfa.inner_text(), "sem o aviso de versão alfa na aba")
     aviso_fonte = cfg.locator('.dbtAvisoAlfa:has(input[name="temaFonteAceita"])')
     verificar("cortar" in aviso_fonte.inner_text(), "sem o aviso de texto cortado na fonte")
-    verificar(not aceite.is_checked() and lista.is_disabled() and cfg.locator('select[name="temaFonte"]').is_disabled(),
+    verificar(not aceite.is_checked() and modo_escuro.is_disabled() and cfg.locator('select[name="temaFonte"]').is_disabled(),
               "a aba não está bloqueada antes do aceite")
+    verificar("outros usuários" in cfg.locator('[data-painel="tema"] .dbtNotaLocal').inner_text(),
+              "a aba Tema não avisa que o tema vale só neste computador")
     # Aceite libera; o tema muda na hora (antes de salvar), no portal e na tela aberta
     aceite.check()
-    verificar(lista.is_enabled(), "marcar o aceite não liberou a lista de temas")
-    lista.select_option("dracula")
+    verificar(modo_escuro.is_enabled(), "marcar o aceite não liberou o seletor de temas")
+    verificar(cfg.locator('input[name="telemetriaSemIcone"]').is_checked(), "ao ligar o tema, o envio das imagens sem ícone deveria vir marcado")
+    modo_escuro.click()
     p.esperar(900)
-    verificar(esquema() == "dracula" and esquema_tela(a) == "dracula", "o tema não mudou na hora ao escolher na lista")
-    lista.select_option("nord")
+    verificar(esquema() == "dracula" and esquema_tela(a) == "dracula", "o modo Escuro não aplicou o tema escuro (Dracula) na hora")
+    verificar(cfg.locator('.dbtChipTema.sel[data-esquema="dracula"]').is_visible(), "a amostra do Dracula não ficou marcada")
+    escolher("nord")
     p.esperar(900)
-    verificar(esquema() == "nord", "trocar de tema na lista não foi na hora")
+    verificar(esquema() == "nord" and cfg.locator('.dbtChipTema.sel[data-esquema="nord"]').is_visible(), "clicar na amostra do Nord não aplicou na hora")
     # Cancelar volta ao que estava, e o aceite não fica gravado
     p.page.get_by_role("button", name="Cancelar").click()
     p.esperar(800)
@@ -80,7 +91,7 @@ def tema(p):
     p.menu_engrenagem("Configurações...")
     p.aba_config("tema")
     aceite.check()
-    lista.select_option("dracula")
+    escolher("dracula")
     p.page.get_by_role("button", name="Salvar").click()
     p.esperar(800)
     verificar(p.config_salva().get("temaAlfaAceito") is True, "o aceite do aviso de alfa não foi gravado")
@@ -166,7 +177,7 @@ def tema(p):
     aceite.uncheck()
     p.esperar(900)
     c = p.js("() => DealerTema.config()")
-    verificar(esquema() is None and lista.is_disabled() and c["tamanho"] == 110, f"desmarcar o aceite de alfa não voltou só o tema: {c}")
+    verificar(esquema() is None and modo_escuro.is_disabled() and c["tamanho"] == 110, f"desmarcar o aceite de alfa não voltou só o tema: {c}")
     aceite_fonte.uncheck()
     p.esperar(900)
     c = p.js("() => DealerTema.config()")

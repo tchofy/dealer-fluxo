@@ -1,4 +1,5 @@
 """Testes da barra de tarefas, das janelas, dos atalhos e do indicador de carregamento."""
+import re
 from nucleo import teste, verificar
 
 
@@ -26,7 +27,7 @@ def carregamento(p):
 
 @teste("Aviso de boas-vindas aparece na 1a vez, cabe na tela e respeita 'Não mostrar novamente'")
 def boas_vindas(p):
-    p.preparar(mostrar_tutoriais=True)
+    p.preparar(config={"configuracaoInicial": 99}, mostrar_tutoriais=True)   # quem já fez a configuração inicial
     p.esperar_js("() => !!document.querySelector('.barraTarefasTutorial')", 6000, "o aviso de boas-vindas não apareceu")
     p.esperar(500)
     verificar("chamado" in p.js("() => document.querySelector('.barraTarefasTutorial').textContent"), "texto do aviso sobre chamados não encontrado")
@@ -53,6 +54,84 @@ def boas_vindas(p):
     p.esperar_js("() => window.__dealerFluxoCarregado", 20000)
     p.esperar(3000)
     verificar(not p.js("() => !!document.querySelector('.barraTarefasTutorial')"), "o aviso apareceu de novo")
+
+
+@teste("Configuração inicial: aparece na 1ª vez (instalação nova e quem já usava), avisos, tema na hora com amostras, estilo da barra, salva tudo; quem já usava vê as próprias configurações; fechar volta o tema")
+def configuracao_inicial(p):
+    pg = p.page
+    janela = ".x-window.dbtJanelaAssistente"
+    passo = lambda: p.js("() => +document.querySelector('.dbtPasso:not([hidden])').dataset.passo")
+    proximo = lambda: pg.locator(f"{janela} .x-window-footer button").filter(has_text=re.compile("Começar|Próximo|Concluir")).click()
+    esquema = lambda: p.js("() => document.documentElement.getAttribute('data-dealer-tema-esquema')")
+    # Instalação nova (nada salvo)
+    p.preparar(config={}, mostrar_tutoriais=True)
+    p.esperar_js("() => !!document.querySelector('.dbtAssistente')", 8000, "a configuração inicial não apareceu na primeira vez")
+    p.esperar(500)
+    p.verificar_na_tela(janela, "configuração inicial (passo 1)")
+    texto = p.js("() => document.querySelector('.dbtPasso[data-passo=\"1\"]').textContent")
+    verificar("chamado" in texto and "outros usuários" in texto, "o passo 1 não tem os avisos (chamado, outros usuários)")
+    verificar(not pg.locator(".dbtNovidade20").is_visible(), "instalação nova não deveria ver o aviso da versão nova")
+    proximo()
+    p.esperar(300)
+    verificar(passo() == 2, "Começar não foi para o passo 2")
+    verificar(pg.locator('.dbtModoTema.sel[data-modo="off"]').is_visible(), "o tema deveria começar em Original")
+    verificar(not pg.locator(".dbtSoComTema").is_visible(), "o aviso de alfa aparece sem tema escolhido")
+    pg.locator('.dbtModoTema[data-modo="escuro"]').click()
+    p.esperar(900)
+    verificar(esquema() == "dracula", f"o modo Escuro não aplicou o Dracula na hora (está {esquema()})")
+    pg.locator('.dbtChipTema[data-esquema="nord"]').click()
+    p.esperar(900)
+    verificar(esquema() == "nord", "clicar na amostra do Nord não aplicou na hora")
+    verificar(pg.locator(".dbtSoComTema").is_visible() and pg.locator('[name="telemetriaSemIcone"]').is_checked(),
+              "com tema: o aviso de alfa e o envio das imagens sem ícone (marcado) deveriam aparecer")
+    p.verificar_na_tela(janela, "configuração inicial (passo 2, com as amostras)")
+    proximo()
+    p.esperar(300)
+    pg.locator('.dbtEstiloBarra:has(input[value="moderno"])').click()
+    p.esperar(300)
+    verificar("dbtf-arredondado" in p.js("() => document.getElementById('barraDeTarefas').className"), "escolher o estilo Moderno não mudou a barra na hora")
+    proximo()
+    p.esperar(300)
+    pg.locator('label[for="dbtAs-fluxosAtivo"]').click()
+    proximo()
+    p.esperar(300)
+    verificar(passo() == 5, "não chegou ao último passo")
+    proximo()   # Concluir
+    p.esperar(800)
+    salvo = p.config_salva()
+    verificar(salvo.get("configuracaoInicial", 0) >= 2 and salvo.get("temaAlfaAceito") is True and salvo.get("telemetriaSemIcone") is True
+              and salvo.get("botaoFormato") == "arredondado" and salvo.get("fluxos", {}).get("ativo") is True
+              and salvo.get("tutoriaisOcultos", {}).get("boasVindas") is True and salvo.get("tutoriaisOcultos", {}).get("privacidade") is True,
+              f"Concluir não salvou o que foi escolhido: { {k: salvo.get(k) for k in ('configuracaoInicial', 'temaAlfaAceito', 'telemetriaSemIcone', 'botaoFormato')} }")
+    verificar(esquema() == "nord" and p.js("() => DealerTema.config().tema") == "nord", "o tema escolhido não ficou")
+    # Recarregar: não aparece de novo, nem as boas-vindas antigas
+    pg.reload(wait_until="domcontentloaded")
+    if not p.args.extensao:
+        p.instalar_script()
+    p.esperar_js("() => window.__dealerFluxoCarregado", 20000)
+    p.esperar(3000)
+    verificar(not p.js("() => !!document.querySelector('.dbtAssistente, .barraTarefasTutorial')"), "a configuração inicial (ou as boas-vindas) apareceu de novo")
+    # Quem já usava (configuração salva de antes da 2.0): aviso da versão nova e as próprias configurações nos campos
+    p.preparar(config={"alturaBarra": 40, "botaoMeioFecha": False, "buscaMenuPosicao": "alto", "configuracaoInicial": 0,
+                       "tutoriaisOcultos": {"boasVindas": True, "privacidade": True}}, mostrar_tutoriais=True)
+    p.esperar_js("() => !!document.querySelector('.dbtAssistente')", 8000, "a configuração inicial não apareceu para quem já usava")
+    p.esperar(500)
+    verificar(pg.locator(".dbtNovidade20").is_visible() and "2.0" in pg.locator(".dbtNovidade20").inner_text(),
+              "quem já usava deveria ver o aviso da versão 2.0")
+    verificar(p.js("""() => [document.querySelector('[name="alturaBarra"][value="40"]').checked,
+                             document.querySelector('[name="botaoMeioFecha"]').checked,
+                             document.querySelector('[name="buscaMenuPosicao"][value="alto"]').checked]""") == [True, False, True],
+              "os campos não mostram as configurações que a pessoa já tinha")
+    # Fechar sem concluir: volta o tema e marca como vista, sem mudar o resto
+    proximo()
+    pg.locator('.dbtModoTema[data-modo="claro"]').click()
+    p.esperar(900)
+    verificar(esquema() == "github-light", "o modo Claro não aplicou o GitHub Light")
+    pg.locator(f"{janela} .x-tool-close").click()
+    p.esperar(900)
+    salvo = p.config_salva()
+    verificar(esquema() is None and salvo.get("configuracaoInicial", 0) >= 2 and salvo.get("alturaBarra") == 40,
+              f"fechar não voltou o tema ou não marcou como vista (tema {esquema()}, {salvo.get('configuracaoInicial')})")
 
 
 @teste("Barra aparece com janelas, não esconde os itens da barra de status e some quando todas fecham")

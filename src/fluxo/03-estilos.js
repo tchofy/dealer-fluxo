@@ -96,6 +96,7 @@
         duplicar: '<rect x="5.5" y="5.5" width="8" height="8" rx="1"/><path d="M3.5 10.5h-1v-8h8v1"/>',
         fechar: '<path d="M4 4l8 8M12 4l-8 8" stroke-width="1.8"/>',
         reabrir: '<path d="M4 6.5h6a3.5 3.5 0 0 1 0 7H6"/><path d="M6.5 3.5 3.5 6.5l3 3"/>',
+        assistente: '<path d="M2.5 13.5 9.5 6.5"/><path d="M8 5l3 3"/><path d="M12 1.5v3M10.5 3h3M13.5 7v2M12.5 8h2M5.5 1.5v2M4.5 2.5h2"/>',
         configuracoes: '<circle cx="8" cy="8" r="3"/><path d="M8 1.5v2.2M8 12.3v2.2M1.5 8h2.2M12.3 8h2.2M3.4 3.4l1.6 1.6M11 11l1.6 1.6M3.4 12.6 5 11M11 5l1.6-1.6"/>',
         sino: '<path d="M4 11V7.5a4 4 0 0 1 8 0V11l1.5 1.5h-11z"/><path d="M6.5 14.5h3"/>',
         ajuda: '<circle cx="8" cy="8" r="6.3"/><path d="M6 6.2a2 2 0 1 1 2.7 1.9c-.5.2-.7.6-.7 1.2M8 11.4v.3"/>',

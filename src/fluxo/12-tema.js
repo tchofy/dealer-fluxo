@@ -40,14 +40,142 @@
     }
     const nomeTamanho = (n) => n + '%' + (n === 100 ? ' (original)' : '');
 
+    // ---- Seletor de tema com amostras (aba Tema e configuração inicial) ----
+    // Modos (Original, Claro, Escuro, Automático); em Claro e Escuro, uma amostra de cada esquema nas cores dele, e em
+    // Automático as listas do tema claro e do escuro. Os campos têm os nomes de antes (temaEsquema, temaClaro,
+    // temaEscuro): quem usa o seletor lê esses campos e ouve o "change" de temaEsquema para aplicar na hora.
+    const TEXTO_TEMA_LOCAL = `<b>Só neste computador:</b> o tema muda só o que você vê neste navegador. Os outros usuários
+        e computadores continuam vendo o DealerNet como sempre, e nada muda no banco de dados.`;
+
+    function modoDoTema(tema, esquemas) {
+        if (tema === 'off' || tema === 'auto') return tema;
+        const e = esquemas.find(x => x.id === tema);
+        return e ? (e.escuro ? 'escuro' : 'claro') : 'off';
+    }
+
+    function htmlSeletorTema(c) {
+        const T = apiTema();
+        const esquemas = T.esquemas(), html = Ext.util.Format.htmlEncode;
+        const modo = modoDoTema(c.tema, esquemas);
+        const comuns = esquemas.filter(e => !e.especial), especiais = esquemas.filter(e => e.especial);
+        const claros = comuns.filter(e => !e.escuro), escuros = comuns.filter(e => e.escuro);
+        const cartao = (id, nome) => `<button type="button" class="dbtModoTema${id === modo ? ' sel' : ''}" data-modo="${id}"
+            aria-pressed="${id === modo}"><span class="dbtAmostraModo dbtAmostraModo-${id}"></span><span class="dbtNomeTema">${nome}</span></button>`;
+        const chip = (e) => `<button type="button" class="dbtChipTema${e.id === c.tema ? ' sel' : ''}" data-esquema="${html(e.id)}"
+            title="${html(e.nome)}"><span class="dbtMiniTema" data-esq="${html(e.id)}"><i></i><b></b><u></u><s></s></span><span class="dbtNomeTema">${html(e.nome)}</span></button>`;
+        const chips = (lista, esp) => `<div class="dbtChipsTema">${lista.map(chip).join('')}</div>` + (esp.length ?
+            `<div class="dbtChipsTema dbtChipsEspeciais"><span class="dbtRotuloEspeciais">Especiais</span>${esp.map(chip).join('')}</div>` : '');
+        const op = (e, sel) => `<option value="${html(e.id)}"${e.id === sel ? ' selected' : ''}>${html(e.nome)}</option>`;
+        const lista = (nome, comunsDoTipo, espDoTipo, sel) => `<span class="dbtMiniTema" data-amostra-auto="${nome}" data-esq="${html(sel)}"><i></i><b></b><u></u><s></s></span>
+            <select name="${nome}" class="dbtSelectTema">${comunsDoTipo.map(e => op(e, sel)).join('')}${espDoTipo.length ?
+                `<optgroup label="Especiais">${espDoTipo.map(e => op(e, sel)).join('')}</optgroup>` : ''}</select>`;
+        return `
+                    <div class="dbtSeletorTema">
+                        <input type="hidden" name="temaEsquema" value="${html(c.tema)}">
+                        <div class="dbtModosTema">${cartao('off', 'Original')}${cartao('claro', 'Claro')}${cartao('escuro', 'Escuro')}${cartao('auto', 'Automático')}</div>
+                        <div class="dbtListaTema" data-lista="claro">
+                            <div class="dbtTituloLista">Qual tema claro? <span>Clique para ver na tela.</span></div>
+                            ${chips(claros, especiais.filter(e => !e.escuro))}
+                        </div>
+                        <div class="dbtListaTema" data-lista="escuro">
+                            <div class="dbtTituloLista">Qual tema escuro? <span>Clique para ver na tela.</span></div>
+                            ${chips(escuros, especiais.filter(e => e.escuro))}
+                        </div>
+                        <div class="dbtListaTema" data-lista="auto">
+                            <div class="dbtTituloLista">Segue o claro/escuro do Windows (ou do sistema). Escolha os dois:</div>
+                            <table class="dbtTemaAutoListas">
+                                <tr><td>&#9728; Com o sistema claro</td><td>${lista('temaClaro', claros, especiais.filter(e => !e.escuro), c.claro)}</td></tr>
+                                <tr><td>&#9790; Com o sistema escuro</td><td>${lista('temaEscuro', escuros, especiais.filter(e => e.escuro), c.escuro)}</td></tr>
+                            </table>
+                        </div>
+                    </div>`;
+    }
+
+    // Cores das amostras: numa folha marcada com data-dealer-tema (o tema não traduz), uma regra por esquema
+    function cssPaletasTema(doc) {
+        const T = apiTema();
+        if (!T || typeof T.paleta !== 'function' || doc.getElementById('dbt-paletas-css')) return;
+        const amostra = (sel, p) => `${sel}{background:${p.fundo}}${sel} i{background:${p.superficie}}${sel} b{background:${p.azul}}` +
+            `${sel} u{background:${p.texto}}${sel} s{background:${p.verde};box-shadow:7px 0 0 ${p.vermelho},14px 0 0 ${p.amarelo}}`;
+        const regras = T.esquemas().map(e => {
+            const p = T.paleta(e.id);
+            return p ? amostra(`.dbtMiniTema[data-esq="${e.id}"]`, p) : '';
+        });
+        const el = doc.createElement('style');
+        el.id = 'dbt-paletas-css';
+        el.setAttribute('data-dealer-tema', '');
+        el.textContent = `
+            .dbtMiniTema { display: block; position: relative; height: 30px; border-radius: 3px; overflow: hidden; background: #e8eaed;
+                box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+            .dbtMiniTema i { position: absolute; left: 0; right: 0; top: 0; height: 7px; }
+            .dbtMiniTema b { position: absolute; left: 6px; top: 11px; width: 52%; height: 5px; border-radius: 2px; }
+            .dbtMiniTema u { position: absolute; left: 6px; top: 21px; width: 28%; height: 3px; border-radius: 2px; opacity: .85; }
+            .dbtMiniTema s { position: absolute; right: 22px; top: 20px; width: 5px; height: 5px; border-radius: 50%; }
+            .dbtAmostraModo { display: block; position: relative; height: 40px; border-radius: 3px; overflow: hidden; margin-bottom: 4px;
+                box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+            .dbtAmostraModo:before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px; }
+            .dbtAmostraModo:after { content: ""; position: absolute; left: 8px; right: 18px; top: 14px; height: 18px; border-radius: 2px; }
+            .dbtAmostraModo-off { background: #e6e8ea; } .dbtAmostraModo-off:before { background: #cfcfcf; }
+            .dbtAmostraModo-off:after { background: #fff; box-shadow: 0 0 0 1px #bbb; }
+            .dbtAmostraModo-claro { background: #f6f8fa; } .dbtAmostraModo-claro:before { background: #eaeef2; }
+            .dbtAmostraModo-claro:after { background: #fff; box-shadow: 0 0 0 1px #d0d7de, inset 0 5px 0 #0969da; }
+            .dbtAmostraModo-escuro { background: #282a36; } .dbtAmostraModo-escuro:before { background: #343746; }
+            .dbtAmostraModo-escuro:after { background: #3b3e51; box-shadow: 0 0 0 1px #6272a4, inset 0 5px 0 #bd93f9; }
+            .dbtAmostraModo-auto { background: linear-gradient(110deg, #f6f8fa 50%, #282a36 50%); }
+            .dbtAmostraModo-auto:before { background: linear-gradient(110deg, #eaeef2 50%, #343746 50%); }
+            .dbtAmostraModo-auto:after { background: linear-gradient(110deg, #fff 50%, #3b3e51 50%); box-shadow: 0 0 0 1px #999; }
+            ${regras.join('\n')}`;
+        (doc.head || doc.documentElement).appendChild(el);
+    }
+
+    // Liga o seletor: clicar num modo ou numa amostra muda temaEsquema e avisa com "change". Devolve { mostrar }.
+    function configurarSeletorTema(raiz) {
+        const sel = raiz.querySelector('.dbtSeletorTema'), T = apiTema();
+        if (!sel || !T) return null;
+        cssPaletasTema(document);
+        const esquemas = T.esquemas();
+        const campo = (nome) => sel.querySelector(`[name="${nome}"]`);
+        const oculto = campo('temaEsquema');
+        const tipo = (id) => { const e = esquemas.find(x => x.id === id); return e ? (e.escuro ? 'temaEscuro' : 'temaClaro') : null; };
+        const mostrar = () => {
+            const tema = oculto.value, modo = modoDoTema(tema, esquemas);
+            sel.querySelectorAll('.dbtModoTema').forEach(b => {
+                b.classList.toggle('sel', b.dataset.modo === modo);
+                b.setAttribute('aria-pressed', String(b.dataset.modo === modo));
+            });
+            sel.querySelectorAll('.dbtListaTema').forEach(l => { l.hidden = l.dataset.lista !== modo; });
+            sel.querySelectorAll('.dbtChipTema').forEach(b => b.classList.toggle('sel', b.dataset.esquema === tema));
+            sel.querySelectorAll('[data-amostra-auto]').forEach(m => { m.dataset.esq = campo(m.dataset.amostraAuto).value; });
+        };
+        const escolher = (tema) => {
+            const lista = tipo(tema) && campo(tipo(tema));
+            if (lista && lista.querySelector(`option[value="${CSS.escape(tema)}"]`)) lista.value = tema;
+            const mudou = oculto.value !== tema;
+            oculto.value = tema;
+            mostrar();
+            if (mudou) oculto.dispatchEvent(new Event('change', { bubbles: true }));
+        };
+        sel.addEventListener('click', (e) => {
+            const modo = e.target.closest('.dbtModoTema');
+            if (modo && !modo.disabled) {
+                const m = modo.dataset.modo;
+                escolher(m === 'claro' ? campo('temaClaro').value : m === 'escuro' ? campo('temaEscuro').value : m);
+                return;
+            }
+            const chip = e.target.closest('.dbtChipTema');
+            if (chip && !chip.disabled) escolher(chip.dataset.esquema);
+        });
+        ['temaClaro', 'temaEscuro'].forEach(n => campo(n).addEventListener('change', mostrar));
+        mostrar();
+        return { mostrar, escolher };
+    }
+
     function htmlConfigTema() {
         const T = apiTema();
         if (!T) return '';
         const c = T.config(), esquemas = T.esquemas();
         const html = Ext.util.Format.htmlEncode;
         const op = (id, nome, sel) => `<option value="${html(id)}"${id === sel ? ' selected' : ''}>${html(nome)}</option>`;
-        const comuns = esquemas.filter(e => !e.especial), especiais = esquemas.filter(e => e.especial);
-        const escuros = comuns.filter(e => e.escuro), claros = comuns.filter(e => !e.escuro);
         const grupo = (titulo, lista, sel) => lista.length ? `<optgroup label="${titulo}">${lista.map(e => op(e.id, e.nome, sel)).join('')}</optgroup>` : '';
         const caixa = (nome, marcado) => `<input type="checkbox" name="${nome}" ${marcado ? 'checked' : ''}>`;
         const liberado = temaLiberado();
@@ -83,14 +211,9 @@
                         Entendi, quero usar o tema mesmo assim</label></div>
                 <fieldset class="dbtTemaBloqueavel">
                     <legend>Tema de cores</legend>
+                    ${htmlSeletorTema(c)}
+                    <div class="dbtNotaLocal">${TEXTO_TEMA_LOCAL}</div>
                     <table>
-                        <tr><td>Tema</td>
-                            <td><select name="temaEsquema" class="dbtSelectTema">${op('off', 'Original (sem tema)', c.tema)}${op('auto', 'Automático (segue o sistema)', c.tema)}
-                                ${grupo('Escuros', escuros, c.tema)}${grupo('Claros', claros, c.tema)}${grupo('Especiais', especiais, c.tema)}</select></td></tr>
-                        <tr class="dbtTemaAuto"><td>... tema claro no automático</td>
-                            <td><select name="temaClaro" class="dbtSelectTema">${grupo('Claros', claros, c.claro)}${grupo('Especiais', especiais.filter(e => !e.escuro), c.claro)}</select></td></tr>
-                        <tr class="dbtTemaAuto"><td>... tema escuro no automático</td>
-                            <td><select name="temaEscuro" class="dbtSelectTema">${grupo('Escuros', escuros, c.escuro)}${grupo('Especiais', especiais.filter(e => e.escuro), c.escuro)}</select></td></tr>
                         <tr><td>Trocar as imagens do site por botões e ícones</td>
                             <td>${caixa('temaImagens', c.imagens)}</td></tr>
                         <tr><td>Enviar automaticamente as imagens sem ícone, para ajudar a completar o tema (opcional; só com as
@@ -149,9 +272,8 @@
             return escolha;
         };
         const aplicarAgora = () => aplicarEscolhaTema(ler());
-        const mostrarAuto = () => raiz.querySelectorAll('.dbtTemaAuto').forEach(l => {
-            l.style.display = campo('temaEsquema').value === 'auto' ? '' : 'none';
-        });
+        const seletor = configurarSeletorTema(raiz.querySelector('[data-painel="tema"]'));
+        const semIcone = campo('telemetriaSemIcone');
         const bloquear = () => {
             raiz.querySelectorAll('[data-painel="tema"] fieldset.dbtTemaBloqueavel').forEach(f => { f.disabled = !aceiteAlfa.checked; });
             depuracao.forEach(c => { c.disabled = !aceiteAlfa.checked || !aceiteDepuracao.checked; });
@@ -160,11 +282,14 @@
 
         aceiteAlfa.addEventListener('change', () => {
             if (!aceiteAlfa.checked) {                      // desistiu: volta tudo ao visual original do site
-                campo('temaEsquema').value = 'off';
                 aceiteDepuracao.checked = false;
                 depuracao.forEach(c => { c.checked = false; });
-                mostrarAuto();
+                seletor.escolher('off');
                 aplicarAgora();
+            } else if (semIcone && !config.temaAlfaAceito) {
+                // Ao ligar o tema pela primeira vez, o envio das imagens sem ícone vem marcado (está logo abaixo,
+                // à vista; dá para desmarcar antes de salvar)
+                semIcone.checked = true;
             }
             bloquear();
         });
@@ -185,11 +310,10 @@
             }
             bloquear();
         });
-        campo('temaEsquema').addEventListener('change', () => { mostrarAuto(); aplicarAgora(); });
+        campo('temaEsquema').addEventListener('change', aplicarAgora);
         ['temaClaro', 'temaEscuro', 'temaImagens', 'temaFonte', 'temaTamanho', 'temaDebug', 'temaOcultos']
             .map(campo).filter(Boolean).forEach(c => c.addEventListener('change', aplicarAgora));
 
-        mostrarAuto();
         bloquear();
         raiz.querySelector('[data-tema-semicone]').addEventListener('click', abrirSemIcone);
         return {

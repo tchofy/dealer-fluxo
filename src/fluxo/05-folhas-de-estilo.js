@@ -218,6 +218,11 @@
             .barraTarefasConfig .dbtSobre p, .barraTarefasConfig .dbtDoacoes p { margin: 0 0 8px; line-height: 1.45; }
             .barraTarefasConfig .dbtSobreNome { font-size: 18px; font-weight: bold; color: ${tema.corTexto}; }
             .barraTarefasConfig .dbtSobreVersoes { color: #777; margin: 2px 0 10px; }
+            .barraTarefasConfig .dbtNovidades { margin: 0 0 10px; }
+            .barraTarefasConfig .dbtNovidade { margin: 0 0 6px; }
+            .barraTarefasConfig .dbtNovidade summary { cursor: pointer; font-weight: bold; color: ${tema.corTexto}; padding: 2px 0; }
+            .barraTarefasConfig .dbtNovidade ul { margin: 4px 0 6px 18px; padding: 0; }
+            .barraTarefasConfig .dbtNovidade li { margin: 0 0 3px; line-height: 1.4; }
             .barraTarefasConfig .dbtCentro { text-align: center; }
             .barraTarefasConfig .dbtAbaIco {
                 display: inline-block; width: 14px; height: 14px; margin: 0 5px 0 0; vertical-align: -3px;
@@ -264,6 +269,91 @@
                 background: #fff7d6; border: 1px solid #e0b400; padding: 8px 10px; margin-bottom: 10px;
             }
             .barraTarefasTutorial .dbtAviso.dbtAvisoLocal { background: #e8f4ec; border-color: #5aa66a; }
+
+            /* Seletor de tema com amostras (aba Tema e configuração inicial); as cores das amostras ficam em #dbt-paletas-css */
+            .dbtSeletorTema { margin: 2px 0 6px; }
+            .dbtModosTema { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 480px; }
+            .dbtModoTema, .dbtChipTema { font: 11px arial, tahoma, verdana, sans-serif; color: #333; background: #fff;
+                border: 2px solid #d0d0d0; border-radius: 6px; padding: 4px; cursor: pointer; text-align: center; min-width: 0; }
+            .dbtModoTema:hover:not(:disabled), .dbtChipTema:hover:not(:disabled) { border-color: #8aa9d6; }
+            .dbtModoTema.sel, .dbtChipTema.sel { border-color: #2f6fd0; box-shadow: 0 0 0 2px rgba(47,111,208,.25); font-weight: bold; }
+            .dbtModoTema.sel .dbtNomeTema:after, .dbtChipTema.sel .dbtNomeTema:after { content: " \\2713"; color: #2f6fd0; }
+            .dbtModoTema:disabled, .dbtChipTema:disabled { cursor: default; opacity: .55; }
+            .dbtNomeTema { display: block; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; }
+            .dbtTituloLista { font-weight: bold; margin: 10px 0 5px; }
+            .dbtTituloLista span { font-weight: normal; color: #777; }
+            .dbtChipsTema { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 6px; }
+            .dbtChipTema .dbtMiniTema { margin-bottom: 3px; }
+            .dbtChipsTema.dbtChipsEspeciais { display: flex; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+            .dbtChipsEspeciais .dbtChipTema { width: 124px; }
+            .dbtRotuloEspeciais { font-weight: bold; margin-right: 4px; }
+            .barraTarefasConfig table.dbtTemaAutoListas { width: auto; }
+            .dbtTemaAutoListas td { padding: 3px 8px 3px 0; vertical-align: middle; }
+            .dbtTemaAutoListas td:first-child { font-weight: bold; white-space: nowrap; }
+            .dbtTemaAutoListas .dbtMiniTema { display: inline-block; width: 44px; height: 24px; vertical-align: middle; margin-right: 6px; }
+            .dbtNotaLocal { margin: 10px 0 8px; padding: 7px 10px; background: #e8f4ec; border: 1px solid #b9dcc2; border-left-width: 4px;
+                border-radius: 3px; color: #2c5e33; line-height: 1.4; }
+
+            /* Configuração inicial */
+            .dbtAssistente h2 { font-size: 16px; margin: 0 0 6px; color: ${tema.corTexto}; }
+            .dbtAssistente h3 { font-size: 12.5px; margin: 14px 0 5px; }
+            .dbtAssistente p { margin: 0 0 8px; }
+            .dbtAssistente .dbtSub { color: #666; margin: 0 0 12px; }
+            .dbtAssistente .dbtCinza { color: #777; }
+            .dbtAssistente .dbtPequeno { font-size: 11px; }
+            .dbtNovidade20 { margin: 0 0 12px; padding: 8px 10px; border: 1px solid #9cc0ee; border-left: 4px solid #2f6fd0;
+                background: #eef4fc; border-radius: 3px; line-height: 1.4; }
+            .dbtSeg { display: inline-flex; flex-wrap: wrap; border: 1px solid #9d9d9d; border-radius: 4px; overflow: hidden; }
+            .dbtSeg label { margin: 0; cursor: pointer; position: relative; }
+            .dbtSeg input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+            .dbtSeg span { display: block; padding: 4px 12px; border-right: 1px solid #c4c4c4; background: #f4f4f4; font-size: 11px; }
+            .dbtSeg label:last-child span { border-right: 0; }
+            .dbtSeg input:checked + span { background: #2f6fd0; color: #fff; font-weight: bold; }
+            .dbtSeg input:checked + span:before { content: "\\2713  "; }
+            .dbtSeg input:focus-visible + span { outline: 2px solid #2f6fd0; outline-offset: -3px; }
+            .dbtOpcaoAssistente { display: flex; align-items: flex-start; gap: 12px; padding: 9px 0; border-bottom: 1px solid #eee; }
+            .dbtOpcaoTexto { flex: 1; min-width: 0; }
+            .dbtOpcaoTexto > label { display: block; cursor: pointer; }
+            .dbtOpcaoTexto > label > b { display: block; color: ${tema.corTexto}; }
+            .dbtOpcaoTexto > label > span { color: #666; }
+            input.dbtChave { -webkit-appearance: none; appearance: none; flex: none; width: 34px; height: 18px; margin: 2px 0 0;
+                border-radius: 9px; background: #bdbdbd; position: relative; cursor: pointer; transition: background .15s; }
+            input.dbtChave:before { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%;
+                background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.35); transition: left .15s; }
+            input.dbtChave:checked { background: #2f6fd0; }
+            input.dbtChave:checked:before { left: 18px; }
+            input.dbtChave:checked:after { content: "\\2713"; position: absolute; left: 5px; top: 0; color: #fff; font: bold 11px/18px arial; }
+            input.dbtChave:focus-visible { outline: 2px solid #2f6fd0; outline-offset: 2px; }
+            .dbtCaixaAssistente { display: flex; gap: 7px; align-items: flex-start; margin: 6px 0; cursor: pointer; }
+            .dbtCaixaAssistente input { margin: 2px 0 0; flex: none; }
+            .dbtCaixaAssistente small { display: block; color: #666; font-size: 11px; margin-top: 1px; }
+            .dbtSubOpcoes { display: block; margin-top: 4px; }
+            .dbtSubOpcoes.dbtApagado { opacity: .45; }
+            .dbtSoComTema { margin: 0 0 6px; padding: 8px 10px; background: #f4f7fb; border: 1px solid #d6e2f1; border-radius: 4px; }
+            .barraTarefasConfig .dbtSoComTema .dbtAvisoAlfa { border: 0; background: none; padding: 0; margin: 0 0 4px; }
+            .dbtEstilosBarra { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 7px; }
+            .dbtEstiloBarra { display: block; cursor: pointer; border: 2px solid #d4d4d4; border-radius: 6px; padding: 5px; text-align: center; position: relative; }
+            .dbtEstiloBarra input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+            .dbtEstiloBarra:has(input:checked) { border-color: #2f6fd0; box-shadow: 0 0 0 2px rgba(47,111,208,.25); font-weight: bold; }
+            .dbtEstiloBarra:has(input:checked) .dbtNomeEstilo:after { content: " \\2713"; color: #2f6fd0; }
+            .dbtEstiloBarra:has(input:focus-visible) { outline: 2px solid #2f6fd0; outline-offset: 1px; }
+            .dbtEstiloBarra .dbtPreviaFundo { display: block; margin: 0 0 4px; padding: 4px 3px 3px; overflow: hidden; }
+            .dbtEstiloBarra .dbtPreviaBarra { display: flex; gap: 2px; pointer-events: none; }
+            .dbtEstiloBarra .dbtPreviaBarra button { flex: 1 1 0 !important; min-width: 0 !important; max-width: none !important; font-size: 9px !important;
+                height: 20px !important; line-height: 18px !important; padding: 0 3px !important; overflow: hidden; white-space: nowrap; }
+            .dbtAtalhosAssistente { display: grid; grid-template-columns: max-content 1fr; gap: 5px 14px; align-items: center;
+                margin: 0 0 10px; }
+            .dbtAtalhoTecla { display: flex; align-items: center; gap: 3px; white-space: nowrap; }
+            .dbtAtalhoTecla span { color: #777; }
+            .dbtAtalhoTecla kbd, .dbtAssistente kbd { display: inline-block; min-width: 16px; padding: 1px 6px; text-align: center;
+                font: 11px/16px arial, tahoma, sans-serif; color: #333; background: #f7f7f7; border: 1px solid #aaa;
+                border-bottom-width: 2px; border-radius: 3px; }
+            .dbtAtalhoTexto { line-height: 1.35; }
+            .dbtDicaEngrenagem { padding: 7px 10px; background: #f4f4f4; border-radius: 4px; }
+            .dbtPassosAssistente { display: flex; align-items: center; gap: 5px; font: 11px arial, tahoma, sans-serif; color: #777; }
+            .dbtPassosAssistente i { display: inline-block; width: 20px; height: 4px; border-radius: 2px; background: #d0d0d0; }
+            .dbtPassosAssistente i.feito { background: #2f6fd0; height: 6px; }
+            .dbtPassosAssistente span { margin-left: 6px; }
             .barraTarefasTutorial kbd {
                 border: 1px solid #bbb; border-bottom-width: 2px; border-radius: 3px; padding: 0 4px;
                 background: #f7f7f7; font: 11px arial;

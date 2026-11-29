@@ -160,6 +160,7 @@ class Portal:
         cfg = dict(config or {})
         if not mostrar_tutoriais:
             cfg.setdefault("tutoriaisOcultos", {"boasVindas": True, "fluxos": True, "privacidade": True})
+            cfg.setdefault("configuracaoInicial", 99)    # a configuração inicial já vista (só o teste dela a mostra)
         esperar_portal(self.page)
         self.js("([chave, valor]) => localStorage.setItem(chave, valor)", [CHAVE_CONFIG, json.dumps(cfg)])
         self.js("() => localStorage.removeItem('DealerTema.config')")   # tema sempre desligado (padrão) no começo

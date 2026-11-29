@@ -450,8 +450,13 @@
         reiniciarMonitorFluxos();
         verificarFluxosEmBreve();
 
-        // Aviso e tutorial na primeira vez (até o usuário marcar "Não mostrar novamente")
+        // Configuração inicial uma vez para todos (inclui o aviso e as estatísticas de uso); depois dela, o aviso e o
+        // tutorial antigos continuam valendo para quem ainda não os marcou como vistos
         setTimeout(() => {
+            if (precisaConfigInicial()) {
+                abrirConfigInicial();
+                return;
+            }
             mostrarBoasVindas();
             quandoSemJanelas(mostrarAvisoTelemetria);   // uma vez só, depois das boas-vindas (se aparecerem)
         }, 1500);

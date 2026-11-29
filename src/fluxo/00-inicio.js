@@ -67,13 +67,15 @@
     window.__dealerFluxoCarregado = true;
 
     const NOME_EXIBICAO = 'Dealer/Fluxo';
-    const VERSAO_FLUXO = '1.3.1';                // igual ao @version do cabeçalho (o build confere)
+    const VERSAO_FLUXO = '2.0.0';                // versão da extensão (e do tema); a tag v<versão> precisa ser igual
     const CONTATO = 'igor.lima@grupogr7.com.br';
+    const ENDERECO_CODIGO = 'https://github.com/tchofy/dealer-fluxo';
     const NOME_SCRIPT = 'Dealer/Fluxo';
     const CHAVE_CONFIG = 'DealerBarraDeTarefas.config';
     const CHAVE_FLUXOS_VISTOS = 'DealerBarraDeTarefas.fluxosVistos';
     const ID_JANELA = /^W5Window_\d+$/;       // Janelas criadas pelo portal
     const MAX_FECHADAS = 10;                  // Quantas janelas fechadas lembrar para reabrir
     const ATRASO_INDICADOR = 400;             // ms até mostrar o indicador (evita piscar em requisições rápidas)
+    const SAIDA_MAXIMA = 30000;               // ms: navegação que não trocou a página (virou download) deixa de contar
     const INTERVALO_LEITURA_FLUXOS = 5000;    // ms entre leituras da tela inicial
 

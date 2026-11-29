@@ -8,6 +8,41 @@
     const PIX_QR_TAMANHO = 228;   // px, mostrado sem redimensionar
     // ==== fim do Pix ====
 
+    // Novidades de cada versão (a mais nova primeiro), mostradas na aba Sobre. Uma entrada por versão publicada,
+    // em linguagem de usuário; o mesmo texto serve para a mensagem da tag v<versão> (notas da versão no GitHub).
+    const NOVIDADES = [
+        ['2.0.0', [
+            'Configuração inicial em 5 passos (aparência, barra de tarefas, avisos e buscas), para todos: quem já usava vê as próprias configurações e pode revisar o que é novo',
+            'Escolha do tema de cores com amostras e prévia na hora, na configuração inicial e na aba Tema',
+            'O indicador de carregamento não fica mais girando depois de um download (ex.: botão Excel de Títulos Emitidos a Receber)',
+            'Tema: ícones para os botões da tela de Títulos (Imprimir Boleto, Recorrência, Cartão, Fatura, Instrução e Ocorrência Bancária, Rastreabilidade, Rateio, Validar e outros)',
+            'Os temas especiais (GTA VI, Cyberpunk 2077) só carregam quando estão em uso',
+            'Uma versão só para a extensão e o tema; aba Sobre com estas novidades e o link do código no GitHub'
+        ]],
+        ['1.3.1', [
+            'Relatórios: o aviso "Aguarde" virou uma janela no meio da área do relatório, que some assim que o relatório carrega',
+            'Temas especiais (GTA VI e Cyberpunk 2077) num grupo próprio, "Especiais", com visual completo',
+            'Tela de boas-vindas avisa que tudo é feito só neste computador: nada muda para a empresa nem no banco de dados',
+            'Tema: lixeira no lugar do "Limpar Filtro" nas grades, ícone para o botão TXT dos relatórios'
+        ]],
+        ['1.3.0', [
+            'Busca no menu (Alt+M): ache qualquer tela pelo nome, com o caminho no menu; tolera erros de digitação e lista as recentes',
+            'Botão de busca na barra de status e, com janelas abertas, no começo da barra de tarefas (como um botão Iniciar)',
+            'Novos temas especiais: GTA VI e Cyberpunk 2077',
+            'Janela maximizada fica com os cantos retos'
+        ]]
+    ];
+
+    function htmlNovidades() {
+        const html = Ext.util.Format.htmlEncode;
+        return NOVIDADES.map(([versao, itens], i) => `
+                    <details class="dbtNovidade"${i === 0 ? ' open' : ''}>
+                        <summary>Versão ${versao}${versao === VERSAO_FLUXO ? ' (esta)' : ''}</summary>
+                        <ul>${itens.map(t => `<li>${html(t)}</li>`).join('')}</ul>
+                    </details>`).join('') + `
+                    <p class="dbtDica">Versões anteriores e o histórico completo: <a href="${ENDERECO_CODIGO}/releases" target="_blank" rel="noopener">notas das versões no GitHub</a>.</p>`;
+    }
+
     function htmlConfigSobre() {
         return `
                 <div class="dbtAbaPainel" data-painel="sobre">
@@ -17,8 +52,13 @@
                     <p>Esta janela é do <b>${NOME_EXIBICAO}</b>, uma extensão gratuita e não oficial para o DealerNet Workflow,
                         desenvolvida por <b>Igor Lima</b>. Ela não tem relação com a DealerNet.</p>
                     <p>Dúvidas, sugestões ou problemas: <a href="mailto:${CONTATO}">${CONTATO}</a></p>
+                    <p><b>Código aberto:</b> o código está no <a href="${ENDERECO_CODIGO}" target="_blank" rel="noopener">GitHub</a>.
+                        Quem quiser contribuir (correções, ícones, temas, ideias) pode abrir uma issue ou um pull request por lá.</p>
                     <p class="dbtDica">Código sob a licença GPL-3.0. <a href="${ENDERECO_PRIVACIDADE}" target="_blank" rel="noopener">Política de privacidade</a>.</p>
                 </div>
+                <fieldset class="dbtNovidades">
+                    <legend>Novidades</legend>${htmlNovidades()}
+                </fieldset>
                 <fieldset class="dbtDoacoes">
                     <legend>Doações</legend>
                     <p>Se o ${NOME_EXIBICAO} facilita o seu dia, considere fazer uma doação. É totalmente opcional e pode ser de

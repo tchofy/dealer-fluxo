@@ -38,6 +38,15 @@
             tamanhos: () => ({ min: TAMANHO_MIN, max: TAMANHO_MAX, sugeridos: [90, 100, 110, 120, 130] }),
             // apaga as fontes baixadas guardadas no navegador
             limparFontes: () => criarCarregadorFontes().limpar(),
+            // cores de um esquema, para desenhar amostras: { fundo, superficie, elevado, borda, apagado, texto,
+            // vermelho, laranja, amarelo, verde, ciano, azul (destaque), magenta } (cópia), ou null se não existe
+            paleta: (id) => {
+                const e = ESQUEMAS[id];
+                if (!e) return null;
+                const p = {};
+                for (const k of ['fundo', 'superficie', 'elevado', 'borda', 'apagado', 'texto', 'vermelho', 'laranja', 'amarelo', 'verde', 'ciano', 'azul', 'magenta']) p[k] = e[k];
+                return p;
+            },
             // id do esquema em uso agora (resolve 'auto'), ou null se o tema está desligado
             esquemaAtivo: () => esquemaAtivo(lerConfig()),
             // grava e aplica em todas as janelas/iframes. Escolher um esquema em `tema` também o guarda

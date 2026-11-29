@@ -24,6 +24,7 @@
         documentosOSJanelas: true,             // impressão da OS: documentos marcados em janelas em vez de baixar
         sufixoCopia: ' (Cópia)',
         tutoriaisOcultos: {},
+        configuracaoInicial: 0,                // última versão da configuração inicial que o usuário viu (VERSAO_CONFIG_INICIAL)
         temaAlfaAceito: false,                 // aceitou o aviso de versão alfa do tema (libera o menu Tema da engrenagem)
         temaDepuracaoAceita: false,            // aceitou o aviso das opções de depuração do tema
         temaFonteAceita: false,                // aceitou o aviso de fonte/tamanho (libera o menu Fonte da engrenagem)
@@ -81,6 +82,10 @@
         buscaMenu: 'Buscar uma tela no menu'
     };
 
+    // Já havia configuração salva quando a página abriu: quem já usava o Dealer/Fluxo (a configuração inicial avisa
+    // das novidades e mostra o que a pessoa já tinha escolhido)
+    let tinhaConfigSalva = false;
+
     let config = carregarConfig();
 
     // Cria um elemento sem innerHTML (o texto entra sempre como texto, nunca como HTML):
@@ -107,6 +112,7 @@
         } catch (e) {
             salvo = {};
         }
+        if (Object.keys(salvo).length) tinhaConfigSalva = true;
         const padrao = copiar(PADRAO);
         // Até a 1.1.0 a notificação de fluxos vinha ligada. Quem já usava (tem configuração salva) e nunca mexeu
         // nela continua com ela ligada; só as instalações novas começam com ela desligada.

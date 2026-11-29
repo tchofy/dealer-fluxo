@@ -61,11 +61,30 @@
         // Tela inicial (fundo do portal): ao recarregar, relê os fluxos
         if (!idJanela) verificarFluxosEmBreve();
 
-        // Navegação saindo desta página (ex.: clicar em "Modifica" numa grade)
+        // Navegação saindo desta página (ex.: clicar em "Modifica" numa grade). Uma navegação que vira download
+        // (botão Excel dos relatórios, ZIP dos documentos da OS) dispara o beforeunload, mas a página fica e nenhum
+        // evento avisa que o arquivo chegou. Então: navegações para arquivos não contam como saída (o trabalho do
+        // servidor antes delas já foi uma requisição AJAX, contada abaixo); clicar ou digitar na página prova que
+        // ela continua aqui; e, de garantia, a saída vence em SAIDA_MAXIMA se a mesma página continuar carregada.
+        if (win.navigation && typeof win.navigation.addEventListener === 'function') {
+            win.navigation.addEventListener('navigate', (e) => {
+                if (e.destination && !e.destination.sameDocument && enderecoDeArquivo(e.destination.url)) {
+                    win.__dnfNavegacaoArquivo = Date.now();
+                }
+            });
+        }
         win.addEventListener('beforeunload', () => {
-            win.__barraTarefasSaindo = true;
+            if (win.__dnfNavegacaoArquivo && Date.now() - win.__dnfNavegacaoArquivo < 2000) return;
+            win.__barraTarefasSaindo = Date.now();
             if (idJanela) atualizarCarregamento(idJanela);
         });
+        const continuaAqui = () => {
+            if (!win.__barraTarefasSaindo) return;
+            win.__barraTarefasSaindo = 0;
+            if (idJanela) atualizarCarregamento(idJanela);
+        };
+        doc.addEventListener('mousedown', continuaAqui, true);
+        doc.addEventListener('keydown', continuaAqui, true);
 
         // Requisições AJAX do GeneXus (consultas, botões "Atualizar", etc.).
         // Na tela inicial também contamos, para não ler a lista de fluxos no meio de uma atualização.
@@ -122,6 +141,18 @@
             win.location.href === 'about:blank';
     }
 
+    // Endereço que o servidor responde com um arquivo para baixar: procedimentos do GeneXus (aprc_*.aspx) e
+    // extensões de arquivo. Ex.: o botão Excel de Títulos Emitidos a Receber navega para aprc_reportingservices.aspx.
+    function enderecoDeArquivo(url) {
+        try {
+            const caminho = new URL(url, location.href).pathname;
+            return /\/aprc_[^/]*\.aspx$/i.test(caminho) ||
+                /\.(xlsx?|csv|pdf|zip|rar|7z|txt|xml|json|docx?|odt|ods|rtf|ofx|rem|ret)$/i.test(caminho);
+        } catch (e) {
+            return false;
+        }
+    }
+
     // Verifica (recursivamente) se a tela ou algum iframe dela está carregando
     function iframeCarregando(iframe) {
         let win, doc;
@@ -133,7 +164,12 @@
         }
         if (!doc) return false;
         if (navegacaoPendente(iframe, win)) return true;
-        if (win.__barraTarefasSaindo) return true;
+        if (win.__barraTarefasSaindo) {
+            // Garantia para downloads que não deu para reconhecer: a mesma página, carregada e sem requisições
+            if (Date.now() - win.__barraTarefasSaindo > SAIDA_MAXIMA && doc.readyState === 'complete' &&
+                !(win.__barraTarefasPendentes > 0)) win.__barraTarefasSaindo = 0;
+            else return true;
+        }
         if (doc.readyState !== 'complete') return true;
         if (win.__barraTarefasPendentes > 0) return true;
         for (const filho of doc.querySelectorAll('iframe')) {
