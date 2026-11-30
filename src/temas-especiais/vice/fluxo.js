@@ -90,7 +90,7 @@ ${H} .barraTarefasConfig.dbtBuscando .dbtAbas .dbtAba.ativa { background: linear
     color: #e9d8ff; text-shadow: none; box-shadow: none; }
 ${H} .barraTarefasConfig.dbtBuscando .dbtAbas .dbtAba.ativa .dbtAbaIco { background-color: #ff8fd0; }
 /* chaves (liga/desliga): pílula de vidro roxo com contorno neon; ligada, cheia com o pôr do sol e a bolinha branca à direita.
-   Tudo em camadas de fundo: o ::before do visual comum não aparece no Firefox */
+   Tudo em camadas de fundo, com o ::before/::after do visual comum desligados (um desenho só, sem disputar com eles) */
 ${H} :is(input.dbtChave, .dbtModerno td:last-child > input[type=checkbox]) { width: 36px; height: 18px; box-sizing: border-box; border: 1px solid transparent; border-radius: 9px;
     background: radial-gradient(circle at 8px 50%, #c9b3f0 5px, transparent 5.6px) padding-box, linear-gradient(180deg, #2d1a4f, #1a0f2e) padding-box, ${borda};
     box-shadow: none; transition: none; }

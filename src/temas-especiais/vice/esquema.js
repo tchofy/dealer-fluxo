@@ -8,7 +8,7 @@
                 // as três barras do HUD do jogo (rosa, ciano, roxo), de tamanhos diferentes
                 const HUD = 'linear-gradient(#ff3ea5,#ff3ea5) 0 0/100% 3px no-repeat,linear-gradient(#2de2e6,#2de2e6) 0 4px/72% 3px no-repeat,linear-gradient(#b967ff,#b967ff) 0 8px/48% 3px no-repeat';
                 const BR = '#ffffff', ESC = '#1a0f2e';   // seleção como nos menus do jogo: branco com texto escuro
-                // caixas de marcar e de opção em SVG (sem ::before, que o Firefox não mostra em <input>): vidro roxo com contorno
+                // caixas de marcar e de opção em SVG de fundo (um desenho só; o ::before do visual comum é desligado): vidro roxo com contorno
                 // neon rosa -> laranja; marcada, cheia com o pôr do sol e o visto branco (a opção ganha a bolinha branca)
                 const svg = s => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#ff3ea5'/><stop offset='1' stop-color='#ff8c42'/></linearGradient><linearGradient id='h' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#ff8fd0'/><stop offset='1' stop-color='#ffc08a'/></linearGradient></defs>${s}</svg>`)}")`;
                 const caixa = (borda, fundo, marca = '') => svg(`<rect x='.75' y='.75' width='12.5' height='12.5' rx='3.5' fill='${fundo}' stroke='${borda}' stroke-width='1.5'/>${marca}`);

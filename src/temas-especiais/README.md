@@ -37,16 +37,57 @@ Confira cada item no portal, com fotos, antes de dar por pronto.
      ex. Tarefas na tela inicial);
    - abas dos dois tipos (Ext `x-tab-strip` e WWP `span.SelectedTab`/`UnSelectedTab`);
    - barra do topo (`.x-toolbar`, `x-btn-over`/`pressed`), menus, dicas (`x-tip`), calendários, legendas e títulos
-     de seção, avisos.
+     de seção, avisos;
+   - caixas de marcar e opções (`input[type=checkbox]`, `input[type=radio]`: vazia, marcada, sob o mouse, foco,
+     desativada) e as caixinhas que o tema desenha no lugar de `IcoMarcado(D).gif` (`.dt-check`, `.dt-check.dt-marcado`;
+     ex. lista de fluxos da tela inicial).
 3. **Fonte própria**, se o visual pedir: o arquivo `.woff2` na pasta (licença livre, só os caracteres latinos), a
    licença no `especial.json` e, no `recursos.js`, uma constante com o `@font-face` usando `url(@fonte:<arquivo>@)`.
 4. **`fluxo.js`**: `function css<Nome>()` com todo o CSS preso a `html[data-dealer-tema-esquema="<id>"]`, cobrindo a
    barra de tarefas (todos os preenchimentos `dbte-*`, formatos `dbtf-*`, ativo, hover, Iniciar), os menus do Fluxo,
-   a janela de configurações (abas, rodapé), os avisos, a busca no menu (`#dnf-busca`), o botão da busca nas listas
-   (`#dnf-lupa`), o aviso "Aguarde" dos relatórios e a tela de boas-vindas. O Fluxo só põe a folha nos documentos
+   a janela de configurações (abas, rodapé, chaves `input.dbtChave` e `.dbtModerno td:last-child > input[type=checkbox]`),
+   a configuração inicial (opções em segmentos `.dbtSeg`, cartões de estilo `.dbtEstiloBarra`, caixas `.dbtCaixaAssistente`),
+   os avisos, a busca no menu (`#dnf-busca`), o botão da busca nas listas (`#dnf-lupa`), o aviso "Aguarde" dos
+   relatórios e a tela de boas-vindas. O Fluxo só põe a folha nos documentos
    com o esquema ativo (e a troca quando ele muda), mas o seletor do esquema continua em todas as regras.
 5. **Testes** de aparência (`aparencia_botoes`, `tema`, `especiais`) passando e cada parte conferida no portal, em mais de um
    tamanho de tela.
+
+## Pegadinhas (aprendidas nos especiais que já existem)
+
+- **Propriedade inteira, não só a cor.** O CSS comum do Fluxo usa atalhos que zeram coisas (ex.: as abas das
+  configurações em `.barraTarefasConfig.dbtModerno .dbtAba` têm `border: 0` e a ativa `border-bottom: 3px solid`).
+  Uma regra do especial que só troca `border-color` fica sem borda nenhuma, ou com a borda de baixo grossa na aba
+  ativa. Nas abas, botões e campos, defina `border` (largura, estilo, cor), `padding` e `border-radius` completos, e
+  repita o `border` na regra da aba `.ativa`.
+- **Especificidade.** `html[data-dealer-tema-esquema="<id>"] .a .b` (0,3,1) ganha de `.a.dbtModerno .b` (0,3,0), mas
+  perde de `.a.dbtModerno .b.ativa` (0,4,0). Estados (`.ativa`, `:hover`, `:checked`) precisam de regra própria no
+  especial. No `extra`, o CSS do site costuma precisar de `!important`.
+- **Caixas de marcar e opções: desenhe com SVG de fundo.** `appearance: none` e um
+  `background: url("data:image/svg+xml,…")` (com `encodeURIComponent`, aspas simples dentro do SVG; degradês em
+  `<defs>` funcionam) desenha cada estado como um todo, igual no Chrome e no Firefox. Mantenha o viewBox do tamanho
+  da caixa (14×14) e pontos centrais com diâmetro par, para ficarem nítidos.
+- **O visual comum também desenha as opções.** `src/tema/20-abas.js` faz o radio com `appearance: none` e uma bolinha
+  no `::before` (7px numa caixa de 14, meio pixel fora do centro). Com outro desenho por cima, desligue:
+  `input[type=radio]::before { content: none !important }`. O mesmo vale para as chaves do Fluxo (`input.dbtChave`
+  usa `::before` e `::after`).
+- **Não estilize as caixas escondidas.** As opções da configuração inicial (`.dbtSeg input`, `.dbtEstiloBarra input`)
+  e as chaves são `<input>` escondidos ou com visual próprio: exclua-os da regra geral com
+  `:where(:not(.dbtChave, .dbtSeg input, .dbtEstiloBarra input, .dbtModerno td:last-child > input))`. O `:where`
+  mantém a especificidade baixa.
+- **Diferença por forma, não só cor** (daltonismo): marcada = cheia com visto ou ponto; vazia = só o contorno. Um
+  ponto escuro pequeno sobre vermelho não basta para separar marcada de vazia.
+- **Opções continuam redondas.** As pessoas reconhecem o radio pelo círculo: dá para pôr o estilo do jogo no contorno
+  (anel em segmentos no Cyberpunk), mas não trocar a forma (losango ficou estranho).
+- **O CSS do especial não é traduzido pelo motor.** O `<style id="dbt-especiais-css">` leva `data-dealer-tema`, e o
+  motor confere essa marca em `processarFolha` (trocar o texto de um `<style>` chega como nó de texto novo). Se as
+  cores de um especial aparecerem trocadas (ex.: roxo-escuro virando o magenta da paleta), procure uma
+  `style#dealer-tema-copia` com as regras do especial: alguém criou uma cópia traduzida.
+- **Troque de especial com a página aberta** (Cyberpunk → GTA VI, e de volta) e confira: problemas de troca não
+  aparecem quando o esquema já vem ligado ao carregar.
+- **Confira em 1×, no portal.** Uma prévia ampliada numa página de teste esconde o que muda no portal: posição
+  fracionária, regras do site e do visual comum por cima. Meça com `getBoundingClientRect` e `getComputedStyle` e
+  amplie o recorte da foto.
 
 ## O que o build confere
 

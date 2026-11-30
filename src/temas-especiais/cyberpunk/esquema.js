@@ -18,7 +18,7 @@
                 const botoesH = '.dt-texto:hover,.dt-icone.dt-caixa:hover,span.BaseRBtn input.BtnText:hover:not(:disabled),.btn.btn-default>a:hover';
                 const th = 'html :is(table.WorkWith,table.Grid)>*>tr>:is(th,.WorkWithTitle,.GridTitle)';
                 const campos = 'input:is([type=text],[type=password],:not([type])),select,textarea';
-                // caixas de marcar e de opção desenhadas em SVG (sem ::before, que o Firefox não mostra em <input>): caixa com o
+                // caixas de marcar e de opção desenhadas em SVG de fundo (um desenho só; o ::before do visual comum é desligado): caixa com o
                 // canto de baixo cortado; marcada, vermelho cheio com o visto escuro (forma, não só cor). A opção continua redonda:
                 // vazia é um anel em segmentos, como a mira do jogo; marcada, disco vermelho cheio com o centro escuro
                 const svg = s => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'>${s}</svg>`)}")`;

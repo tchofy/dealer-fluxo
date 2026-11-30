@@ -97,7 +97,7 @@ ${H} .barraTarefasConfig .dbtAbaIco { background-color: ${RT}; }
 ${H} .barraTarefasConfig .dbtAba.ativa .dbtAbaIco { background-color: ${BG}; }
 ${H} .barraTarefasConfig.dbtBuscando .dbtAbas .dbtAba.ativa { background: ${quinaTopo(RD, 7)}, #0e1014; border-color: ${RD}; color: ${RT}; }
 /* chaves (liga/desliga): trilho com o canto cortado e um bloco que corre; ligada, vermelho cheio com o bloco à direita.
-   Tudo em camadas de fundo: o ::before do visual comum não aparece no Firefox */
+   Tudo em camadas de fundo, com o ::before/::after do visual comum desligados (um desenho só, sem disputar com eles) */
 ${H} :is(input.dbtChave, .dbtModerno td:last-child > input[type=checkbox]) { width: 36px; height: 18px; box-sizing: border-box; border: 1px solid ${RD}; border-radius: 0;
     background: linear-gradient(${RT}, ${RT}) 3px 50% / 12px 10px no-repeat, ${quina(RD, 6)}, #07080b; clip-path: ${corte(6)}; box-shadow: none; transition: none; }
 ${H} :is(input.dbtChave, .dbtModerno td:last-child > input[type=checkbox])::before, ${H} :is(input.dbtChave, .dbtModerno td:last-child > input[type=checkbox])::after { content: none; }
