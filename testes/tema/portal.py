@@ -17,6 +17,7 @@ BASE = os.environ.get('DN_URL', 'https://portal.dealernetworkflow.com.br/').rstr
 AQUI = os.path.dirname(os.path.abspath(__file__))
 LIB = os.path.join(AQUI, '..', '..', 'src', 'tema')   # pasta de fragmentos (ou um dealer-tema.js já juntado)
 sys.path.insert(0, AQUI)
+sys.path.insert(0, os.path.join(AQUI, '..'))
 sys.path.insert(0, os.path.join(AQUI, '..', '..', 'extensao'))
 from build import ler_tema   # noqa: E402
 
@@ -42,6 +43,9 @@ def entrar(b, usuario, senha_arq, tela=(1500, 950), conta=None):
     pg.fill('#vUSUARIOSENHA_SENHA', open(senha_arq).read())
     v = pg.input_value('#vUSUARIO_IDENTIFICADORALTERNATIVO')
     assert v.lower() == usuario.lower(), 'usuário errado no campo: %r' % v
+    pg.press('#vUSUARIOSENHA_SENHA', 'Tab'); pg.wait_for_timeout(1000)
+    from nucleo import falhar_por_captcha        # captcha na tela: não envia (ver testes/nucleo.py)
+    falhar_por_captcha(pg, 'antes de entrar')
     pg.click('#IMAGE3'); pg.wait_for_timeout(7000)
     assert '/Portal/' in pg.url, 'login falhou: ' + pg.url
     pg.close()

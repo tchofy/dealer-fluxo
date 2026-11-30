@@ -46,6 +46,37 @@ class Falha(Exception):
     pass
 
 
+# Captcha da tela de login. O DealerNet tem dois, os dois escondidos normalmente; depois de tentativas erradas (ou
+# muitos logins seguidos) o servidor mostra um deles por um tempo:
+# - imagem com texto (Captcha/jcap.js): tabela #TABLECAPTCHA (style display:none) com #captchaImage e o campo #_cfield;
+# - Google reCAPTCHA (gpxReCAPTCHA): #GPXRECAPTCHAContainer > #GPXRECAPTCHAContainerUC, vazio até o servidor
+#   ligar GPXRECAPTCHA_Visible e passar a chave do site; aí ganha o iframe do Google.
+# Um robô não resolve nenhum dos dois: com captcha na tela o login não é enviado (cada envio errado piora).
+CAPTCHA_JS = """() => { const visivel = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'
+      && e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().height > 0;
+  const itens = [];
+  if (visivel(document.getElementById('TABLECAPTCHA')) || visivel(document.getElementById('_cfield'))) itens.push('imagem (#TABLECAPTCHA)');
+  const rc = document.querySelectorAll('#GPXRECAPTCHAContainer iframe, iframe[src*="recaptcha" i][title], .g-recaptcha');
+  if ([...rc].some(visivel)) itens.push('reCAPTCHA do Google (#GPXRECAPTCHAContainer)');
+  return itens.join(' e '); }"""
+
+
+def captcha_na_tela(pg):
+    """'' sem captcha; senão, qual (imagem e/ou reCAPTCHA)."""
+    try:
+        return pg.evaluate(CAPTCHA_JS)
+    except Exception:
+        return ""
+
+
+def falhar_por_captcha(pg, quando):
+    qual = captcha_na_tela(pg)
+    if qual:
+        raise SystemExit(f"O login pede captcha ({qual}) {quando}: o portal bloqueia esta conta por um tempo depois de "
+                         "tentativas erradas ou muitos logins seguidos. Entre uma vez à mão no navegador (resolvendo o "
+                         "captcha) ou espere e rode de novo. Nada foi enviado com o captcha na tela.")
+
+
 def fazer_login(pg, base, usuario, senha):
     """Login preenchendo um campo de cada vez. Só envia se os dois campos estiverem certos: a página move o
     foco enquanto carrega (no Firefox a senha chegou a cair no campo do usuário) e cada envio errado conta
@@ -65,10 +96,13 @@ def fazer_login(pg, base, usuario, senha):
             break
     else:
         raise SystemExit("Não consegui preencher o login com segurança (nada foi enviado)")
+    pg.wait_for_timeout(1000)                   # sair do campo do usuário consulta o servidor, que pode ligar o captcha
+    falhar_por_captcha(pg, "antes de entrar")
     pg.get_by_role("button", name="Submit").click()
     try:
         pg.wait_for_url("**/Portal/default.html*", timeout=30000)
     except Exception:
+        falhar_por_captcha(pg, "depois de enviar o login")
         raise SystemExit("Login falhou (usuário/senha?)")
     esperar_portal(pg)
 

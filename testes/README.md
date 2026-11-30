@@ -111,6 +111,10 @@ O que **não** é testado (precisaria mudar configurações da sua conta no serv
 tema do portal. Para testar outro tema, mude o tema na sua conta e rode os testes de novo; eles medem
 posições e tamanhos em vez de comparar imagens, então funcionam em qualquer tema.
 
+**Captcha no login:** depois de tentativas erradas ou de muitos logins seguidos, o DealerNet passa a pedir captcha
+na tela de login por um tempo. Os testes não enviam o login com captcha na tela (cada tentativa piora): param com a
+mensagem "O login pede captcha". Entre uma vez à mão com a conta (resolvendo o captcha) ou espere, e rode de novo.
+
 ## No GitHub Actions
 
 O workflow `.github/workflows/testes.yml` roda a cada push na `main` (e pelo botão *Run workflow* na aba Actions):
