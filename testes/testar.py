@@ -172,6 +172,15 @@ def main():
             raise SystemExit(f"Testes desconhecidos: {', '.join(sorted(desconhecidos))} (use --lista)")
         selecionados = [t for t in selecionados if t[0] in nomes]
 
+    # O CI roda Chromium e Firefox ao mesmo tempo, com a mesma conta e a mesma OS. A impressão da OS (documentos_os)
+    # não pode rodar nos dois juntos: o link "Download Documento(s)" vale uma vez só, e um teste gasta o do outro.
+    # Então ela fica em pontos diferentes da bateria: primeiro no Chromium (0 a ~1 min de cada tela) e a 60% da lista
+    # no Firefox (~5 a ~6,5 min; cada tela leva ~10,5 min): ~4 min de folga dos dois lados, pelos tempos do CI.
+    for i, t in enumerate(selecionados):
+        if t[0] == "documentos_os":
+            selecionados.insert(0 if args.navegador == "chromium" else int(len(selecionados) * 0.6), selecionados.pop(i))
+            break
+
     usuario = os.environ.get("DN_USUARIO") or input("Usuário DealerNet: ")
     senha = os.environ.get("DN_SENHA") or getpass.getpass("Senha: ")
     telas = args.tela or ["1280x620", "1920x960"]

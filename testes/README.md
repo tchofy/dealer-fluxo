@@ -121,6 +121,9 @@ O workflow `.github/workflows/testes.yml` roda a cada push na `main` (e pelo bot
   tem (ex. aba Definições) pulam essa parte.
   Roda nas duas telas dos testes locais (1280x620 e 1920x960), uma depois da outra. O teste da impressão da OS
   (`documentos_os`) usa a variável do repositório `DN_OS_TESTE` (*Variables*, não *Secrets*); sem ela, é pulado.
+  Como o CI roda os dois navegadores ao mesmo tempo com a mesma OS, e o link dos documentos vale uma vez só,
+  `testar.py` põe esse teste em pontos diferentes: primeiro no Chromium, a 60% da lista no Firefox. Dois CIs ao mesmo
+  tempo (ex. PR e `main` logo depois do merge) ainda podem se cruzar.
   É o único teste que grava algo no portal: a cada 30 dias o DealerNet pede para conferir o cadastro do cliente ao
   abrir a OS ("É necessário completar ou atualizar os dados do Cliente"), e o teste clica Ok, **Confirmar sem mudar
   nenhum campo** e Fechar. Se a volta cair numa OS nova (`?INS,`), fecha sem gravar e abre a OS de novo.
