@@ -89,7 +89,7 @@ jobs:
           DN_USUARIO: ${{ secrets.DN_USUARIO }}
           DN_SENHA: ${{ secrets.DN_SENHA }}
           # OS para o teste da impressão (documentos_os): variável do repositório (Settings > Secrets and variables >
-          # Actions > Variables). Sem ela, o teste é pulado. A OS precisa abrir sem o aviso de completar os dados do cliente.
+          # Actions > Variables). Sem ela, o teste é pulado. O aviso de conferir o cadastro do cliente (a cada 30 dias) o teste atende sozinho.
           DN_OS_TESTE: ${{ vars.DN_OS_TESTE }}
         # As duas telas dos testes locais, uma depois da outra (a conta só aceita uma sessão por vez): tela pequena de
         # notebook e Full HD. Com isso não precisa rodar a bateria completa na máquina antes de publicar.
