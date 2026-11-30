@@ -19,7 +19,8 @@ Opções:
     --url URL              endereço do portal (ou a variável DN_URL), ex.: https://<empresa>.dealernetworkflow.com.br/
 
 Segurança: os testes só abrem telas de consulta (Cadastro > Pessoas, CRM > Pesquisas) e geram um relatório
-(Títulos Emitidos a Receber, só leitura), nunca salvam nada, e desmarcam os fluxos que marcarem na Caixa de Entrada. As configurações do
+(Títulos Emitidos a Receber, só leitura), nunca salvam nada (exceção: documentos_os confirma, sem mudar nada, o
+cadastro do cliente da OS quando o DealerNet pede a conferência de 30 dias), e desmarcam os fluxos que marcarem na Caixa de Entrada. As configurações do
 Dealer/Fluxo usadas nos testes ficam num perfil temporário do navegador, separado do seu.
 
 Saída: resumo no terminal; capturas de tela das falhas em testes/resultados/<data-hora>/.
