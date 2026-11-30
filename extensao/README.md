@@ -105,6 +105,11 @@ da página onde foi ativado (ex.: `portal.exemplo.com.br/Portal/default.html`), 
    Chrome Web Store e para a addons.mozilla.org (as duas mandam para revisão e publicam sozinhas quando aprovarem) e
    cria a versão no GitHub com os dois `.zip`. Se o ambiente `lojas` pedir aprovação, aprove na aba Actions.
 
+**Correção urgente sem esperar os testes:** com a tag já enviada, aba Actions > Publicar > **Run workflow** (na `main`)
+com a tag em `publicar_sem_testes`. Pela linha de comando: `gh workflow run publicar.yml -f publicar_sem_testes=v1.3.1`
+(cancele antes a execução que a tag começou). Os pacotes saem do código da tag. Os testes continuam rodando a cada
+push na `main`: confira o resultado depois.
+
 Capturas de tela, vídeo e textos da página continuam sendo trocados à mão nos painéis das lojas (a API da Chrome
 Web Store não mexe neles).
 

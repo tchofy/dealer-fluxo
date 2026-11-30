@@ -5,12 +5,20 @@ name: Publicar
 #     git push origin v1.3.0
 # A tag precisa ser igual à VERSAO_FLUXO de src/fluxo/00-inicio.js. Antes de enviar, roda todos os testes.
 # "Run workflow" (aba Actions) só confere as chaves das lojas e mostra o que cada uma tem publicado: não envia nada.
+# Correção urgente sem esperar os testes: "Run workflow" (na main) com a tag já enviada em "publicar_sem_testes"
+# (gh workflow run publicar.yml -f publicar_sem_testes=v1.2.3). Os pacotes saem do código da tag, como na publicação
+# normal. Os testes continuam rodando a cada push na main.
 # Chaves e como gerá-las: extensao/README.md, seção Publicar.
 
 on:
   push:
     tags: ["v*.*.*"]
   workflow_dispatch:
+    inputs:
+      publicar_sem_testes:
+        description: "Tag já enviada (ex. v1.2.3) para publicar sem rodar os testes (correção urgente). Vazio: só confere as chaves"
+        type: string
+        default: ""
 
 concurrency:
   group: publicar
@@ -22,7 +30,7 @@ permissions:
 jobs:
   # ---------------------------------------------------------------- só conferir as chaves (Run workflow)
   conferir:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && inputs.publicar_sem_testes == ''
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: lojas
@@ -52,24 +60,33 @@ jobs:
 
   pacotes:
     needs: testes
+    # com os testes verdes (tag enviada) ou pulados de propósito (Run workflow numa tag com publicar_sem_testes)
+    if: >-
+      always() && (needs.testes.result == 'success' ||
+      (github.event_name == 'workflow_dispatch' && startsWith(inputs.publicar_sem_testes, 'v')))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
       versao: ${{ steps.versao.outputs.versao }}
+      tag: ${{ steps.versao.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.publicar_sem_testes || github.ref }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: A tag é a versão do código
         id: versao
+        env:
+          TAG: ${{ inputs.publicar_sem_testes || github.ref_name }}
         run: |
           VERSAO=$(sed -n "s#^ *const VERSAO_FLUXO = '\([^']*\)'.*#\1#p" src/fluxo/00-inicio.js | head -1)
-          TAG="${GITHUB_REF_NAME}"
           if [ "v$VERSAO" != "$TAG" ]; then
             echo "::error::A tag $TAG não bate com a VERSAO_FLUXO de src/fluxo/00-inicio.js ($VERSAO)"; exit 1
           fi
           echo "versao=$VERSAO" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
       - name: Build
         run: python3 extensao/build.py
       - name: O build não muda o código versionado
@@ -82,6 +99,7 @@ jobs:
 
   chrome:
     needs: pacotes
+    if: always() && needs.pacotes.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: lojas
@@ -103,6 +121,7 @@ jobs:
 
   firefox:
     needs: pacotes
+    if: always() && needs.pacotes.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: lojas
@@ -139,12 +158,13 @@ jobs:
       - name: Versão no GitHub com os pacotes (texto = mensagem da tag)
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.pacotes.outputs.tag }}
           CHROME: ${{ needs.chrome.result }}
           FIREFOX: ${{ needs.firefox.result }}
         run: |
-          git fetch --force origin "refs/tags/${GITHUB_REF_NAME}:refs/tags/${GITHUB_REF_NAME}"
-          git for-each-ref "refs/tags/${GITHUB_REF_NAME}" --format='%(contents)' > notas.md
-          [ -s notas.md ] || echo "Dealer/Fluxo ${GITHUB_REF_NAME#v}" > notas.md
+          git fetch --force origin "refs/tags/${TAG}:refs/tags/${TAG}"
+          git for-each-ref "refs/tags/${TAG}" --format='%(contents)' > notas.md
+          [ -s notas.md ] || echo "Dealer/Fluxo ${TAG#v}" > notas.md
           printf '\n---\nChrome Web Store: %s · Firefox: %s\n' "$CHROME" "$FIREFOX" >> notas.md
-          gh release create "$GITHUB_REF_NAME" pacotes/*.zip --title "Dealer/Fluxo ${GITHUB_REF_NAME#v}" --notes-file notas.md
+          gh release create "$TAG" pacotes/*.zip --verify-tag --title "Dealer/Fluxo ${TAG#v}" --notes-file notas.md
           [ "$CHROME" = success ] && [ "$FIREFOX" = success ] || { echo "::error::Uma das lojas falhou (veja acima)"; exit 1; }
