@@ -217,6 +217,7 @@ ABRIR_MENU_JS = """caminho => { const busca = (itens, resto) => { for (const it 
     if (resto.length === 1) return it; const sub = it.menu && (it.menu.items ? it.menu.items.items || it.menu.items : it.menu);
     const r = busca(sub, resto.slice(1)); if (r) return r; } };
   const it = busca(oW5Portal.menuItems, caminho); if (!it) return false; it.handler.call(it.scope || it, it); return true; }"""
+ACHAR_MENU_JS = ABRIR_MENU_JS.replace("it.handler.call(it.scope || it, it); return true;", "return true;")
 
 # Maior intervalo entre dois ticks de 50 ms na janela principal: as telas são iframes da mesma origem, no mesmo
 # processo, então uma tela travada atrasa os ticks. Funciona no Chromium e no Firefox (que não tem "longtask").
@@ -229,8 +230,8 @@ MONITOR_JS = """() => { window.__dtMaiorTrava = 0; let ultimo = performance.now(
 @teste("Desempenho: grade grande (Veículo > Estoque > Estoque, Consultar com 100 registros por página) com o tema ligado não trava a tela muito mais que sem tema (na 1.3.1, 28 s contra 0,3 s)")
 def desempenho_grade(p):
     p.preparar()
-    if p.page.get_by_role("button", name="Veículo").count() == 0:
-        print("         (pulado: a conta não tem o menu Veículo)")
+    if not p.js(ACHAR_MENU_JS, ["Veículo", "Estoque", "Estoque"]):
+        print("         (pulado: a conta não tem Veículo > Estoque > Estoque no menu)")
         return
 
     def consultar(tema):
