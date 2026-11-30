@@ -34,7 +34,9 @@ npx wrangler d1 execute dealer-fluxo-pings --remote --file=schema.sql   # criar 
 
 `python3 relatorio.py` mostra no terminal as instalações por dia, o retrato do último dia (versões, navegadores,
 sistema, tela, tema, fonte), o uso dos menus e as imagens sem ícone. Opções: `--dias 7`, `--semicone` (todas as
-versões do tema), `--json arquivo.json`. Só lê o banco.
+versões do tema), `--json arquivo.json`. Só lê o banco. Cada imagem sem ícone sai marcada "ainda falta" ou
+"já coberto", conferindo com o Dealer/Tema de `src/tema/` num Chromium sem rede (precisa do Playwright; sem ele,
+ou com `--sem-conferir`, a coluna fica vazia). Desde a 2.0.0 a versão do tema é a da extensão.
 
 ## Consultas (terminal: `npx wrangler d1 execute dealer-fluxo-pings --remote --command "..."`, ou no painel: Storage & Databases → D1 → dealer-fluxo-pings → Console)
 

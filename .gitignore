@@ -12,3 +12,10 @@ servidor/node_modules/
 servidor/.wrangler/
 servidor/.vscode/
 servidor/AGENTS.md
+# Privado (fica só nesta máquina): notas, skill do DealerNet, imagens de conferência com telas reais do portal,
+# instruções locais do Claude Code e configurações locais (endereço do portal, hook das folhas de ícones)
+privado/
+CLAUDE.local.md
+.claude/settings.local.json
+# Ferramentas do tema: originais baixadas do portal, sessão de login e rascunhos
+testes/tema/.cache/

@@ -1,0 +1,206 @@
+"""Testes da notificação de fluxos (sino, avisos e Caixa de Entrada)."""
+import re
+from nucleo import teste, verificar
+
+
+@teste("Notificação de fluxos: tutorial, lista, filtro, desmarcar, personalizado e salvar; tudo cabe na tela")
+def config_fluxos(p):
+    p.preparar(config={"tutoriaisOcultos": {"boasVindas": True, "privacidade": True}})
+    p.menu_engrenagem("Notificação de fluxos...")
+    p.esperar_js("() => !!document.querySelector('.barraTarefasTutorial')", 5000, "tutorial de fluxos não apareceu")
+    p.verificar_na_tela(".x-window.barraTarefasJanela:has(.barraTarefasTutorial)", "tutorial de fluxos")
+    p.page.locator("#dbtNaoMostrar_fluxos").check()
+    p.page.get_by_role("button", name="Entendi").click()
+    p.esperar(400)
+    p.verificar_na_tela(".x-window.barraTarefasJanela", "janela de notificação de fluxos")
+    verificar(p.page.get_by_role("button", name="Salvar").is_visible(), "botão Salvar não está visível")
+    cfg = p.page.locator(".barraTarefasConfig")
+    verificar(cfg.locator('.dbtAba.ativa[data-aba="fluxos"]').count() == 1, "o menu do sino não abriu a aba de notificação de fluxos")
+    # Som: o botão Testar toca o som escolhido (dois tons no padrão), trocar o som já toca o novo, e o volume
+    # acima de 100% mostra o aviso de risco
+    p.js("""() => { window.__sons = []; window.__picos = [];
+        const orig = AudioContext.prototype.createOscillator;
+        AudioContext.prototype.createOscillator = function () { window.__sons.push(this.state); return orig.call(this); };
+        const rampa = AudioParam.prototype.exponentialRampToValueAtTime;
+        AudioParam.prototype.exponentialRampToValueAtTime = function (v, t) { if (v > 0.001) window.__picos.push(v); return rampa.call(this, v, t); }; }""")
+    limpar_sons = lambda: p.js("() => { window.__sons = []; window.__picos = []; }")
+    cfg.locator(".dbtTestarSom").click()
+    # O primeiro som espera o áudio do navegador acordar (na máquina do GitHub, com o som virtual, demora mais)
+    p.esperar_condicao(lambda: len(p.js("() => window.__sons")) >= 2, 5000)
+    p.esperar(300)
+    verificar(len(p.js("() => window.__sons")) == 2, f"o botão Testar não tocou o som: {p.js('() => window.__sons')}")
+    verificar(cfg.locator(".dbtAvisoVolume").is_hidden(), "o aviso de volume alto aparece com 100%")
+    limpar_sons()
+    cfg.locator('select[name="somTipo"]').select_option("tres")
+    p.esperar(600)
+    verificar(len(p.js("() => window.__sons")) == 3, f"trocar o som não tocou as três notas: {p.js('() => window.__sons')}")
+    verificar(cfg.locator('select[name="somTipo"] option').count() >= 6, "poucas opções de som")
+    cfg.locator('input[name="volume"]').fill("150")
+    verificar(cfg.locator(".dbtAvisoVolume").is_visible() and "audição" in cfg.locator(".dbtAvisoVolume").inner_text(),
+              "volume acima de 100% não mostrou o aviso de risco")
+    verificar("150%" in cfg.locator(".dbtVolumeValor").inner_text(), "o valor do volume não aparece")
+    limpar_sons()
+    cfg.locator(".dbtTestarSom").click()
+    p.esperar(600)
+    picos = p.js("() => window.__picos")
+    verificar(picos and abs(max(picos) - 0.9) < 0.001, f"volume de 150% não aumentou o som (picos {picos})")
+    cfg.locator('input[name="som"]').check()
+    total = cfg.locator(".dbtListaFluxos label").count()     # a lista de fluxos fica na mesma aba
+    verificar(total >= 260, f"lista de fluxos com só {total} itens")
+    cfg.locator(".dbtFiltroLista").fill("agendamento")
+    visiveis = cfg.locator(".dbtListaFluxos label:visible").count()
+    verificar(0 < visiveis < 20, f"filtro mostrou {visiveis} fluxos")
+    cfg.get_by_role("button", name="Desmarcar todos").click()
+    verificar(f"{total - visiveis} de {total}" in cfg.locator(".dbtContagem").inner_text(), "Desmarcar todos não agiu só nos filtrados")
+    cfg.locator(".dbtNovoPersonalizado").fill("FLX_TesteAutomatico")
+    cfg.get_by_role("button", name="Adicionar").click()
+    p.page.get_by_role("button", name="Salvar").click()
+    p.esperar(600)
+    salvo = p.config_salva()
+    verificar(salvo["fluxos"]["som"] is True, "a opção de som não foi salva")
+    verificar(salvo["fluxos"]["somTipo"] == "tres" and salvo["fluxos"]["volume"] == 150,
+              f"som/volume não foram salvos: {salvo['fluxos'].get('somTipo')}, {salvo['fluxos'].get('volume')}")
+    verificar(len(salvo["fluxos"]["desativados"]) == visiveis, "fluxos desmarcados não foram salvos")
+    verificar(salvo["fluxos"]["personalizados"] == ["FLX_TesteAutomatico"], "fluxo personalizado não foi salvo")
+    verificar(salvo["tutoriaisOcultos"].get("fluxos") is True, "'Não mostrar novamente' do tutorial não foi salvo")
+    p.menu_engrenagem("Notificação de fluxos...")
+    verificar(not p.js("() => !!document.querySelector('.barraTarefasTutorial')"), "tutorial apareceu de novo")
+    p.page.get_by_role("button", name="Cancelar").click()
+
+
+@teste("Avisos de fluxos: só avisa fluxos novos (não tarefas, nem troca de filtro); aviso cabe na tela; som só para fluxos novos")
+def avisos_fluxos(p):
+    p.preparar(config={"fluxos": {"notificarAoAbrir": True, "som": True}})
+    # Conta os sons tocados (cada som = 2 tons) e se o navegador deixou o áudio tocar
+    p.js("""() => { window.__sons = []; const orig = AudioContext.prototype.createOscillator;
+        AudioContext.prototype.createOscillator = function () { window.__sons.push(this.state); return orig.call(this); }; }""")
+    p.esperar_js("() => (window.__avisos || []).length > 0", 15000, "não avisou os fluxos pendentes ao abrir")
+    verificar(p.avisos() == ["Fluxos pendentes"], f"avisos ao abrir: {p.avisos()}")
+    p.esperar(800)  # animação de entrada
+    p.verificar_na_tela(".barraTarefasNotificacao", "aviso de fluxos")
+    # No canto superior direito, logo abaixo da barra do alto
+    alto = p.caixa(".x-toolbar:has(table.minimizeAll)")
+    aviso = p.caixa(".barraTarefasNotificacao")
+    largura_tela = p.js("() => window.innerWidth")
+    verificar(alto["bottom"] + 55 <= aviso["top"] <= alto["bottom"] + 90,
+              f"aviso deveria ficar abaixo da barra do alto, do título das janelas e do botão 'Aviso' das telas (topo {aviso['top']:.0f}px)")
+    verificar(abs(aviso["right"] - largura_tela) <= 2, "aviso não está encostado na direita")
+    inicial = len(p.avisos())
+    # Marcar um fluxo mostra as tarefas dele ("Confirmar (76)"...): não pode virar aviso
+    p.caixa_entrada().locator('[id*="IMGFLUXO_0001"]').click()
+    p.esperar(7000)
+    tarefas = p.frame_caixa_entrada().evaluate("() => document.querySelectorAll('span[id*=\"TAREFA_NOME_\"]').length")
+    p.desmarcar_fluxos()
+    verificar(len(p.avisos()) == inicial, f"marcar um fluxo gerou aviso ({tarefas} tarefas na tela): {p.avisos()}")
+    # Visualizar Todos os Fluxos esvazia a lista; desmarcar volta tudo: não pode avisar
+    p.caixa_entrada().locator('[id$="IMGMOSTRAFLUXO"]').click()
+    p.esperar(12000)
+    p.caixa_entrada().locator('[id$="IMGMOSTRAFLUXO"]').click()
+    p.esperar(12000)
+    verificar(len(p.avisos()) == inicial, f"marcar/desmarcar 'Visualizar Todos os Fluxos' gerou aviso: {p.avisos()}")
+    # Aumento de verdade (simulado só neste navegador): um aviso, sino vermelho até abrir o menu
+    p.simular_aumento(p.primeiro_fluxo(), 2)
+    p.esperar(6500)
+    verificar(p.avisos()[inicial:] == ["Novos fluxos"], f"aumento deveria gerar 1 aviso 'Novos fluxos': {p.avisos()[inicial:]}")
+    sons = p.js("() => window.__sons")
+    verificar(len(sons) == 2 and all(s == "running" for s in sons),
+              f"deveria tocar 1 som (2 tons, áudio liberado) só no aumento, não ao abrir/marcar fluxo: {sons}")
+    verificar(p.js("() => document.getElementById('barraTarefasBotaoFluxos').classList.contains('dbt-novidade')"), "sino não ficou destacado")
+    p.page.locator("#barraTarefasBotaoFluxos").click()
+    p.esperar(400)
+    verificar(not p.js("() => document.getElementById('barraTarefasBotaoFluxos').classList.contains('dbt-novidade')"), "sino continuou destacado depois de abrir o menu")
+    p.js("() => Ext.menu.MenuMgr.hideAll()")
+
+
+@teste("Aviso: X e contagem regressiva; pausa com o mouse; clicar ao lado do texto só fecha, no texto abre o fluxo, botão do meio só fecha")
+def aviso_interacao(p):
+    p.preparar(config={"fluxos": {"notificarAoAbrir": True, "tempoNotificacao": 30, "pausarAoPassarMouse": True}})
+    p.esperar_js("() => document.querySelector('.barraTarefasNotificacao.visivel')", 20000, "o aviso não apareceu")
+    p.esperar(800)
+    p.verificar_na_tela(".barraTarefasNotificacao .dbtFechar", "X do aviso")
+    tempo = lambda: int(re.search(r"(\d+)s", p.page.locator(".barraTarefasNotificacao .dbtTempo").inner_text()).group(1))
+    t1 = tempo()
+    verificar(25 <= t1 <= 30, f"contagem deveria começar perto de 30s: {t1}s")
+    p.esperar(2200)
+    t2 = tempo()
+    verificar(t2 < t1, f"contagem não diminuiu ({t1}s -> {t2}s)")
+    # Mouse em cima, no espaço em branco à direita do primeiro fluxo: pausa
+    texto = p.page.locator(".barraTarefasNotificacao .dbtLinhaFluxo").first.bounding_box()
+    linha = p.page.locator(".barraTarefasNotificacao .dbtLinhas > div").first.bounding_box()
+    verificar(texto["width"] < linha["width"] - 40, "o link do fluxo ocupa a linha inteira (deveria ser só o texto)")
+    x, y = texto["x"] + texto["width"] + 25, texto["y"] + texto["height"] / 2
+    p.page.mouse.move(x, y)
+    p.esperar(300)
+    t3 = tempo()
+    p.esperar(2200)
+    verificar(tempo() == t3, "a contagem não pausou com o mouse em cima")
+    verificar(p.page.locator(".barraTarefasNotificacao .dbtTempo .fa-pause").count() == 1, "não mostra que está pausado")
+    # Clicar ao lado do texto fecha sem abrir/marcar fluxo
+    p.page.mouse.click(x, y)
+    p.esperar(1500)
+    verificar(p.page.locator(".barraTarefasNotificacao").count() == 0, "clicar no espaço em branco não fechou o aviso")
+    verificar(p.fluxos_marcados() == [], f"clicar no espaço em branco marcou um fluxo: {p.fluxos_marcados()}")
+    # X fecha
+    p.preparar(config={"fluxos": {"notificarAoAbrir": True, "tempoNotificacao": 30}})
+    p.esperar_js("() => document.querySelector('.barraTarefasNotificacao.visivel')", 20000, "o aviso não apareceu (2a vez)")
+    p.esperar(800)
+    p.page.locator(".barraTarefasNotificacao .dbtFechar").click()
+    p.esperar(1000)
+    verificar(p.page.locator(".barraTarefasNotificacao").count() == 0, "o X não fechou o aviso")
+    verificar(p.fluxos_marcados() == [], "o X marcou um fluxo")
+    # Clicar no texto de um fluxo abre o fluxo (marca na Caixa de Entrada)
+    p.preparar(config={"fluxos": {"notificarAoAbrir": True, "tempoNotificacao": 30}})
+    p.esperar_js("() => document.querySelector('.barraTarefasNotificacao.visivel')", 20000, "o aviso não apareceu (3a vez)")
+    p.esperar(800)
+    p.page.locator(".barraTarefasNotificacao .dbtLinhaFluxo").first.click()
+    p.esperar_condicao(lambda: len(p.fluxos_marcados()) == 1, 20000)
+    marcados = p.fluxos_marcados()
+    p.desmarcar_fluxos()
+    verificar(len(marcados) == 1, f"clicar no texto do fluxo deveria marcar 1 fluxo: {marcados}")
+    # Clique do meio em cima do texto de um fluxo só fecha (não abre o fluxo)
+    p.preparar(config={"fluxos": {"notificarAoAbrir": True, "tempoNotificacao": 30}})
+    p.esperar_js("() => document.querySelector('.barraTarefasNotificacao.visivel')", 20000, "o aviso não apareceu (4a vez)")
+    p.esperar(800)
+    p.page.locator(".barraTarefasNotificacao .dbtLinhaFluxo").first.click(button="middle")
+    p.esperar(1500)
+    verificar(p.page.locator(".barraTarefasNotificacao").count() == 0, "o clique do meio no fluxo não fechou o aviso")
+    p.esperar(3000)
+    marcados = p.fluxos_marcados()
+    if marcados:
+        p.desmarcar_fluxos()
+    verificar(marcados == [], f"o clique do meio abriu o fluxo: {marcados}")
+
+
+@teste("Clicar num fluxo do sino mostra a Caixa de Entrada com o fluxo marcado (também a partir de Definições)")
+def abrir_fluxo(p):
+    p.preparar(config={"fluxos": {"notificarAoAbrir": False}})
+    p.esperar(3000)
+    nome = p.primeiro_fluxo()
+    a = p.abrir_pessoas()
+    p.page.locator("#barraTarefasBotaoFluxos").click()
+    p.esperar(400)
+    p.item_menu(nome, exato=False).click()
+    p.esperar_condicao(lambda: len(p.fluxos_marcados()) == 1, 20000)
+    p.esperar(500)
+    verificar(p.js(f"() => Ext.getCmp('{a}').minimized") is True, "a janela aberta não foi minimizada")
+    marcados = p.fluxos_marcados()
+    visivel = p.fluxo_marcado_visivel()
+    p.desmarcar_fluxos()
+    verificar(len(marcados) == 1, f"deveria ter 1 fluxo marcado: {marcados}")
+    verificar(visivel, "o fluxo marcado não está visível na Caixa de Entrada")
+    definicoes = p.caixa_entrada().get_by_text("Definições", exact=True)
+    if not definicoes.count() or not definicoes.first.is_visible():
+        print("         (parte 2 pulada: este usuário não tem a aba Definições na Caixa de Entrada)")
+        return
+    definicoes.click()
+    p.esperar(2500)
+    p.page.locator("#barraTarefasBotaoFluxos").click()
+    p.esperar(400)
+    p.item_menu(nome, exato=False).click()
+    p.esperar_condicao(lambda: len(p.fluxos_marcados()) == 1, 20000)
+    p.esperar(500)
+    marcados = p.fluxos_marcados()
+    visivel = p.fluxo_marcado_visivel()
+    p.desmarcar_fluxos()
+    verificar(len(marcados) == 1, f"a partir de Definições, deveria ter 1 fluxo marcado: {marcados}")
+    verificar(visivel, "a partir de Definições, a Caixa de Entrada não voltou a aparecer")
