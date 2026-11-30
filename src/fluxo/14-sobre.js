@@ -11,6 +11,9 @@
     // Novidades de cada versão (a mais nova primeiro), mostradas na aba Sobre. Uma entrada por versão publicada,
     // em linguagem de usuário; o mesmo texto serve para a mensagem da tag v<versão> (notas da versão no GitHub).
     const NOVIDADES = [
+        ['2.0.1', [
+            'Tema de cores: telas com grades grandes (ex. Estoque de veículos com 100 registros) não travam mais ao consultar; antes o navegador podia ficar parado por dezenas de segundos',
+        ]],
         ['2.0.0', [
             'Configuração inicial em 5 passos (aparência, barra de tarefas, avisos e buscas), para todos: quem já usava vê as próprias configurações e pode revisar o que é novo',
             'Escolha do tema de cores com amostras e prévia na hora, na configuração inicial e na aba Tema',

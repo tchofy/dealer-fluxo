@@ -66,6 +66,8 @@ Chromium simula rede lenta.
 - menu de contexto (ícones, alinhamento, fecha ao clicar dentro de uma tela);
 - arrastar e redimensionar rápido soltando o mouse sobre outra janela;
 - esquemas especiais: só o CSS do especial ativo entra, troca com o esquema e a fonte embutida carrega;
+- desempenho do tema numa grade grande (Veículo > Estoque > Estoque, Consultar com 100 registros e todos os tipos):
+  a maior trava da tela com o tema ligado não passa de 3× a sem tema (ou +2 s). Conta sem o menu Veículo: pulado;
 - botão "Início" (aparência e função) e indicador de carregamento (com rede lenta simulada), inclusive ao gerar um
   relatório (Financeiro > Relatórios > Contas a Receber > Títulos Emitidos a Receber);
 - avisos das telas (mensagens em vermelho do GeneXus): cartão no meio com "Copiar erro(s)" e "Fechar" à direita,

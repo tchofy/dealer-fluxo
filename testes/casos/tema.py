@@ -209,3 +209,62 @@ def tema_login(p):
     finally:
         login.close()
         p.js("() => DealerTema.definir({ tema: 'off' })")
+
+
+# Abre um item do menu do portal pelo caminho, comparando os textos sem os espaços das pontas (o DealerNet tem
+# itens como "Estoque " com espaço no fim, que o seletor de texto exato não acha)
+ABRIR_MENU_JS = """caminho => { const busca = (itens, resto) => { for (const it of (itens || [])) { if (!it || (it.text || '').trim() !== resto[0]) continue;
+    if (resto.length === 1) return it; const sub = it.menu && (it.menu.items ? it.menu.items.items || it.menu.items : it.menu);
+    const r = busca(sub, resto.slice(1)); if (r) return r; } };
+  const it = busca(oW5Portal.menuItems, caminho); if (!it) return false; it.handler.call(it.scope || it, it); return true; }"""
+
+# Maior intervalo entre dois ticks de 50 ms na janela principal: as telas são iframes da mesma origem, no mesmo
+# processo, então uma tela travada atrasa os ticks. Funciona no Chromium e no Firefox (que não tem "longtask").
+MONITOR_JS = """() => { window.__dtMaiorTrava = 0; let ultimo = performance.now();
+  clearInterval(window.__dtMonitor);
+  window.__dtMonitor = setInterval(() => { const agora = performance.now();
+    window.__dtMaiorTrava = Math.max(window.__dtMaiorTrava, agora - ultimo - 50); ultimo = agora; }, 50); }"""
+
+
+@teste("Desempenho: grade grande (Veículo > Estoque > Estoque, Consultar com 100 registros por página) com o tema ligado não trava a tela muito mais que sem tema (na 1.3.1, 28 s contra 0,3 s)")
+def desempenho_grade(p):
+    p.preparar()
+    if p.page.get_by_role("button", name="Veículo").count() == 0:
+        print("         (pulado: a conta não tem o menu Veículo)")
+        return
+
+    def consultar(tema):
+        p.js(f"() => DealerTema.definir({{ tema: '{tema}' }})")
+        p.esperar(1000)
+        antes = p.js("() => oW5Portal.windows.length")
+        verificar(p.js(ABRIR_MENU_JS, ["Veículo", "Estoque", "Estoque"]), "item Veículo > Estoque > Estoque não achado no menu")
+        p.esperar_js(f"() => oW5Portal.windows.length > {antes}", 15000, "a janela do Estoque não abriu")
+        janela = p.js("() => oW5Portal.windows[oW5Portal.windows.length - 1].id")
+        p.esperar_tela_carregada(janela)
+        t = p.tela(janela)
+        # só filtros (somente leitura): todos os tipos de estoque, para a grade ficar pesada
+        for campo, valor in (("#vBUSCA_DESCRICAO", "%"), ("#vQUANTIDADEREGISTRO", "100")):
+            t.locator(campo).fill(valor)
+            t.locator(campo).press("Tab")
+        p.esperar(2500)
+        doc = f"document.querySelector('#{janela} iframe').contentDocument"
+        linhas = lambda: p.js(f"() => {doc}.querySelectorAll('tr').length")
+        antes_linhas = linhas()
+        p.js(MONITOR_JS)
+        t.locator("#IMAGE1").evaluate("e => e.click()")   # Consultar (uma célula da tela fica por cima do botão)
+        p.esperar_condicao(lambda: linhas() != antes_linhas, 90000)
+        verificar(linhas() != antes_linhas, "a consulta do estoque não trouxe a grade")
+        p.esperar(4000)                                   # o tema termina de tratar a grade
+        trava = round(p.js("() => { clearInterval(window.__dtMonitor); return window.__dtMaiorTrava; }"))
+        icones = p.js(f"() => {doc}.querySelectorAll('.dt-img').length")
+        n = linhas()
+        p.js(f"() => Ext.getCmp('{janela}').close()")
+        p.esperar(800)
+        return trava, icones, n
+
+    sem, _, n = consultar("off")
+    com, icones, n2 = consultar("vice")
+    print(f"         ({n} linhas na tela; maior trava: {sem} ms sem tema, {com} ms com o tema, {icones} ícones trocados)")
+    verificar(icones > 0, "com o tema ligado nenhuma imagem da grade virou ícone")
+    limite = max(3 * sem, sem + 2000)
+    verificar(com <= limite, f"com o tema a tela travou {com} ms ao consultar (sem tema: {sem} ms; limite {limite} ms)")
