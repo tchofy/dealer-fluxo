@@ -141,6 +141,9 @@
 
     function processarFolha(no) {
         if (!motorAtivo() || !no.sheet || no.id && no.id.startsWith(PREFIXO)) return;
+        // marcada para não traduzir (ex. o CSS dos especiais do Fluxo). Conferir aqui cobre todos os caminhos, inclusive a
+        // troca do texto de um <style> (chega como nó de texto novo, sem passar pelas conferências de quem chama)
+        if (no.hasAttribute('data-dealer-tema')) return;
         if (no.tagName === 'LINK' && !/stylesheet/i.test(no.rel)) return;
         let regras;
         try { regras = no.sheet.cssRules; } catch (e) { return; }  // outra origem

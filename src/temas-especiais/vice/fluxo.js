@@ -80,15 +80,38 @@ ${H} .x-tool.x-tool-dbt-inicio-over { color: #ffffff; text-shadow: 0 0 6px rgba(
 ${H} .barraTarefasConfig fieldset { border-color: #4b2d7a; border-radius: 8px; box-shadow: 0 6px 18px -12px rgba(255,62,165,.6); }
 ${H} .barraTarefasConfig legend, ${H} .barraTarefasTutorial h3 { color: #ffd1ec; text-shadow: 0 0 8px rgba(255,62,165,.7); ${letreiro} font-size: 14px; }
 ${H} .barraTarefasConfig .dbtAbas { border-bottom: 1px solid #ff3ea5; border-image: linear-gradient(90deg, #2de2e6, #ff3ea5, #ff8c42) 0 0 1 0; }
-${H} .barraTarefasConfig .dbtAba { background: linear-gradient(180deg, #3b1d63, #26133f); border-color: #4b2d7a; color: #e9d8ff; ${letreiro} font-size: 13.5px; text-transform: uppercase; }
+${H} .barraTarefasConfig .dbtAba { background: linear-gradient(180deg, #3b1d63, #26133f); border: 1px solid #4b2d7a; border-bottom: 0; border-radius: 5px 5px 0 0; margin-bottom: 0; padding: 5px 12px; color: #e9d8ff; ${letreiro} font-size: 13.5px; text-transform: uppercase; }
 ${H} .barraTarefasConfig .dbtAba:hover { background: linear-gradient(180deg, #5b2486, #3a1659); color: #ffffff; filter: none; box-shadow: 0 -2px 10px -4px rgba(255,62,165,.7); }
-${H} .barraTarefasConfig .dbtAba.ativa { background: ${selecao}; border-color: #ffffff; color: ${ESC}; text-shadow: none;
+${H} .barraTarefasConfig .dbtAba.ativa { background: ${selecao}; border: 1px solid #ffffff; border-bottom: 0; color: ${ESC}; text-shadow: none;
     box-shadow: 0 -2px 14px -4px rgba(255,62,165,.85); }
 ${H} .barraTarefasConfig .dbtAbaIco { background-color: #ff8fd0; }
 ${H} .barraTarefasConfig .dbtAba.ativa .dbtAbaIco { background-color: #ff3ea5; }
 ${H} .barraTarefasConfig.dbtBuscando .dbtAbas .dbtAba.ativa { background: linear-gradient(180deg, #3b1d63, #26133f); border-color: #4b2d7a;
     color: #e9d8ff; text-shadow: none; box-shadow: none; }
 ${H} .barraTarefasConfig.dbtBuscando .dbtAbas .dbtAba.ativa .dbtAbaIco { background-color: #ff8fd0; }
+/* chaves (liga/desliga): pílula de vidro roxo com contorno neon; ligada, cheia com o pôr do sol e a bolinha branca à direita.
+   Tudo em camadas de fundo: o ::before do visual comum não aparece no Firefox */
+${H} :is(input.dbtChave, .dbtModerno td:last-child > input[type=checkbox]) { width: 36px; height: 18px; box-sizing: border-box; border: 1px solid transparent; border-radius: 9px;
+    background: radial-gradient(circle at 8px 50%, #c9b3f0 5px, transparent 5.6px) padding-box, linear-gradient(180deg, #2d1a4f, #1a0f2e) padding-box, ${borda};
+    box-shadow: none; transition: none; }
+${H} :is(input.dbtChave, .dbtModerno td:last-child > input[type=checkbox])::before, ${H} :is(input.dbtChave, .dbtModerno td:last-child > input[type=checkbox])::after { content: none; }
+${H} :is(input.dbtChave, .dbtModerno td:last-child > input[type=checkbox]):hover { box-shadow: ${brilhoAceso}; }
+${H} :is(input.dbtChave, .dbtModerno td:last-child > input[type=checkbox]):checked {
+    background: radial-gradient(circle at calc(100% - 8px) 50%, #ffffff 5px, transparent 5.6px) padding-box, ${porDoSol} padding-box, linear-gradient(100deg, #ff6cbd, #ffad66) border-box;
+    box-shadow: ${brilho}; }
+${H} :is(input.dbtChave, .dbtModerno td:last-child > input[type=checkbox]):checked:hover { box-shadow: ${brilhoAceso}; }
+${H} :is(input.dbtChave, .dbtModerno td:last-child > input[type=checkbox]):focus-visible { outline: 2px solid #2de2e6; outline-offset: 2px; }
+/* opções em segmentos e cartões de estilo da configuração inicial: a escolhida como nos menus do jogo (branca, risco rosa) */
+${H} .dbtSeg { border: 1px solid #4b2d7a; border-radius: 6px; box-shadow: ${brilho}; }
+${H} .dbtSeg span { background: linear-gradient(180deg, #3b1d63, #26133f); border-right-color: #4b2d7a; color: #e9d8ff; ${letreiro} font-size: 12.5px; text-transform: uppercase; }
+${H} .dbtSeg label:hover input:not(:checked) + span { background: linear-gradient(180deg, #5b2486, #3a1659); color: #ffffff; }
+${H} .dbtSeg input:checked + span { background: ${selecao}; color: ${ESC}; text-shadow: none; }
+${H} .dbtSeg input:focus-visible + span { outline: 2px solid #2de2e6; outline-offset: -3px; }
+${H} .dbtEstiloBarra { border: 1px solid #4b2d7a; border-radius: 10px; background: ${cartao}; color: #e9d8ff; }
+${H} .dbtEstiloBarra:hover { border-color: #ff3ea5; box-shadow: ${brilho}; }
+${H} .dbtEstiloBarra:has(input:checked) { border-color: transparent; background: linear-gradient(180deg, #3b1d63, #26133f) padding-box, ${borda}; box-shadow: ${brilhoAceso}; color: #ffffff; }
+${H} .dbtEstiloBarra:has(input:checked) .dbtNomeEstilo:after { color: #ff8fd0; }
+${H} .dbtEstiloBarra:has(input:focus-visible) { outline: 2px solid #2de2e6; }
 ${H} .barraTarefasConfig.dbtBuscando .dbtAbaPainel::before { color: #ffd1ec; border-bottom-color: #ff3ea5; text-shadow: 0 0 8px rgba(255,62,165,.6); }
 ${H} ::highlight(dbt-busca-config) { background-color: #ffd23f; color: #1a0f2e; }
 ${H} .barraTarefasConfig .dbtBotao { border-color: transparent; border-radius: 6px; background: ${vidro}; color: #fff0fa; box-shadow: ${brilho}; }

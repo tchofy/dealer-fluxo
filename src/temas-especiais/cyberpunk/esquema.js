@@ -18,6 +18,18 @@
                 const botoesH = '.dt-texto:hover,.dt-icone.dt-caixa:hover,span.BaseRBtn input.BtnText:hover:not(:disabled),.btn.btn-default>a:hover';
                 const th = 'html :is(table.WorkWith,table.Grid)>*>tr>:is(th,.WorkWithTitle,.GridTitle)';
                 const campos = 'input:is([type=text],[type=password],:not([type])),select,textarea';
+                // caixas de marcar e de opção desenhadas em SVG (sem ::before, que o Firefox não mostra em <input>): caixa com o
+                // canto de baixo cortado; marcada, vermelho cheio com o visto escuro (forma, não só cor). A opção continua redonda:
+                // vazia é um anel em segmentos, como a mira do jogo; marcada, disco vermelho cheio com o centro escuro
+                const svg = s => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'>${s}</svg>`)}")`;
+                const caixa = (borda, fundo, marca = '') => svg(`<path d='M.5.5h13v8.8l-4.2 4.2H.5z' fill='${fundo}' stroke='${borda}'/>${marca}`);
+                const visto = `<path d='M3.4 7.1l2.4 2.4 4.8-5.1' fill='none' stroke='${BG}' stroke-width='2.2' stroke-linecap='square'/>`;
+                const traco = `<path d='M3.5 7h6.5' stroke='${R}' stroke-width='2.2'/>`;
+                const anel = borda => svg(`<circle cx='7' cy='7' r='6' fill='#07080b' stroke='${borda}' stroke-width='1.3' stroke-dasharray='7.4 2' transform='rotate(-58 7 7)'/>`);
+                const disco = borda => svg(`<circle cx='7' cy='7' r='6.2' fill='${R}' stroke='${borda}' stroke-width='1.2'/><circle cx='7' cy='7' r='2.4' fill='${BG}'/>`);
+                // as caixas das janelas do Fluxo que viram chave ou ficam escondidas (opções em segmentos, cartões) têm estilo próprio
+                const marcar = 'input[type=checkbox]:where(:not(.dbtChave,.dbtSeg input,.dbtEstiloBarra input,.dbtModerno td:last-child>input))';
+                const opcao = 'input[type=radio]:where(:not(.dbtSeg input,.dbtEstiloBarra input))';
                 return `
 ${FONTE_CYBERPUNK}
 html{background-color:${BG}!important;background-image:
@@ -102,6 +114,28 @@ html span:is(.SelectedTab,.UnSelectedTab){border-radius:0!important;clip-path:${
 html span.UnSelectedTab{background:${quinaTopo(RD, 7)},#0e1014!important;border-color:${RD}!important;color:${RT}!important}
 html span.UnSelectedTab:hover{background:${quinaTopo(CY, 7)},rgba(94,246,255,.08)!important;border-color:${CY}!important;color:${CY}!important}
 html span.SelectedTab{background:${R}!important;border-color:${R}!important;color:${BG}!important;box-shadow:none!important}
+/* caixas de marcar e de opção: contorno vermelho com canto cortado (opção redonda, anel em segmentos); sob o mouse, ciano; marcada, cheia */
+:is(${marcar},${opcao}){-webkit-appearance:none!important;appearance:none!important;width:14px!important;height:14px!important;box-sizing:border-box!important;
+  padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;vertical-align:-2px;cursor:pointer;flex:none}
+${marcar}{background:${caixa(RT, '#07080b')} center/14px 14px no-repeat!important}
+${marcar}:hover:not(:disabled){background-image:${caixa(CY, '#0f2125')}!important;filter:drop-shadow(0 0 3px rgba(94,246,255,.6))}
+${marcar}:checked{background-image:${caixa(R, R, visto)}!important;filter:drop-shadow(0 0 3px rgba(255,95,86,.6))}
+${marcar}:checked:hover:not(:disabled){background-image:${caixa(CY, R, visto)}!important}
+${marcar}:indeterminate{background-image:${caixa(R, '#07080b', traco)}!important}
+${opcao}{border-radius:50%!important;background:${anel('#a8504a')} center/14px 14px no-repeat!important}
+${opcao}:hover:not(:disabled){background-image:${anel(CY)}!important;filter:drop-shadow(0 0 3px rgba(94,246,255,.6))}
+${opcao}:checked{background-image:${disco(R)}!important;filter:drop-shadow(0 0 4px rgba(255,95,86,.75))}
+${opcao}:checked:hover:not(:disabled){background-image:${disco(CY)}!important}
+/* caixinhas que o tema desenha no lugar das imagens IcoMarcado/IcoMarcadoD: o mesmo desenho das caixas de marcar */
+html .dt-check{width:14px!important;height:14px!important;border:0!important;border-radius:0!important;background:${caixa(RT, '#07080b')} center/14px 14px no-repeat!important}
+html .dt-check .dt-svg{display:none!important}
+html .dt-check:hover{background-image:${caixa(CY, '#0f2125')}!important;filter:drop-shadow(0 0 3px rgba(94,246,255,.6))}
+html .dt-check.dt-marcado{background-image:${caixa(R, R, visto)}!important;filter:drop-shadow(0 0 3px rgba(255,95,86,.6))}
+html .dt-check.dt-marcado:hover{background-image:${caixa(CY, R, visto)}!important}
+:is(${marcar},${opcao}):disabled{opacity:.4;cursor:default}
+/* a bolinha que o visual comum desenha no ::before (7px num quadrado de 14, fora do centro) ficava por cima do desenho */
+${opcao}::before{content:none!important;display:none!important}
+:is(${marcar},${opcao}):focus-visible{outline:1px solid ${CY}!important;outline-offset:2px}
 /* campos */
 ${campos}{border-radius:0!important}
 :is(${campos}):focus{outline:none!important;border-color:${CY}!important;box-shadow:0 0 0 1px ${CY},0 0 12px -2px rgba(94,246,255,.6)!important}

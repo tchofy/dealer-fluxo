@@ -8,6 +8,17 @@
                 // as três barras do HUD do jogo (rosa, ciano, roxo), de tamanhos diferentes
                 const HUD = 'linear-gradient(#ff3ea5,#ff3ea5) 0 0/100% 3px no-repeat,linear-gradient(#2de2e6,#2de2e6) 0 4px/72% 3px no-repeat,linear-gradient(#b967ff,#b967ff) 0 8px/48% 3px no-repeat';
                 const BR = '#ffffff', ESC = '#1a0f2e';   // seleção como nos menus do jogo: branco com texto escuro
+                // caixas de marcar e de opção em SVG (sem ::before, que o Firefox não mostra em <input>): vidro roxo com contorno
+                // neon rosa -> laranja; marcada, cheia com o pôr do sol e o visto branco (a opção ganha a bolinha branca)
+                const svg = s => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#ff3ea5'/><stop offset='1' stop-color='#ff8c42'/></linearGradient><linearGradient id='h' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#ff8fd0'/><stop offset='1' stop-color='#ffc08a'/></linearGradient></defs>${s}</svg>`)}")`;
+                const caixa = (borda, fundo, marca = '') => svg(`<rect x='.75' y='.75' width='12.5' height='12.5' rx='3.5' fill='${fundo}' stroke='${borda}' stroke-width='1.5'/>${marca}`);
+                const visto = `<path d='M3.6 7.3l2.4 2.4 4.5-5' fill='none' stroke='#fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/>`;
+                const traco = `<path d='M4 7h6' stroke='#fff' stroke-width='2' stroke-linecap='round'/>`;
+                const bola = (borda, fundo, marca = '') => svg(`<circle cx='7' cy='7' r='6.25' fill='${fundo}' stroke='${borda}' stroke-width='1.5'/>${marca}`);
+                const ponto = `<circle cx='7' cy='7' r='3' fill='#fff'/>`;
+                // as caixas das janelas do Fluxo que viram chave ou ficam escondidas (opções em segmentos, cartões) têm estilo próprio
+                const marcar = 'input[type=checkbox]:where(:not(.dbtChave,.dbtSeg input,.dbtEstiloBarra input,.dbtModerno td:last-child>input))';
+                const opcao = 'input[type=radio]:where(:not(.dbtSeg input,.dbtEstiloBarra input))';
                 return `
 ${FONTE_GTA}
 html{background-image:${palmeirasSvg('#36195e', false)},${palmeirasSvg('#2c1550', true)},
@@ -98,6 +109,26 @@ table.WorkWith>*>tr>th,table.Grid>*>tr>th,th.WorkWithTitle,th.GridTitle{font-fam
 table.WorkWith>*>tr:hover>td,table.Grid>*>tr:hover>td{background-color:rgba(255,62,165,.12)!important}
 /* campos: foco com brilho rosa (a rota do GPS) */
 :is(input[type=text],input[type=password],input:not([type]),select,textarea):focus{border-color:#ff3ea5!important;box-shadow:0 0 0 2px rgba(255,62,165,.3),0 0 12px -2px rgba(255,62,165,.6)!important;outline:none}
+/* caixas de marcar e de opção: vidro roxo com contorno neon; sob o mouse acende; marcada, cheia com o pôr do sol */
+:is(${marcar},${opcao}){-webkit-appearance:none!important;appearance:none!important;width:14px!important;height:14px!important;box-sizing:border-box!important;
+  padding:0!important;border:0!important;box-shadow:none!important;vertical-align:-2px;cursor:pointer;flex:none}
+${marcar}{border-radius:4px!important;background:${caixa('url(#g)', '#26133f')} center/14px 14px no-repeat!important}
+${opcao}{border-radius:50%!important;background:${bola('url(#g)', '#26133f')} center/14px 14px no-repeat!important}
+${marcar}:hover:not(:disabled){background-image:${caixa('url(#h)', '#3a1659')}!important;box-shadow:0 0 8px -1px rgba(255,62,165,.75)!important}
+${opcao}:hover:not(:disabled){background-image:${bola('url(#h)', '#3a1659')}!important;box-shadow:0 0 8px -1px rgba(255,62,165,.75)!important}
+${marcar}:checked{background-image:${caixa('url(#g)', 'url(#g)', visto)}!important;box-shadow:0 0 8px -2px rgba(255,62,165,.85)!important}
+${marcar}:indeterminate{background-image:${caixa('url(#g)', 'url(#g)', traco)}!important}
+${opcao}:checked{background-image:${bola('url(#g)', 'url(#g)', ponto)}!important;box-shadow:0 0 8px -2px rgba(255,62,165,.85)!important}
+:is(${marcar},${opcao}):checked:hover:not(:disabled){filter:brightness(1.12);box-shadow:0 0 10px 0 rgba(255,62,165,.85)!important}
+:is(${marcar},${opcao}):disabled{opacity:.4;cursor:default}
+/* a bolinha que o visual comum desenha no ::before (7px num quadrado de 14, fora do centro) ficava por cima do desenho */
+${opcao}::before{content:none!important;display:none!important}
+/* caixinhas que o tema desenha no lugar das imagens IcoMarcado/IcoMarcadoD: o mesmo desenho das caixas de marcar */
+html .dt-check{width:14px!important;height:14px!important;border:0!important;border-radius:4px!important;background:${caixa('url(#g)', '#26133f')} center/14px 14px no-repeat!important}
+html .dt-check .dt-svg{display:none!important}
+html .dt-check:hover{background-image:${caixa('url(#h)', '#3a1659')}!important;box-shadow:0 0 8px -1px rgba(255,62,165,.75)!important}
+html .dt-check.dt-marcado{background-image:${caixa('url(#g)', 'url(#g)', visto)}!important;box-shadow:0 0 8px -2px rgba(255,62,165,.85)!important}
+:is(${marcar},${opcao}):focus-visible{outline:2px solid #2de2e6!important;outline-offset:2px}
 /* dicas: cartão de mensagem do celular (canto bem arredondado, vidro escuro) */
 .x-tip{border-radius:14px!important;background:rgba(34,20,61,.94)!important;border:1px solid #4b2d7a!important;box-shadow:0 10px 30px -8px rgba(255,62,165,.55)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .x-tip .x-tip-header-text{font:400 13px ${A}!important;letter-spacing:.04em;color:#ffd1ec!important}

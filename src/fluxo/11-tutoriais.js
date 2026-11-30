@@ -201,10 +201,13 @@
                 <span>${titulo}${texto ? `<small>${texto}</small>` : ''}</span></label>`;
 
         // 1. Boas-vindas
-        const novidade = tinhaConfigSalva ? `<div class="dbtNovidade20"><b>Novidade: versão ${VERSAO_FLUXO}.</b> Esta versão tem muitas opções novas,
+        // O aviso da 2.0 é só para quem já usava e ainda não viu esta configuração: fechar ou concluir marca como vista
+        // (configuracaoInicial), e ao abrir de novo pelo menu ele não aparece mais
+        const aviso20 = tinhaConfigSalva && precisaConfigInicial();
+        const novidade = aviso20 ? `<div class="dbtNovidade20"><b>Novidade: versão ${VERSAO_FLUXO}.</b> Esta versão tem muitas opções novas,
                 então vale passar por esta configuração. Ela já vem com as <b>suas configurações atuais</b>: é só conferir e mudar o que quiser.</div>` : '';
         const passo1 = `${novidade}
-            <h2>Bem-vindo ao ${NOME_EXIBICAO}${tinhaConfigSalva ? ' ' + VERSAO_FLUXO.replace(/\.0$/, '') : ''}</h2>
+            <h2>Bem-vindo ao ${NOME_EXIBICAO}${aviso20 ? ' ' + VERSAO_FLUXO.replace(/\.0$/, '') : ''}</h2>
             <p class="dbtSub">Barra de tarefas, atalhos, buscas e temas para o DealerNet. Leva um minuto para configurar.</p>
             <div class="dbtAviso"><b>Não é oficial.</b> O ${NOME_EXIBICAO} não tem relação com a DealerNet. Se algo estranho acontecer,
                 desative a extensão e tente de novo <b>antes de abrir um chamado</b>: se o problema sumir, ele é do ${NOME_EXIBICAO}.</div>

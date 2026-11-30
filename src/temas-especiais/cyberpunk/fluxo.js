@@ -89,13 +89,35 @@ ${H} .barraTarefasConfig fieldset { border-color: ${RD}; border-radius: 0; }
 ${H} .barraTarefasConfig legend, ${H} .barraTarefasTutorial h3 { color: ${R}; ${letreiro} letter-spacing: .1em; }
 /* abas como as do site (Ext e WWP no esquema): canto de cima à direita cortado, sem borda embaixo, apoiadas na linha */
 ${H} .barraTarefasConfig .dbtAbas { border-bottom: 1px solid ${R}; }
-${H} .barraTarefasConfig .dbtAba { background: ${quinaTopo(RD, 7)}, #0e1014; border-color: ${RD}; border-bottom-width: 0; margin-bottom: 0; border-radius: 0; color: ${RT}; clip-path: ${corteTopo(7)}; ${letreiro} }
+${H} .barraTarefasConfig .dbtAba { background: ${quinaTopo(RD, 7)}, #0e1014; border: 1px solid ${RD}; border-bottom: 0; padding: 5px 12px; margin-bottom: 0; border-radius: 0; color: ${RT}; clip-path: ${corteTopo(7)}; ${letreiro} }
 ${H} .barraTarefasConfig .dbtAba:hover { background: ${quinaTopo(CY, 7)}, rgba(94,246,255,.08); border-color: ${CY}; color: ${CY}; filter: none; box-shadow: none; }
 ${H} .barraTarefasConfig .dbtAba:hover .dbtAbaIco { background-color: ${CY}; }
-${H} .barraTarefasConfig .dbtAba.ativa { background: ${R}; border-color: ${R}; color: ${BG}; box-shadow: none; }
+${H} .barraTarefasConfig .dbtAba.ativa { background: ${R}; border: 1px solid ${R}; border-bottom: 0; color: ${BG}; box-shadow: none; }
 ${H} .barraTarefasConfig .dbtAbaIco { background-color: ${RT}; }
 ${H} .barraTarefasConfig .dbtAba.ativa .dbtAbaIco { background-color: ${BG}; }
 ${H} .barraTarefasConfig.dbtBuscando .dbtAbas .dbtAba.ativa { background: ${quinaTopo(RD, 7)}, #0e1014; border-color: ${RD}; color: ${RT}; }
+/* chaves (liga/desliga): trilho com o canto cortado e um bloco que corre; ligada, vermelho cheio com o bloco à direita.
+   Tudo em camadas de fundo: o ::before do visual comum não aparece no Firefox */
+${H} :is(input.dbtChave, .dbtModerno td:last-child > input[type=checkbox]) { width: 36px; height: 18px; box-sizing: border-box; border: 1px solid ${RD}; border-radius: 0;
+    background: linear-gradient(${RT}, ${RT}) 3px 50% / 12px 10px no-repeat, ${quina(RD, 6)}, #07080b; clip-path: ${corte(6)}; box-shadow: none; transition: none; }
+${H} :is(input.dbtChave, .dbtModerno td:last-child > input[type=checkbox])::before, ${H} :is(input.dbtChave, .dbtModerno td:last-child > input[type=checkbox])::after { content: none; }
+${H} :is(input.dbtChave, .dbtModerno td:last-child > input[type=checkbox]):hover { border-color: ${CY};
+    background: linear-gradient(${CY}, ${CY}) 3px 50% / 12px 10px no-repeat, ${quina(CY, 6)}, ${placaAcesa}; }
+${H} :is(input.dbtChave, .dbtModerno td:last-child > input[type=checkbox]):checked { border-color: ${R};
+    background: linear-gradient(${BG}, ${BG}) calc(100% - 3px) 50% / 12px 10px no-repeat, repeating-linear-gradient(90deg, rgba(11,13,16,.35) 0 2px, transparent 2px 4px) 3px 50% / 14px 6px no-repeat, ${R}; }
+${H} :is(input.dbtChave, .dbtModerno td:last-child > input[type=checkbox]):checked:hover { border-color: ${CY}; filter: drop-shadow(0 0 4px rgba(94,246,255,.7)); }
+${H} :is(input.dbtChave, .dbtModerno td:last-child > input[type=checkbox]):focus-visible { outline: 1px solid ${CY}; outline-offset: 2px; }
+/* opções em segmentos e cartões de estilo da configuração inicial */
+${H} .dbtSeg { border: 1px solid ${RD}; border-radius: 0; clip-path: ${corte(7)}; background: ${quina(RD, 7)}; }
+${H} .dbtSeg span { background: #0e1014; border-right-color: ${RD}; color: ${RT}; ${letreiro} font-size: 11.5px; }
+${H} .dbtSeg label:hover input:not(:checked) + span { background: ${placaAcesa}; color: ${CY}; }
+${H} .dbtSeg input:checked + span { background: ${R}; color: ${BG}; }
+${H} .dbtSeg input:focus-visible + span { outline: 1px solid ${CY}; outline-offset: -3px; }
+${H} .dbtEstiloBarra { border: 1px solid ${RD}; border-radius: 0; background: ${quina(RD, 9)}, #0e1014; clip-path: ${corte(9)}; color: ${RT}; }
+${H} .dbtEstiloBarra:hover { border-color: ${CY}; background: ${quina(CY, 9)}, ${placaAcesa}; color: ${CY}; }
+${H} .dbtEstiloBarra:has(input:checked) { border-color: ${R}; background: ${quina(R, 9)}, rgba(255,95,86,.14); box-shadow: inset 0 0 0 1px ${R}; color: #ffe1de; }
+${H} .dbtEstiloBarra:has(input:checked) .dbtNomeEstilo:after { color: ${R}; }
+${H} .dbtEstiloBarra:has(input:focus-visible) { outline: 1px solid ${CY}; }
 ${H} .barraTarefasConfig.dbtBuscando .dbtAbas .dbtAba.ativa .dbtAbaIco { background-color: ${RT}; }
 ${H} .barraTarefasConfig.dbtBuscando .dbtAbaPainel::before { color: ${R}; border-bottom-color: ${R}; ${letreiro} }
 ${H} ::highlight(dbt-busca-config) { background-color: ${YE}; color: ${BG}; }

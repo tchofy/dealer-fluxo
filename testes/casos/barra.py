@@ -132,6 +132,12 @@ def configuracao_inicial(p):
     salvo = p.config_salva()
     verificar(esquema() is None and salvo.get("configuracaoInicial", 0) >= 2 and salvo.get("alturaBarra") == 40,
               f"fechar não voltou o tema ou não marcou como vista (tema {esquema()}, {salvo.get('configuracaoInicial')})")
+    # Vista uma vez, abrir de novo pelo menu não mostra mais o aviso da 2.0
+    p.menu_engrenagem("Configuração inicial...")
+    p.esperar_js("() => !!document.querySelector('.dbtAssistente')", 8000, "a configuração inicial não abriu pelo menu")
+    verificar(not pg.locator(".dbtNovidade20").is_visible(), "o aviso da 2.0 apareceu de novo depois de visto")
+    pg.locator(f"{janela} .x-tool-close").click()
+    p.esperar(600)
 
 
 @teste("Barra aparece com janelas, não esconde os itens da barra de status e some quando todas fecham")
