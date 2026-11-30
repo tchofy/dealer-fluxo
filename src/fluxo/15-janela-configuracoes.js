@@ -116,7 +116,7 @@
                             <td><input type="number" name="larguraMaxBotao" min="80" max="600" value="${config.larguraMaxBotao}"></td></tr>
                         <tr><td>Clicar no botão da janela ativa minimiza ela</td>
                             <td><input type="checkbox" name="cliqueAtivaMinimiza" ${config.cliqueAtivaMinimiza ? 'checked' : ''}></td></tr>
-                        <tr><td>Botão do meio do mouse fecha a janela</td>
+                        <tr><td>Botão do meio do mouse fecha a janela${htmlAjuda('barra')}</td>
                             <td><input type="checkbox" name="botaoMeioFecha" ${config.botaoMeioFecha ? 'checked' : ''}></td></tr>
                         <tr><td>Texto adicionado ao título das janelas duplicadas</td>
                             <td><input type="text" name="sufixoCopia" value="${Ext.util.Format.htmlEncode(config.sufixoCopia)}"></td></tr>
@@ -126,7 +126,7 @@
                 <fieldset>
                     <legend>Carregamento</legend>
                     <table>
-                        <tr><td>Mostrar indicador enquanto a tela está carregando</td>
+                        <tr><td>Mostrar indicador enquanto a tela está carregando${htmlAjuda('indicador')}</td>
                             <td><input type="checkbox" name="indicadorCarregamento" ${config.indicadorCarregamento ? 'checked' : ''}></td></tr>
                         <tr><td>Destacar o botão quando uma janela em segundo plano terminar de carregar</td>
                             <td><input type="checkbox" name="avisarConclusao" ${config.avisarConclusao ? 'checked' : ''}></td></tr>
@@ -146,7 +146,7 @@
                 <fieldset>
                     <legend>Avisos das telas</legend>
                     <table>
-                        <tr><td>Destacar os avisos das telas (mensagens em vermelho no topo) no meio da tela</td>
+                        <tr><td>Destacar os avisos das telas (mensagens em vermelho no topo) no meio da tela${htmlAjuda('avisos-tela')}</td>
                             <td><input type="checkbox" name="avisosTela" ${config.avisosTela ? 'checked' : ''}></td></tr>
                         <tr><td>... tempo no meio da tela antes de ir para o botão "Aviso" (segundos)</td>
                             <td><input type="number" name="avisosTelaSegundos" min="1" max="60" step="0.5" value="${config.avisosTelaSegundos}"></td></tr>
@@ -155,7 +155,7 @@
                 <fieldset>
                     <legend>Busca no menu</legend>
                     <table>
-                        <tr><td>Botão da busca (lupa), para achar uma tela do menu pelo nome sem passar pelos submenus. O atalho (Alt+M por padrão) funciona em qualquer opção</td>
+                        <tr><td>Botão da busca (lupa), para achar uma tela do menu pelo nome sem passar pelos submenus. O atalho (Alt+M por padrão) funciona em qualquer opção${htmlAjuda('busca-menu')}</td>
                             <td><select name="buscaMenuPosicao" class="dbtSelectAparencia">${Object.entries(POSICOES_BUSCA_MENU).map(([v, t]) =>
                                 `<option value="${v}" ${config.buscaMenuPosicao === v ? 'selected' : ''}>${t}</option>`).join('')}</select></td></tr>
                     </table>
@@ -163,7 +163,7 @@
                 <fieldset>
                     <legend>Listas de opções</legend>
                     <table>
-                        <tr><td>Busca nas listas de opções das telas: lista com "Buscar na lista", botão &#128269; e atalho (Alt+F por padrão). Desmarcado: a lista normal do navegador</td>
+                        <tr><td>Busca nas listas de opções das telas: lista com "Buscar na lista", botão &#128269; e atalho (Alt+F por padrão). Desmarcado: a lista normal do navegador${htmlAjuda('busca-listas')}</td>
                             <td><input type="checkbox" name="buscaListas" ${config.buscaListas ? 'checked' : ''}></td></tr>
                         <tr><td>... só nas listas com mais de (opções)</td>
                             <td><input type="number" name="buscaListasMinimo" min="0" max="1000" value="${config.buscaListasMinimo}"></td></tr>

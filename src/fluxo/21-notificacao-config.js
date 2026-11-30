@@ -9,7 +9,7 @@
                 <fieldset>
                     <legend>Notificação</legend>
                     <table>
-                        <tr><td>Avisar quando chegarem novos fluxos</td>
+                        <tr><td>Avisar quando chegarem novos fluxos${htmlAjuda('fluxos')}</td>
                             <td><input type="checkbox" name="ativo" ${f.ativo ? 'checked' : ''}></td></tr>
                         <tr><td>Atualizar a Caixa de Entrada a cada (segundos, mínimo 15)</td>
                             <td><input type="number" name="intervaloAtualizacao" min="15" max="3600" value="${f.intervaloAtualizacao}"></td></tr>

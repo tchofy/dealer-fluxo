@@ -256,24 +256,24 @@
             <p class="dbtCinza dbtPequeno">Cada parte (formato, preenchimento, janela ativa, efeitos) também pode ser trocada
                 separadamente em Configurações &gt; Barra.</p>
             <h3>Altura da barra</h3>${seg('alturaBarra', alturas, config.alturaBarra)}
-            ${opcao('botaoMeioFecha', config.botaoMeioFecha, 'Botão do meio do mouse fecha a janela', 'Como nas abas do navegador.')}
-            ${opcao('indicadorCarregamento', config.indicadorCarregamento, 'Indicador de carregamento',
+            ${opcao('botaoMeioFecha', config.botaoMeioFecha, 'Botão do meio do mouse fecha a janela' + htmlAjuda('barra'), 'Como nas abas do navegador.')}
+            ${opcao('indicadorCarregamento', config.indicadorCarregamento, 'Indicador de carregamento' + htmlAjuda('indicador'),
                 'Mostra no botão quando uma consulta está rodando, e um &#10004; quando termina em segundo plano.')}`;
 
         // 4. Avisos e buscas
         const f = config.fluxos;
         const posicoes = POSICOES_ASSISTENTE.filter(([p]) => POSICOES_BUSCA_MENU[p]);
         const passo4 = `<h2>Avisos e buscas</h2>
-            ${opcao('fluxosAtivo', f.ativo, '<i class="fa fa-bell"></i> Aviso de novos fluxos', 'Um aviso no canto quando chega algo novo na Caixa de Entrada.',
+            ${opcao('fluxosAtivo', f.ativo, '<i class="fa fa-bell"></i> Aviso de novos fluxos' + htmlAjuda('fluxos'), 'Um aviso no canto quando chega algo novo na Caixa de Entrada.',
                 `<span class="dbtSubOpcoes">${caixa('som', f.som, 'Tocar um som <a href="#" data-ouvir-som>&#9654; ouvir</a>')}
                  ${caixa('notificacaoSistema', f.notificacaoSistema, 'Notificação do Windows quando o navegador estiver em segundo plano')}</span>`)}
-            ${opcao('avisosTela', config.avisosTela, 'Avisos das telas em destaque',
+            ${opcao('avisosTela', config.avisosTela, 'Avisos das telas em destaque' + htmlAjuda('avisos-tela'),
                 'Os avisos em vermelho do DealerNet aparecem no meio da tela, com um botão para copiar o texto.')}
-            ${opcao('buscaListas', config.buscaListas, 'Busca nas listas',
+            ${opcao('buscaListas', config.buscaListas, 'Busca nas listas' + htmlAjuda('busca-listas'),
                 `Listas com muitas opções ganham uma busca que tolera erros de digitação (${atalho('buscaLista')}).`)}
             ${opcao('documentosOSJanelas', config.documentosOSJanelas, 'Documentos da OS em janelas',
                 'Na impressão da OS, cada documento abre numa janela em vez de baixar um ZIP.')}
-            <h3>Botão "Buscar tela" <span class="dbtCinza">(${atalho('buscaMenu')} funciona sempre)</span></h3>
+            <h3>Botão "Buscar tela" ${htmlAjuda('busca-menu')} <span class="dbtCinza">(${atalho('buscaMenu')} funciona sempre)</span></h3>
             ${seg('buscaMenuPosicao', posicoes, config.buscaMenuPosicao)}`;
 
         // 5. Pronto
@@ -453,4 +453,131 @@
         janela.show();
         ajustar();
         Ext.EventManager.onWindowResize(ajustar);
+    }
+
+    // ---- Ajuda com animação: [?] ao lado de algumas opções (configurações e configuração inicial) ----
+    // Passar o mouse (ou focar) mostra uma explicação curta e uma animação da função; clicar deixa aberto. As animações
+    // (extensao/ajuda/<nome>.gif, gravadas por testes/gifs_ajuda.py) vêm do pacote da extensão pela ponte (o fundo lê o
+    // arquivo e devolve um data: URL), uma vez por página. Sem a extensão, só o texto.
+    // [título, explicação]: o que a função faz, como usar e onde mudar
+    const AJUDAS = {
+        'barra': ['Barra de tarefas', 'Cada janela aberta ganha um botão na barra, no rodapé. Clique num botão para trazer a janela para a frente '
+            + 'e arraste para mudar a ordem. O botão do meio do mouse fecha a janela, e o clique direito tem minimizar, voltar ao início, '
+            + 'duplicar e reabrir as fechadas. Atalhos: Alt+Q / Alt+E trocam de janela, Alt+Shift+D duplica.'],
+        'indicador': ['Indicador de carregamento', 'Enquanto uma tela consulta ou carrega, o botão dela na barra mostra que está carregando. '
+            + 'Assim dá para trocar de janela e continuar trabalhando: quando a tela termina com outra janela na frente, aparece um ✔ no botão.'],
+        'busca-menu': ['Busca no menu', 'Abre qualquer tela sem passar pelos submenus. Use Alt+M (ou clique na lupa) e digite parte do nome, '
+            + 'como "nota fiscal" ou "O.S.". Erros de digitação são tolerados, cada resultado mostra onde a tela fica no menu, e Enter abre.'],
+        'busca-listas': ['Busca nas listas', 'Listas de opções com muitos itens ganham uma busca. Abra a lista e use Alt+F (ou "Buscar na lista"), '
+            + 'e digite parte do nome, com mais de uma palavra se quiser; erros de digitação são tolerados. Digitar o começo da opção funciona como antes.'],
+        'avisos-tela': ['Avisos das telas', 'Os avisos em vermelho que o DealerNet mostra no topo da tela aparecem também no meio dela, com um botão '
+            + 'para copiar o texto. Depois de alguns segundos (ou ao fechar) eles vão para o botão "Aviso", no canto; clique nele para ver de novo.'],
+        'fluxos': ['Aviso de novos fluxos', 'O Dealer/Fluxo confere a Caixa de Entrada de tempos em tempos e mostra um aviso no canto da tela quando '
+            + 'chega algo novo, com os fluxos e as quantidades. Clicar num fluxo mostra a Caixa de Entrada com ele marcado; o sino, no alto, '
+            + 'lista os pendentes. Dá para escolher os fluxos, o som e o tempo em "Notificação de fluxos".']
+    };
+    const animacoesAjuda = new Map();          // nome -> Promise do data: URL (ou null)
+    let popAjuda = null, botaoAjuda = null, fixoAjuda = false, timerAjuda = null;
+
+    function htmlAjuda(nome) {
+        return AJUDAS[nome] ? `<button type="button" class="dbtAjuda" data-ajuda="${nome}" aria-label="Como funciona" aria-expanded="false">?</button>` : '';
+    }
+
+    function animacaoAjuda(nome) {
+        if (!animacoesAjuda.has(nome)) animacoesAjuda.set(nome, pedirTelemetria('ajuda', { nome }, 6000).then(r =>
+            typeof r === 'string' && r.startsWith('data:image/gif;base64,') ? r : null));
+        return animacoesAjuda.get(nome);
+    }
+
+    function posicionarAjuda() {
+        if (!popAjuda || !botaoAjuda || !botaoAjuda.isConnected) return;
+        const b = botaoAjuda.getBoundingClientRect(), p = popAjuda.getBoundingClientRect();
+        const abaixo = b.bottom + 6 + p.height <= window.innerHeight - 8;
+        const top = abaixo ? b.bottom + 6 : Math.max(8, b.top - 6 - p.height);
+        const left = Math.min(Math.max(8, b.left + b.width / 2 - p.width / 2), window.innerWidth - p.width - 8);
+        popAjuda.style.top = `${Math.round(top)}px`;
+        popAjuda.style.left = `${Math.round(left)}px`;
+    }
+
+    function mostrarAjuda(botao, fixo = false) {
+        clearTimeout(timerAjuda);
+        const nome = botao.dataset.ajuda;
+        if (botaoAjuda === botao && popAjuda) { fixoAjuda = fixoAjuda || fixo; return; }
+        esconderAjuda(true);
+        botaoAjuda = botao;
+        fixoAjuda = fixo;
+        botao.classList.add('aberta');
+        botao.setAttribute('aria-expanded', 'true');
+        const espera = elemento(document, 'div', { className: 'dbtAjudaCarregando' }, 'Carregando a animação...');
+        const [titulo, texto] = AJUDAS[nome];
+        popAjuda = elemento(document, 'div', { id: 'dbtAjudaPop', role: 'tooltip' }, elemento(document, 'b', {}, titulo),
+                            elemento(document, 'p', {}, texto), espera);
+        popAjuda.addEventListener('mouseenter', () => clearTimeout(timerAjuda));
+        popAjuda.addEventListener('mouseleave', () => { if (!fixoAjuda) agendarEsconderAjuda(); });
+        document.body.appendChild(popAjuda);
+        posicionarAjuda();
+        const pop = popAjuda;
+        animacaoAjuda(nome).then((url) => {
+            if (pop !== popAjuda) return;
+            if (!url) { espera.remove(); posicionarAjuda(); return; }
+            const img = elemento(document, 'img', { alt: `Animação: ${titulo}` });
+            img.addEventListener('load', posicionarAjuda);
+            img.src = url;
+            espera.replaceWith(img);
+        });
+    }
+
+    function esconderAjuda(agora = false) {
+        clearTimeout(timerAjuda);
+        if (!agora) return agendarEsconderAjuda();
+        if (popAjuda) popAjuda.remove();
+        if (botaoAjuda) { botaoAjuda.classList.remove('aberta'); botaoAjuda.setAttribute('aria-expanded', 'false'); }
+        popAjuda = botaoAjuda = null;
+        fixoAjuda = false;
+    }
+
+    function agendarEsconderAjuda() {
+        clearTimeout(timerAjuda);
+        timerAjuda = setTimeout(() => esconderAjuda(true), 250);
+    }
+
+    // Uma vez por página: tudo por delegação, então vale para qualquer janela que tenha [?]
+    let ajudasInstaladas = false;
+    function instalarAjudas() {
+        if (ajudasInstaladas) return;
+        ajudasInstaladas = true;
+        let timerEntrada = null;
+        document.addEventListener('mouseover', (e) => {
+            const b = e.target.closest && e.target.closest('.dbtAjuda');
+            if (!b) return;
+            clearTimeout(timerEntrada);
+            timerEntrada = setTimeout(() => mostrarAjuda(b), 150);
+        });
+        document.addEventListener('mouseout', (e) => {
+            const b = e.target.closest && e.target.closest('.dbtAjuda');
+            if (!b || (e.relatedTarget && b.contains(e.relatedTarget))) return;
+            clearTimeout(timerEntrada);
+            if (botaoAjuda === b && !fixoAjuda) agendarEsconderAjuda();
+        });
+        document.addEventListener('click', (e) => {
+            const b = e.target.closest && e.target.closest('.dbtAjuda');
+            if (b) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (botaoAjuda === b && fixoAjuda) esconderAjuda(true);
+                else mostrarAjuda(b, true);
+                return;
+            }
+            if (popAjuda && !popAjuda.contains(e.target)) esconderAjuda(true);
+        }, true);
+        document.addEventListener('focusin', (e) => { if (e.target.classList && e.target.classList.contains('dbtAjuda')) mostrarAjuda(e.target); });
+        document.addEventListener('focusout', (e) => { if (e.target === botaoAjuda && !fixoAjuda) agendarEsconderAjuda(); });
+        // Esc com a ajuda aberta só fecha a ajuda (não chega à janela, que fecharia junto)
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape' || !popAjuda) return;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            esconderAjuda(true);
+        }, true);
+        window.addEventListener('resize', () => esconderAjuda(true));
     }

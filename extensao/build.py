@@ -302,6 +302,13 @@ def gerar(navegador, versao, codigo, codigo_tema, teste=False):
         shutil.copy(os.path.join(AQUI, "icones", f"icone{t}.png"), os.path.join(destino, "icones"))
     for nome in ARQUIVOS_SRC:
         shutil.copy(os.path.join(AQUI, "src", nome), destino)
+    # Animações dos [?] das configurações (testes/gifs_ajuda.py), lidas pelo background.js quando pedidas
+    pasta_ajuda = os.path.join(AQUI, "ajuda")
+    if os.path.isdir(pasta_ajuda):
+        os.makedirs(os.path.join(destino, "ajuda"))
+        for nome in sorted(os.listdir(pasta_ajuda)):
+            if re.fullmatch(r"[a-z0-9-]+\.gif", nome):
+                shutil.copy(os.path.join(pasta_ajuda, nome), os.path.join(destino, "ajuda"))
     fundo = os.path.join(destino, "background.js")
     with open(fundo, encoding="utf-8") as f:
         texto = f.read()

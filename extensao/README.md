@@ -13,6 +13,7 @@ e a parte própria da extensão.
 | `src/` | Parte própria da extensão: `background.js` (registra o script nos portais que o usuário ativou), `popup.html` (botão da extensão), `opcoes.html` (configurações), `sites.js`/`sites.css` (usados pelos dois). |
 | `loja/` | Material das lojas: `descricao-loja.txt` (descrição longa; nenhuma palavra mais de 5 vezes, para não parecer lista de palavras-chave), capturas 1280x800 (`testes/capturas_loja.py`) e imagens promocionais (`loja/gerar_promocionais.py`). |
 | `gerar_pix.py` | Gera o QR code do Pix da aba "Sobre" (doação opcional) e grava no `../src/fluxo/14-sobre.js` entre marcadores. Precisa do `segno` (`pip install segno`) só para rodar; para trocar a chave, cole o novo "Pix copia e cola" nele e rode de novo (o CRC é conferido). |
+| `ajuda/` | Animações dos botões [?] das configurações, gravadas por `testes/gifs_ajuda.py`. Vão no pacote; o `background.js` lê o arquivo e devolve à página (pela ponte) só quando alguém abre um [?]. |
 | `build.py` | Gera as pastas `build/chrome`, `build/firefox`, `build/chrome-teste` (só para os testes automáticos; nunca publique) e os zips em `dist/`. |
 | `vendor/Sortable.min.js` | SortableJS 1.15.7 oficial (cdnjs), sem alterações. SHA-256 `bf4241bc73fef7f11c59a283a69fe8051cdd31c6d8ff5a2b9ba219e7831fcf76`. Licença MIT em `vendor/Sortable.LICENSE` (vai junto na extensão). |
 | `../LICENSE` | Licença do Dealer/Fluxo: GNU GPL versão 3 (`GPL-3.0-only`). Vai junto na extensão. |

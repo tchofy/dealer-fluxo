@@ -360,6 +360,19 @@
             .dbtPassosAssistente i.feito { background: #2f6fd0; height: 6px; }
             .dbtPassosAssistente span { margin-left: 6px; }
 
+            /* [?] com animação ao lado de algumas opções */
+            .dbtAjuda { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; margin: 0 0 0 6px;
+                padding: 0; border: 1px solid #8aa9d6; border-radius: 50%; background: #eef4fc; color: #2f6fd0;
+                font: bold 11px/1 arial, sans-serif; cursor: help; vertical-align: 1px; }
+            .dbtAjuda:hover, .dbtAjuda:focus-visible, .dbtAjuda.aberta { background: #2f6fd0; border-color: #2f6fd0; color: #ffffff; outline: none; }
+            #dbtAjudaPop { position: fixed; z-index: 40000; max-width: min(460px, calc(100vw - 16px)); box-sizing: border-box; padding: 8px;
+                background: #ffffff; color: #333333; border: 1px solid #9aa4b2; border-radius: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.25);
+                font: 12px/1.4 arial, tahoma, sans-serif; }
+            #dbtAjudaPop > b { display: block; font-size: 13px; margin: 0 0 3px; }
+            #dbtAjudaPop p { margin: 0 0 8px; line-height: 1.45; }
+            #dbtAjudaPop img { display: block; max-width: 100%; max-height: 50vh; width: auto; height: auto; border: 1px solid #e0e3e7; border-radius: 4px; }
+            #dbtAjudaPop .dbtAjudaCarregando { padding: 18px 0; text-align: center; color: #777777; font-size: 11px; }
+
             /* Configurações com o visual da configuração inicial: cartões, linhas separadas, campos arredondados, chaves no
                lugar das caixas de liga/desliga e abas sublinhadas (forma, não só cor, marca a aba ativa) */
             .barraTarefasConfig.dbtModerno fieldset { border: 1px solid #e0e3e7; border-radius: 6px; padding: 6px 14px 8px; margin: 0 0 12px; }

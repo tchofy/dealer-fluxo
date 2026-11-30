@@ -345,8 +345,26 @@ function tratarTelemetria(msg) {
             return consentimento();
         case 'abrirOpcoes':
             return chrome.runtime.openOptionsPage();
+        case 'ajuda':
+            return animacaoAjuda(String(msg.nome || ''));
         default:
             return Promise.resolve(null);
+    }
+}
+
+// Animação de um [?] das configurações (ajuda/<nome>.gif do pacote), como data: URL. A página não acessa os arquivos
+// da extensão; lidos aqui, eles não precisam ficar acessíveis a qualquer site (web_accessible_resources).
+async function animacaoAjuda(nome) {
+    if (!/^[a-z0-9-]{1,40}$/.test(nome)) return null;
+    try {
+        const r = await fetch(chrome.runtime.getURL(`ajuda/${nome}.gif`));
+        if (!r.ok) return null;
+        const bytes = new Uint8Array(await r.arrayBuffer());
+        let binario = '';
+        for (let i = 0; i < bytes.length; i += 0x8000) binario += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        return 'data:image/gif;base64,' + btoa(binario);
+    } catch (e) {
+        return null;
     }
 }
 

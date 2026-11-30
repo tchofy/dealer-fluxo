@@ -256,3 +256,36 @@ def config_busca(p):
     p.esperar(700)
     verificar(pg.locator(".barraTarefasNotificacao.visivel").count() == 0, "clicar no aviso não fechou")
     verificar(not p.fluxos_marcados(), "clicar no aviso sem links abriu o fluxo")
+
+
+@teste("Ajuda [?]: passar o mouse mostra a explicação (e, com a extensão, a animação); Esc fecha; clicar deixa aberta; todas as animações existem no pacote")
+def ajuda_animacoes(p):
+    pg = p.page
+    p.preparar()
+    p.menu_engrenagem("Configurações...")
+    p.esperar(600)
+    nomes = p.js("() => [...document.querySelectorAll('.barraTarefasConfig .dbtAjuda')].map(b => b.dataset.ajuda)")
+    verificar({"barra", "indicador", "avisos-tela", "busca-menu", "busca-listas"} <= set(nomes), f"[?] nas configurações: {nomes}")
+    pg.locator('.dbtAjuda[data-ajuda="barra"]').hover()
+    p.esperar_js("() => !!document.getElementById('dbtAjudaPop')", 3000, "passar o mouse no [?] não mostrou a ajuda")
+    verificar("Barra de tarefas" in pg.locator("#dbtAjudaPop > b").inner_text() and "botão do meio" in pg.locator("#dbtAjudaPop p").inner_text(),
+              "a ajuda não tem o título e a explicação da barra")
+    if p.args.extensao:
+        p.esperar_js("() => { const i = document.querySelector('#dbtAjudaPop img'); return i && i.naturalWidth > 100; }", 8000,
+                     "a animação não carregou do pacote da extensão")
+        for nome in nomes:
+            ok = p.js("""(nome) => new Promise(r => { const id = 't' + Math.random(); const ouvir = (e) => { const d = JSON.parse(e.detail);
+                if (d.id !== id) return; document.removeEventListener('dealerfluxo:telemetria-resposta', ouvir); r(typeof d.resposta === 'string' && d.resposta.length > 1000); };
+                document.addEventListener('dealerfluxo:telemetria-resposta', ouvir);
+                document.dispatchEvent(new CustomEvent('dealerfluxo:telemetria', { detail: JSON.stringify({ tipo: 'ajuda', id, nome }) })); })""", nome)
+            verificar(ok, f"a animação {nome} não veio do pacote")
+    pg.keyboard.press("Escape")
+    p.esperar(300)
+    verificar(not p.js("() => !!document.getElementById('dbtAjudaPop')"), "Esc não fechou a ajuda")
+    verificar(pg.locator(".x-window.barraTarefasJanela").is_visible(), "Esc da ajuda fechou as configurações")
+    pg.locator('.dbtAjuda[data-ajuda="indicador"]').click()
+    pg.mouse.move(5, 5)
+    p.esperar(700)
+    verificar(p.js("() => !!document.getElementById('dbtAjudaPop')"), "clicar no [?] não deixou a ajuda aberta")
+    pg.get_by_role("button", name="Cancelar").click()
+

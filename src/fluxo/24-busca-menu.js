@@ -450,6 +450,8 @@
         reiniciarMonitorFluxos();
         verificarFluxosEmBreve();
 
+        instalarAjudas();
+
         // Configuração inicial uma vez para todos (inclui o aviso e as estatísticas de uso); depois dela, o aviso e o
         // tutorial antigos continuam valendo para quem ainda não os marcou como vistos
         setTimeout(() => {

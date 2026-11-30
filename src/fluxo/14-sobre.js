@@ -14,6 +14,8 @@
         ['2.0.0', [
             'Configuração inicial em 5 passos (aparência, barra de tarefas, avisos e buscas), para todos: quem já usava vê as próprias configurações e pode revisar o que é novo',
             'Escolha do tema de cores com amostras e prévia na hora, na configuração inicial e na aba Tema',
+            'Configurações com visual novo, igual ao da configuração inicial, e botões [?] com explicação e animação de cada função',
+            'Com as configurações abertas, a barra fica à vista (com um botão "D/F Configurações"): o estilo e a altura dos botões mudam na hora',
             'O indicador de carregamento não fica mais girando depois de um download (ex.: botão Excel de Títulos Emitidos a Receber)',
             'Tema: ícones para os botões da tela de Títulos (Imprimir Boleto, Recorrência, Cartão, Fatura, Instrução e Ocorrência Bancária, Rastreabilidade, Rateio, Validar e outros)',
             'Os temas especiais (GTA VI, Cyberpunk 2077) só carregam quando estão em uso',
