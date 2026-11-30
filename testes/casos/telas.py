@@ -1,5 +1,6 @@
 """Testes do que o Fluxo faz dentro das telas: avisos, busca no menu e nas listas, documentos da OS, relatórios."""
 import os
+import re
 import time
 from nucleo import Falha, teste, verificar
 
@@ -358,7 +359,38 @@ def documentos_os(p):
     def documentos():
         return p.js("""() => oW5Portal.windows.filter(w => w.__dnfDocumento).map(w => [w.id, w.title,
             ((w.el.dom.querySelector('iframe') || {}).src || '').slice(0, 5)])""")
-    def imprimir(marcar):
+    def atualizar_cliente(dados):
+        """O DealerNet pede para conferir o cadastro do cliente a cada 30 dias ("É necessário completar ou atualizar os
+        dados do Cliente"): Ok leva ao cadastro (wp_pessoa.aspx, na mesma janela), Confirmar sem mudar nenhum campo
+        renova a data, e o sistema volta para a OS. ÚNICA exceção à regra de não gravar nada no portal (autorizada:
+        sem isso o teste pararia de funcionar a cada 30 dias). Devolve o quadro da OS."""
+        ok = dados.locator(".DVelop-Dialog button.default:visible", has_text=re.compile(r"^Ok$"))
+        if not ok.count() or "completar ou atualizar" not in (dados.locator(".DVelop-Dialog:visible").first.inner_text() or "").lower():
+            return dados
+        print("         (cadastro do cliente vencido: Ok, Confirmar sem mudar nada e volta para a OS)")
+        ok.first.click()
+        pessoa = quadro("/wp_pessoa.aspx")
+        p.esperar(3000)
+        pessoa.locator("#CONFIRMAACAO").click()
+        # Confirmar mostra "Dados do Cliente Atualizados com Sucesso" e fica no cadastro: Fechar volta para a OS.
+        # (O endereço do cadastro termina em ",WP_OficinaDados", a tela de volta: compare pelo nome da página.)
+        na_os = lambda: any("/wp_oficinadados.aspx" in fr.url.lower() for fr in pg.frames)
+        fim = time.time() + 40
+        fechou = False
+        while time.time() < fim and not na_os():
+            if not fechou and time.time() > fim - 35:
+                for fr in pg.frames:
+                    if "/wp_pessoa.aspx" in fr.url.lower():
+                        aviso = fr.locator(".DVelop-Dialog:visible button:visible", has_text=re.compile(r"^(Fechar|Ok|OK)$"))
+                        (aviso.first if aviso.count() else fr.locator("#FECHAR")).click()
+                        fechou = not aviso.count()
+                        break
+            p.esperar(500)
+        verificar(na_os(), "não voltou do cadastro do cliente para a OS")
+        dados = quadro("/wp_oficinadados.aspx")
+        p.esperar(5000)
+        return dados
+    def abrir_os():
         j = p.abrir_menu("Oficina", "Ordem de Serviço/Orçamento")
         f = quadro("wp_oficinaconsulta")
         f.locator("#vCODIGO").fill(numero)
@@ -366,8 +398,19 @@ def documentos_os(p):
         f.locator("#IMAGE1").click()
         p.esperar(4000)
         f.locator("#vUPDATEOS_0001").click()
-        dados = quadro("wp_oficinadados")
+        dados = quadro("/wp_oficinadados.aspx")
         p.esperar(5000)
+        return j, dados
+    def imprimir(marcar):
+        j, dados = abrir_os()
+        dados = atualizar_cliente(dados)
+        if "?upd," not in dados.url.lower():
+            # Fechar do cadastro pode voltar para uma OS nova (wp_oficinadados.aspx?INS,...): fecha essa janela sem
+            # gravar e abre a OS de novo pela consulta
+            print("         (voltou do cadastro para uma OS nova: fechando e abrindo a OS de novo)")
+            p.js(f"() => Ext.getCmp('{j}').close()")
+            p.esperar(1500)
+            j, dados = abrir_os()
         pg.mouse.move(5, 400)              # o aviso da tela (se houver) vai para o botão "Aviso" e não cobre nada
         p.esperar(4000)
         for _ in range(3):                 # o GeneXus às vezes ignora o clique enquanto termina de montar a tela
@@ -428,14 +471,13 @@ def documentos_os(p):
     p.js("() => oW5Portal.closeAllWindows()")
 
 
-@teste("Relatório (Títulos Emitidos a Receber, ou Resumo da Agenda do CRM sem o menu Financeiro): indicador enquanto o relatório é gerado e ✔ ao terminar em segundo plano")
+@teste("Relatório (Títulos Emitidos a Receber): indicador enquanto o relatório é gerado e ✔ ao terminar em segundo plano")
 def relatorio(p):
     p.preparar()
-    # Financeiro > ... > Títulos Emitidos a Receber; sem o menu Financeiro (conta de testes), CRM > Relatórios >
-    # Resumo da Agenda, que funciona igual (data inicial, Gerar, o relatório abre em outra janela)
-    financeiro = p.page.get_by_role("button", name="Financeiro").count() > 0
+    # Financeiro > ... > Títulos Emitidos a Receber (a conta de testes também tem). Relatórios rápidos, como o Resumo
+    # da Agenda do CRM, terminam antes dos 2 s do ✔ e não servem para medir o tempo de geração
     outra = p.abrir_pessoas()
-    rel = p.abrir_relatorio_titulos() if financeiro else p.abrir_menu("CRM", "Relatórios", "Resumo da Agenda")
+    rel = p.abrir_relatorio_titulos()
     tela = p.tela(rel)
     # Período longo + "Não Recebidos": o servidor leva alguns segundos para gerar (só consulta, nada é gravado)
     campo = tela.locator("#vDATAINICIO")
@@ -444,15 +486,17 @@ def relatorio(p):
     campo.type("01012026", delay=50)
     campo.press("Tab")
     p.esperar(1500)
-    if financeiro:
-        radio = tela.locator('input[type=radio][name="vOPCAOTITULOPAGO"][value="2"]')
-        for _ in range(3):  # a tela se redesenha depois da data; repete se o clique se perder
-            radio.click()
-            p.esperar(1200)
-            if radio.is_checked():
-                break
-        verificar(radio.is_checked(), "não conseguiu marcar 'Não Recebidos'")
-    p.latencia(1500)  # garante alguns segundos de geração mesmo se o servidor estiver rápido
+    radio = tela.locator('input[type=radio][name="vOPCAOTITULOPAGO"][value="2"]')
+    for _ in range(3):  # a tela se redesenha depois da data; repete se o clique se perder
+        radio.click()
+        p.esperar(1200)
+        if radio.is_checked():
+            break
+    verificar(radio.is_checked(), "não conseguiu marcar 'Não Recebidos'")
+    p.latencia(1500)  # garante alguns segundos de geração mesmo se o servidor estiver rápido (só no Chromium)
+    # O ✔ só aparece em cargas de 2 s ou mais: se o servidor responder rápido, o Firefox (sem latencia) esperaria
+    # 90 s por um ✔ que, com razão, não vem. Segura o relatório 2,5 s nos dois navegadores
+    soltar = p.atrasar(re.compile(r"/aprc_reportingservices\.aspx\?false"), 2.5)
     try:
         # O servidor às vezes demora mais de 90s (lento, não é defeito do Fluxo): fecha a janela do relatório e gera de
         # novo, até 3 vezes. As outras verificações (janela abriu, indicador apareceu) não são repetidas.
@@ -480,6 +524,7 @@ def relatorio(p):
                 p.esperar(800)
     finally:
         p.latencia(0)
+        soltar()
     verificar(p.js(f"""() => !!document.querySelector('#{janela} iframe').contentDocument.querySelector('iframe')
         .contentWindow.location.href.includes('reportingservices')"""), "o relatório não carregou na janela")
     # O aviso "Aguarde" do site (quando aparece) sai assim que o relatório chega, sem esperar o tempo fixo dele

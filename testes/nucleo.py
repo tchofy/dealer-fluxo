@@ -300,6 +300,15 @@ class Portal:
         self._cdp.send("Network.emulateNetworkConditions",
                        {"offline": False, "latency": ms, "downloadThroughput": -1, "uploadThroughput": -1})
 
+    def atrasar(self, padrao, segundos):
+        """Segura os pedidos que casam com `padrao` (regex) por alguns segundos antes de mandar ao servidor. Funciona
+        nos dois navegadores (o latencia() é só do Chromium). Devolve a função que desfaz."""
+        def segurar(route):
+            time.sleep(segundos)
+            route.continue_()
+        self.page.route(padrao, segurar)
+        return lambda: self.page.unroute(padrao, segurar)
+
     # --- geometria ---
     def caixa(self, seletor):
         return self.js(f"""() => {{ const e = [...document.querySelectorAll('{seletor}')].filter(x => x.offsetWidth).pop();
