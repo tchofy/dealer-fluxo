@@ -338,7 +338,10 @@ def busca_listas(p):
     verificar(painel.count() == 0, "Alt+F abriu a busca com a opção desligada")
 
 
-@teste("Impressão da OS: documentos marcados abrem em janelas (sem baixar); duplicar e reabrir; desligado, baixa como antes (só com DN_OS_TESTE=<número da OS>)")
+# so_avisa: depende do estado do portal (OS, cadastro do cliente, link de uso único, permissões e cache da conta);
+# se falhar, só avisa, para não deixar a bateria vermelha
+@teste("Impressão da OS: documentos marcados abrem em janelas (sem baixar); duplicar e reabrir; desligado, baixa como antes (só com DN_OS_TESTE=<número da OS>)",
+       so_avisa=True)
 def documentos_os(p):
     numero = os.environ.get("DN_OS_TESTE")
     if not numero:

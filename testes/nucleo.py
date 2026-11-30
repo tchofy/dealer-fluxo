@@ -133,10 +133,13 @@ def verificar(condicao, mensagem):
 TESTES = []
 
 
-def teste(descricao, so_extensao=False, so_chromium=False):
+def teste(descricao, so_extensao=False, so_chromium=False, so_avisa=False):
+    """so_avisa: teste sensível ao estado do portal (ex. documentos_os): se falhar, mostra AVISO com a captura,
+    mas não conta como falha (não deixa o CI vermelho)."""
     def registrar(funcao):
         funcao.so_extensao = so_extensao
         funcao.so_chromium = so_chromium
+        funcao.so_avisa = so_avisa
         TESTES.append((funcao.__name__, descricao, funcao))
         return funcao
     return registrar

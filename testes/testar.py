@@ -126,8 +126,11 @@ def rodar_em_tela(pw, args, tela, usuario, senha, selecionados, pasta):
                 motivo = editar_registro(str(e) if isinstance(e, Falha) else f"{type(e).__name__}: {e}")
                 if not isinstance(e, Falha):
                     print(editar_registro(traceback.format_exc()), file=sys.stderr)
-                resultados.append((nome, False, motivo, time.time() - inicio))
-                print(f"  FALHOU {nome:24} {time.time() - inicio:5.1f}s  {motivo}\n         captura: {os.path.relpath(arquivo, RAIZ)}")
+                aviso = getattr(funcao, "so_avisa", False)
+                resultados.append((nome, "aviso" if aviso else False, motivo, time.time() - inicio))
+                print(f"  {'AVISO ' if aviso else 'FALHOU'} {nome:24} {time.time() - inicio:5.1f}s  {motivo}\n         captura: {os.path.relpath(arquivo, RAIZ)}")
+                if aviso and os.environ.get("GITHUB_ACTIONS"):
+                    print(f"::warning title={nome} ({tela}, {args.navegador})::{motivo}".replace("\n", " "))
             finally:
                 try:
                     portal.latencia(0)
@@ -159,7 +162,7 @@ def main():
 
     if args.lista:
         for nome, descricao, funcao in TESTES:
-            notas = (["só com --extensao"] if funcao.so_extensao else []) + (["só no Chromium"] if funcao.so_chromium else [])
+            notas = (["só com --extensao"] if funcao.so_extensao else []) + (["só no Chromium"] if funcao.so_chromium else []) + (["só avisa"] if funcao.so_avisa else [])
             print(f"{nome:24} {descricao}{'  [' + ', '.join(notas) + ']' if notas else ''}")
         return 0
 
@@ -193,12 +196,16 @@ def main():
             print(f"\nTela {tela} ({'extensão' if args.extensao else 'injetado'}, {args.navegador}):")
             todos[tela] = rodar_em_tela(pw, args, tela, usuario, senha, selecionados, pasta)
 
-    falhas = [(tela, r) for tela, rs in todos.items() for r in rs if not r[1]]
+    falhas = [(tela, r) for tela, rs in todos.items() for r in rs if r[1] is False]
+    avisos = [(tela, r) for tela, rs in todos.items() for r in rs if r[1] == "aviso"]
     total = sum(len(rs) for rs in todos.values())
-    print(f"\n{total - len(falhas)} de {total} testes passaram.")
+    print(f"\n{total - len(falhas) - len(avisos)} de {total} testes passaram"
+          + (f" ({len(avisos)} com aviso, sem contar como falha)." if avisos else "."))
     for tela, (nome, _, motivo, _) in falhas:
         print(f"  {tela} {nome}: {motivo}")
-    if not falhas:
+    for tela, (nome, _, motivo, _) in avisos:
+        print(f"  AVISO {tela} {nome}: {motivo}")
+    if not falhas and not avisos:
         shutil.rmtree(pasta, ignore_errors=True)
     return 1 if falhas else 0
 
