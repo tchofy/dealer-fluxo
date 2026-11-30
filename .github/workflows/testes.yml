@@ -61,7 +61,7 @@ jobs:
     needs: verificar
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 80        # duas telas em sequência (~10 min cada), com folga para relatórios lentos
     strategy:
       fail-fast: false
       matrix:
@@ -88,5 +88,10 @@ jobs:
           DN_URL: ${{ secrets.DN_URL }}
           DN_USUARIO: ${{ secrets.DN_USUARIO }}
           DN_SENHA: ${{ secrets.DN_SENHA }}
-        run: python3 testes/testar.py --extensao --navegador ${{ matrix.navegador }} --tela 1280x720
+          # OS para o teste da impressão (documentos_os): variável do repositório (Settings > Secrets and variables >
+          # Actions > Variables). Sem ela, o teste é pulado. A OS precisa abrir sem o aviso de completar os dados do cliente.
+          DN_OS_TESTE: ${{ vars.DN_OS_TESTE }}
+        # As duas telas dos testes locais, uma depois da outra (a conta só aceita uma sessão por vez): tela pequena de
+        # notebook e Full HD. Com isso não precisa rodar a bateria completa na máquina antes de publicar.
+        run: python3 testes/testar.py --extensao --navegador ${{ matrix.navegador }} --tela 1280x620 --tela 1920x960
       # As capturas das falhas (testes/resultados) não são publicadas: podem mostrar dados reais do portal.

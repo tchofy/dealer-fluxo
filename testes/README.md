@@ -117,8 +117,12 @@ O workflow `.github/workflows/testes.yml` roda a cada push na `main` (e pelo bot
 - **dealernet**: todos os testes, no Chromium e no Firefox, com a **conta de testes** (usuário com poucas
   permissões, quase tudo só leitura) dos segredos do repositório `DN_URL`, `DN_USUARIO` e `DN_SENHA`
   (*Settings > Secrets and variables > Actions*). Forks e pull requests de fora não recebem os segredos.
-  Testes que dependem de algo que a conta não tem (menu Financeiro, aba Definições) usam outra tela ou pulam
-  essa parte.
+  A conta tem o menu Financeiro (relatório de Títulos Emitidos a Receber). Testes que dependem de algo que ela não
+  tem (ex. aba Definições) pulam essa parte.
+  Roda nas duas telas dos testes locais (1280x620 e 1920x960), uma depois da outra. O teste da impressão da OS
+  (`documentos_os`) usa a variável do repositório `DN_OS_TESTE` (*Variables*, não *Secrets*); sem ela, é pulado.
+  Com o CI verde nos dois navegadores, não é preciso rodar a bateria completa na máquina antes de publicar: localmente,
+  rode só os testes do que mudou (`--so nome`) enquanto trabalha.
 
 Para nada do portal ir parar no registro dos testes (que é público se o repositório for público), no CI as
 mensagens são editadas antes de impressas: endereço do portal, nome da empresa e usuário viram `[portal]`,

@@ -31,7 +31,8 @@ python3 testes/testar.py --extensao --navegador firefox      # testa a extensão
 - Os testes precisam de uma conta real no portal. O portal só aceita **uma sessão por usuário**: rodar os testes
   derruba outra sessão aberta com o mesmo usuário.
 - A CI (`.github/workflows/testes.yml`) roda build, `web-ext lint`, `node --check` e os testes do servidor a cada push;
-  os testes no portal rodam com os segredos do repositório.
+  os testes no portal rodam com os segredos do repositório, no Chromium e no Firefox, nas telas 1280x620 e 1920x960.
+  Com o CI verde, não precisa rodar a bateria completa localmente: rode só os testes do que mudou (`--so`).
 - **O portal é tratado como somente leitura**: os testes e as ferramentas só abrem telas, filtram e geram relatórios.
   Nunca clicar em Salvar/Confirmar/Ok de ação nem alterar campos.
 
