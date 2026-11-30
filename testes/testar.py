@@ -195,4 +195,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())   # código 1 com alguma falha: é o que faz o job do CI ficar vermelho

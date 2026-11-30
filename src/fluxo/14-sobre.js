@@ -17,6 +17,7 @@
             'Configurações com visual novo, igual ao da configuração inicial, e botões [?] com explicação e animação de cada função',
             'Com as configurações abertas, a barra fica à vista (com um botão "D/F Configurações"): o estilo e a altura dos botões mudam na hora',
             'O indicador de carregamento não fica mais girando depois de um download (ex.: botão Excel de Títulos Emitidos a Receber)',
+            'Documentos da OS em janelas: com o servidor lento, a janela não fica mais vazia (espera o portal e mostra o PDF)',
             'Tema: ícones para os botões da tela de Títulos (Imprimir Boleto, Recorrência, Cartão, Fatura, Instrução e Ocorrência Bancária, Rastreabilidade, Rateio, Validar e outros)',
             'Os temas especiais (GTA VI, Cyberpunk 2077) só carregam quando estão em uso',
             'GTA VI e Cyberpunk 2077: caixas de marcar, opções e chaves no estilo de cada jogo (também nas telas do DealerNet)',

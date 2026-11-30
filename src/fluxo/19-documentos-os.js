@@ -84,11 +84,19 @@
         const janela = oW5Portal.windows.find(w => !antes.has(w.id));
         if (!janela) { window.open(url, '_blank'); return null; }
         janela.__dnfDocumento = { url, titulo };
-        let tentativas = 0;
+        // O quadro só aparece depois que o portal busca o redirect.asp no servidor (autoLoad da janela), o que pode levar
+        // vários segundos com o servidor lento; e a página de redirecionamento ainda pode trocar o endereço dele depois.
+        // Então: espera o quadro por até um minuto e aponta de novo para o PDF até ele ficar 2 s sem ser trocado.
+        const inicio = Date.now();
+        let estavel = 0;
         const apontar = () => {
-            const quadro = janela.el && janela.el.dom.querySelector('iframe');
-            if (quadro) { quadro.src = url; return; }
-            if (++tentativas < 50) setTimeout(apontar, 100);
+            if (janela.isDestroyed || !janela.el) return;
+            const quadro = janela.el.dom.querySelector('iframe');
+            if (quadro) {
+                if (quadro.getAttribute('src') !== url) { quadro.src = url; estavel = 0; }
+                else if (++estavel >= 10) return;
+            }
+            if (Date.now() - inicio < 60000) setTimeout(apontar, 200);
         };
         apontar();
         if (deslocamento) {

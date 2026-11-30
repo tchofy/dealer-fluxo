@@ -413,10 +413,17 @@ def documentos_os(p):
             j, dados = abrir_os()
         pg.mouse.move(5, 400)              # o aviso da tela (se houver) vai para o botão "Aviso" e não cobre nada
         p.esperar(4000)
+        na_impressao = lambda: any("wp_osimpressao" in fr.url.lower() for fr in pg.frames)
         for _ in range(3):                 # o GeneXus às vezes ignora o clique enquanto termina de montar a tela
-            dados.locator("#BTNIMPRIMEOS").click()
-            p.esperar(2500)
-            if any("wp_osimpressao" in fr.url.lower() for fr in pg.frames):
+            try:
+                dados.locator("#BTNIMPRIMEOS").click(timeout=5000)
+            except Exception:
+                pass                       # a tela já está indo para a impressão (o quadro da OS saiu)
+            # Com o servidor lento a impressão demora: espera antes de clicar de novo num quadro que já pode ter saído
+            fim = time.time() + 10
+            while time.time() < fim and not na_impressao():
+                p.esperar(300)
+            if na_impressao():
                 break
         f = quadro("wp_osimpressao")
         p.esperar(2500)
@@ -455,7 +462,7 @@ def documentos_os(p):
     p.item_menu("Reabrir janela fechada").hover()
     p.esperar(600)
     pg.locator(".x-menu-item-text").filter(has_text="(Cópia)").locator("visible=true").first.click()
-    p.esperar_condicao(lambda: len(documentos()) == 3 and all(d[2] == "blob:" for d in documentos()), 8000)
+    p.esperar_condicao(lambda: len(documentos()) == 3 and all(d[2] == "blob:" for d in documentos()), 30000)
     verificar(len(documentos()) == 3 and all(d[2] == "blob:" for d in documentos()), f"reabrir a janela do documento não trouxe o PDF: {documentos()}")
     p.js("() => oW5Portal.closeAllWindows()")
     p.esperar(1500)
@@ -465,9 +472,12 @@ def documentos_os(p):
     verificar(p.config_salva().get("documentosOSJanelas") is False, "a caixa da tela não desligou a opção")
     verificar(not documentos(), "com a opção desligada os documentos abriram em janelas")
     f = quadro("wp_osimpressao")
+    verificar(f.evaluate("() => !!document.querySelector('a[href*=BAIXARDOC]')"),
+              f"o link 'Download Documento(s)' não está na tela de impressão (telas: {[fr.url[-40:] for fr in pg.frames if 'aspx' in fr.url]})")
     f.evaluate("() => gx.evt.execEvt(\"E'BAIXARDOC'.\", document.querySelector('a[href*=BAIXARDOC]'))")
-    p.esperar_condicao(lambda: len(downloads) > 0, 15000)
-    verificar(downloads and downloads[0].suggested_filename.lower().endswith(".zip"), "com a opção desligada o link não baixou o ZIP")
+    p.esperar_condicao(lambda: len(downloads) > 0, 40000)   # o servidor monta o ZIP na hora: pode demorar
+    verificar(downloads and downloads[0].suggested_filename.lower().endswith(".zip"),
+              f"com a opção desligada o link não baixou o ZIP em 40 s (baixou: {[d.suggested_filename for d in downloads]})")
     p.js("() => oW5Portal.closeAllWindows()")
 
 
