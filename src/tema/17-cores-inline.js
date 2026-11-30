@@ -144,6 +144,7 @@
     function aoMudarDom(registros) {
         if (processandoInline || !motorAtivo()) return;
         processandoInline = true;
+        const imagens = [];          // trocadas todas juntas no fim (trocarVarias: mede antes de mexer)
         try {
             for (const r of registros) {
                 if (r.type === 'attributes') {
@@ -152,8 +153,8 @@
                     const at = r.attributeName;
                     if (at === 'style' || at === 'bgcolor' || at === 'color') processarInline(t);
                     if ((at === 'style' || at === 'class' || at === 'hidden') && t.closest) { const g = t.closest(SEL_GRADES); if (g) agendarGrade(g); }
-                    if (at === 'class' || at === 'hidden') { if (t.tagName === 'IMG' || t.tagName === 'INPUT') trocarImagem(t); continue; }
-                    if ((t.tagName === 'IMG' || t.tagName === 'INPUT') && r.attributeName !== 'bgcolor' && r.attributeName !== 'color') trocarImagem(t);
+                    if (at === 'class' || at === 'hidden') { if (t.tagName === 'IMG' || t.tagName === 'INPUT') imagens.push(t); continue; }
+                    if ((t.tagName === 'IMG' || t.tagName === 'INPUT') && r.attributeName !== 'bgcolor' && r.attributeName !== 'color') imagens.push(t);
                 } else if (r.type === 'childList') {
                     // qualquer troca de conteúdo dentro de uma grade (inclusive só texto) reavalia as colunas vazias
                     if (r.target.nodeType === 1 && r.target.closest) { const g = r.target.closest(SEL_GRADES); if (g) agendarGrade(g); }
@@ -164,7 +165,7 @@
                         }
                         if (n.tagName === 'STYLE' && !n.hasAttribute('data-dealer-tema')) processarFolha(n);
                         else if (n.tagName === 'LINK') { if (n.sheet) processarFolha(n); }
-                        else { varrerInline(n); varrerImagens(n); }
+                        else { varrerInline(n); varrerImagens(n, imagens); }
                     }
                     if (r.target.tagName === 'STYLE' && !r.target.hasAttribute('data-dealer-tema')) processarFolha(r.target);
                     for (const n of r.removedNodes) {
@@ -175,6 +176,7 @@
                     }
                 }
             }
+            trocarVarias([...new Set(imagens)]);
         } finally {
             processandoInline = false;
         }

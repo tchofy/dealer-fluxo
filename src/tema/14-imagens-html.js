@@ -45,7 +45,7 @@
         } else {
             // tamanho original (antes de esconder); 0 quando a imagem está num trecho escondido
             // (guardado no elemento: depois de uma troca de tema ao vivo a medida pode voltar 0)
-            const r0 = el.getBoundingClientRect();
+            const r0 = el.__dtMedida || el.getBoundingClientRect();     // medida tirada antes por trocarVarias
             let w0 = Math.round(r0.width) || parseInt(el.getAttribute('width'), 10) || (el.tagName === 'IMG' ? el.naturalWidth : 0) || 0;
             let h0 = Math.round(r0.height) || parseInt(el.getAttribute('height'), 10) || (el.tagName === 'IMG' ? el.naturalHeight : 0) || 0;
             if (w0 > 1 && h0 > 1) el.__dtTam = [w0, h0];
@@ -151,10 +151,10 @@
         return px;
     }
 
-    function sincronizarProxy(el, px) {
+    function sincronizarProxy(el, px, cs) {
         // a original fica "escondida" sem display:none, então o estilo calculado ainda diz se o site a esconde
         // (com !important: o CSS dos botões novos usa display com !important e passaria por cima)
-        const cs = el.ownerDocument.defaultView.getComputedStyle(el);
+        cs = cs || el.ownerDocument.defaultView.getComputedStyle(el);
         const escondido = cs.display === 'none' || cs.visibility === 'hidden';
         if (mostrarOcultos) {
             px.style.removeProperty('display'); px.style.removeProperty('visibility');
@@ -232,7 +232,27 @@
         return regra;
     }
 
-    function trocarImagem(el) {
+    // Várias de uma vez (grade nova, tela carregada): mede todas antes de trocar a primeira. Medir depois de cada
+    // troca obriga o navegador a refazer o layout da tela inteira a cada imagem; numa grade de 100 linhas com
+    // ícones isso levava de segundos a minutos. Do mesmo jeito, o estilo calculado das originais (que
+    // sincronizarProxy lê) é lido todo de uma vez, depois de todas as trocas.
+    function trocarVarias(lista) {
+        if (!trad || !trocarImagens || !lista.length) return;
+        const medir = [];
+        for (const el of lista) if (!proxyDe.has(el) && el.isConnected) medir.push(el);
+        for (const el of medir) el.__dtMedida = el.getBoundingClientRect();
+        const sincronizar = [];
+        try {
+            for (const el of lista) trocarImagem(el, sincronizar);
+        } finally {
+            for (const el of medir) el.__dtMedida = null;
+        }
+        const estilos = sincronizar.map(([el]) => { const cs = el.ownerDocument.defaultView.getComputedStyle(el); return { display: cs.display, visibility: cs.visibility }; });
+        for (let i = 0; i < sincronizar.length; i++) sincronizarProxy(sincronizar[i][0], sincronizar[i][1], estilos[i]);
+    }
+
+    // sincronizar: lista de [original, substituto] para trocarVarias sincronizar depois (sem ela, sincroniza já)
+    function trocarImagem(el, sincronizar) {
         if (!trad || !trocarImagens || el.hasAttribute('data-dealer-tema')) return;
         if (el.tagName === 'INPUT' && el.type !== 'image') return;
         const regra = regraNoLugar(el, regraDe(el.getAttribute('src')));
@@ -248,14 +268,22 @@
             el.setAttribute('data-dt-oculto', '');
             proxyDe.set(el, px);
         }
-        sincronizarProxy(el, px);
+        if (sincronizar) sincronizar.push([el, px]); else sincronizarProxy(el, px);
     }
 
-    function varrerImagens(raiz) {
+    // fila: junta as imagens para quem chamou trocar todas de uma vez (trocarVarias); sem ela, troca já
+    function varrerImagens(raiz, fila) {
         if (!trocarImagens || raiz.nodeType !== 1) return;
-        if (raiz.tagName === 'IMG' || raiz.tagName === 'INPUT') { trocarImagem(raiz); if (raiz.classList.contains('BtnText')) marcarBotaoRedondo(raiz); return; }
+        const imagens = fila || [];
+        if (raiz.tagName === 'IMG' || raiz.tagName === 'INPUT') {
+            imagens.push(raiz);
+            if (!fila) trocarVarias(imagens);
+            if (raiz.classList.contains('BtnText')) marcarBotaoRedondo(raiz);
+            return;
+        }
         const lista = raiz.querySelectorAll('img[src], input[type="image" i]');
-        for (let i = 0; i < lista.length; i++) trocarImagem(lista[i]);
+        for (let i = 0; i < lista.length; i++) imagens.push(lista[i]);
+        if (!fila) trocarVarias(imagens);
         const rb = raiz.querySelectorAll('span.BaseRBtn input.BtnText');
         for (let i = 0; i < rb.length; i++) marcarBotaoRedondo(rb[i]);
         const dentro = raiz.closest(SEL_GRADES);

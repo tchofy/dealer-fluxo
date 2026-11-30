@@ -54,6 +54,12 @@ O site não usa variáveis CSS, então o script **traduz as cores do próprio si
 - Roda em todos os iframes (cada tela é um iframe da mesma origem). Como a janela de um iframe novo
   (about:blank) é reaproveitada quando ele navega, e nem todo ambiente roda o script de novo, cada
   documento também instala o motor nos iframes filhos que ficaram sem ele.
+- **Desempenho: ler e escrever em lotes.** Ler medida ou estilo calculado (`getBoundingClientRect`,
+  `getComputedStyle`) logo depois de mexer no DOM obriga o navegador a refazer o layout da tela. Num laço por
+  elemento isso fica quadrático: na 1.3.1, uma grade de 100 linhas com ícones (Veículos > Estoque > Estoque,
+  Consultar) travava a tela por 15–40 s. Por isso `trocarVarias` mede todas as imagens antes de trocar a
+  primeira e lê o estilo das originais depois da última, e o `MutationObserver` junta as imagens do lote todo.
+  Código novo que percorre muitos elementos deve seguir o mesmo padrão (todas as leituras, depois todas as escritas).
 
 ### Imagens viram HTML
 
