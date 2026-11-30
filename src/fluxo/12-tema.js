@@ -408,7 +408,7 @@
             resizable: false,
             cls: 'barraTarefasJanela',
             bodyStyle: 'padding: 10px; background: #fff;',
-            html: `<div class="barraTarefasConfig">
+            html: `<div class="barraTarefasConfig dbtModerno">
                        <div class="dbtDica" style="margin: 0 0 6px">${quantidade ?
                            `${quantidade} ${quantidade === 1 ? 'imagem' : 'imagens'}, uma por linha: arquivo | dica | tela | situação. Copie e envie para quem mantém o tema.` :
                            'Nenhuma imagem anotada ainda. Navegue pelas telas com um tema ligado e volte aqui.'}</div>

@@ -298,7 +298,7 @@
             resizable: false,
             cls: 'barraTarefasJanela',
             bodyStyle: 'padding: 10px; background: #fff;',
-            html: `<div class="barraTarefasConfig">${corpo}</div>`,
+            html: `<div class="barraTarefasConfig dbtModerno">${corpo}</div>`,
             buttonAlign: 'right',
             buttons: [{ text: 'Fechar', handler: () => janela.close() }]
         });

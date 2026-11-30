@@ -97,7 +97,7 @@
         const aba = (id, titulo, icone) =>
             `<button type="button" class="dbtAba" role="tab" data-aba="${id}"><span class="dbtAbaIco dbt-ico-${icone}"></span>${titulo}</button>`;
         return `
-            <div class="barraTarefasConfig">
+            <div class="barraTarefasConfig dbtModerno">
                 <div class="dbtBuscaConfig">
                     <input type="search" class="dbtCampoBuscaConfig" placeholder="Buscar nas configurações..." aria-label="Buscar nas configurações" autocomplete="off" spellcheck="false">
                 </div>

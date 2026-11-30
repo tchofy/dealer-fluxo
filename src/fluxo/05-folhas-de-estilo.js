@@ -322,14 +322,14 @@
             .dbtOpcaoTexto > label { display: block; cursor: pointer; }
             .dbtOpcaoTexto > label > b { display: block; color: ${tema.corTexto}; }
             .dbtOpcaoTexto > label > span { color: #666; }
-            input.dbtChave { -webkit-appearance: none; appearance: none; flex: none; width: 34px; height: 18px; margin: 2px 0 0;
+            input.dbtChave, .dbtModerno td:last-child > input[type=checkbox] { -webkit-appearance: none; appearance: none; flex: none; width: 34px; height: 18px; margin: 2px 0 0;
                 border-radius: 9px; background: #bdbdbd; position: relative; cursor: pointer; transition: background .15s; }
-            input.dbtChave:before { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%;
+            input.dbtChave:before, .dbtModerno td:last-child > input[type=checkbox]:before { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%;
                 background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.35); transition: left .15s; }
-            input.dbtChave:checked { background: #2f6fd0; }
-            input.dbtChave:checked:before { left: 18px; }
-            input.dbtChave:checked:after { content: "\\2713"; position: absolute; left: 5px; top: 0; color: #fff; font: bold 11px/18px arial; }
-            input.dbtChave:focus-visible { outline: 2px solid #2f6fd0; outline-offset: 2px; }
+            input.dbtChave:checked, .dbtModerno td:last-child > input[type=checkbox]:checked { background: #2f6fd0; }
+            input.dbtChave:checked:before, .dbtModerno td:last-child > input[type=checkbox]:checked:before { left: 18px; }
+            input.dbtChave:checked:after, .dbtModerno td:last-child > input[type=checkbox]:checked:after { content: "\\2713"; position: absolute; left: 5px; top: 0; color: #fff; font: bold 11px/18px arial; }
+            input.dbtChave:focus-visible, .dbtModerno td:last-child > input[type=checkbox]:focus-visible { outline: 2px solid #2f6fd0; outline-offset: 2px; }
             .dbtCaixaAssistente { display: flex; gap: 7px; align-items: flex-start; margin: 6px 0; cursor: pointer; }
             .dbtCaixaAssistente input { margin: 2px 0 0; flex: none; }
             .dbtCaixaAssistente small { display: block; color: #666; font-size: 11px; margin-top: 1px; }
@@ -359,6 +359,36 @@
             .dbtPassosAssistente i { display: inline-block; width: 20px; height: 4px; border-radius: 2px; background: #d0d0d0; }
             .dbtPassosAssistente i.feito { background: #2f6fd0; height: 6px; }
             .dbtPassosAssistente span { margin-left: 6px; }
+
+            /* Configurações com o visual da configuração inicial: cartões, linhas separadas, campos arredondados, chaves no
+               lugar das caixas de liga/desliga e abas sublinhadas (forma, não só cor, marca a aba ativa) */
+            .barraTarefasConfig.dbtModerno fieldset { border: 1px solid #e0e3e7; border-radius: 6px; padding: 6px 14px 8px; margin: 0 0 12px; }
+            .barraTarefasConfig.dbtModerno legend { font-size: 13px; padding: 0 6px; margin-left: -6px; }
+            .barraTarefasConfig.dbtModerno td { padding: 6px 4px; border-bottom: 1px solid #f0f1f3; }
+            .barraTarefasConfig.dbtModerno tr:last-child > td { border-bottom: 0; }
+            .barraTarefasConfig.dbtModerno td:first-child { width: auto; line-height: 1.35; }
+            .barraTarefasConfig.dbtModerno td:last-child:not(:first-child) { text-align: right; white-space: nowrap; }
+            .barraTarefasConfig.dbtModerno table.dbtTemaAutoListas td { border-bottom: 0; text-align: left; }
+            .barraTarefasConfig.dbtModerno input[type=number], .barraTarefasConfig.dbtModerno input[type=text],
+            .barraTarefasConfig.dbtModerno select { font: inherit; height: 26px; box-sizing: border-box; padding: 2px 6px;
+                border: 1px solid #c4c8cf; border-radius: 4px; background-color: #fff; color: #333; vertical-align: middle; }
+            .barraTarefasConfig.dbtModerno input[type=number] { width: 70px; }
+            .barraTarefasConfig.dbtModerno input:focus-visible, .barraTarefasConfig.dbtModerno select:focus-visible {
+                outline: 2px solid #2f6fd0; outline-offset: 0; border-color: #2f6fd0; }
+            .barraTarefasConfig.dbtModerno input.dbtCampoBuscaConfig { border-radius: 16px; padding: 6px 12px; border-color: #c4c8cf; }
+            .barraTarefasConfig.dbtModerno .dbtAbas { gap: 2px; border-bottom: 1px solid #e0e3e7; margin-bottom: 12px; }
+            .barraTarefasConfig.dbtModerno .dbtAba { border: 0; border-bottom: 3px solid transparent; border-radius: 4px 4px 0 0;
+                background: none; padding: 6px 10px 5px; margin-bottom: -1px; }
+            .barraTarefasConfig.dbtModerno .dbtAba:hover { background: #f1f3f6; filter: none; }
+            .barraTarefasConfig.dbtModerno .dbtAba.ativa { background: none; border-bottom: 3px solid #2f6fd0; font-weight: bold; }
+            .barraTarefasConfig.dbtModerno.dbtBuscando .dbtAbas .dbtAba.ativa { border-bottom-color: transparent; font-weight: normal; }
+            .barraTarefasConfig.dbtModerno .dbtBotao { border: 1px solid #b9bec6; border-radius: 4px; padding: 4px 12px; background: #f6f7f9; color: #333; }
+            .barraTarefasConfig.dbtModerno .dbtBotao:hover { background: #e8ebef; color: #222; }
+            .barraTarefasConfig.dbtModerno .dbtAvisoAlfa, .barraTarefasConfig.dbtModerno .dbtAvisoDepuracao,
+            .barraTarefasConfig.dbtModerno .dbtAvisoVolume { border-left-width: 4px; border-radius: 0 4px 4px 0; padding: 8px 10px; }
+            .barraTarefasConfig.dbtModerno .dbtListaFluxos { border-color: #e0e3e7; border-radius: 4px; }
+            .barraTarefasConfig.dbtModerno .dbtPreviaFundo { border-color: #e0e3e7; border-radius: 4px; }
+            .barraTarefasConfig.dbtModerno .dbtDica { margin-top: 6px; line-height: 1.4; }
             .barraTarefasTutorial kbd {
                 border: 1px solid #bbb; border-bottom-width: 2px; border-radius: 3px; padding: 0 4px;
                 background: #f7f7f7; font: 11px arial;
