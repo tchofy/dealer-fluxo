@@ -5,10 +5,12 @@
     // Janelas do script (tutoriais e configurações) crescem com o conteúdo. Em telas pequenas (ex.: 720p)
     // ficariam maiores que a tela e os botões sumiriam: limita ao tamanho da área visível, com rolagem
     // no corpo, e reajusta quando o navegador muda de tamanho.
-    function encaixarNaTela(janela) {
+    // acimaDaBarra: a janela fica na área acima da barra de status (configurações, com a barra à vista)
+    function encaixarNaTela(janela, acimaDaBarra = false) {
         const ajustar = () => {
             if (!janela.rendered || janela.isDestroyed) return;
             const area = Ext.getBody().getViewSize();
+            if (acimaDaBarra) area.height = alturaAcimaDaBarra();
             const margem = 8;
             if (!janela.__alturaNatural) janela.__alturaNatural = janela.getHeight();
             const altura = Math.min(janela.__alturaNatural, area.height - 2 * margem);
@@ -19,6 +21,10 @@
             }
             if (janela.getWidth() > area.width - 2 * margem) janela.setWidth(area.width - 2 * margem);
             janela.center();
+            if (acimaDaBarra) {
+                const xy = janela.getPosition();
+                janela.setPosition(xy[0], Math.max(margem, Math.round((area.height - janela.getHeight()) / 2)));
+            }
         };
         ajustar();
         Ext.EventManager.onWindowResize(ajustar);
@@ -26,13 +32,13 @@
     }
 
     // Mostra uma janela de tutorial com "Não mostrar novamente". Retorna false se estava oculto.
-    function mostrarTutorial(chave, titulo, html, forcar = false) {
+    function mostrarTutorial(chave, titulo, html, forcar = false, largura = 520) {
         if (!forcar && config.tutoriaisOcultos[chave]) return false;
 
         const idCaixa = `dbtNaoMostrar_${chave}`;
         const janela = new Ext.Window({
             title: titulo,
-            width: 520,
+            width: Math.min(largura, Ext.getBody().getViewSize().width - 16),
             autoHeight: true,
             modal: true,
             resizable: false,
@@ -126,7 +132,7 @@
             </ul>
             <p style="margin-top:8px;color:#777">Este aviso pode ser aberto de novo pela engrenagem, em "Ajuda e aviso". Para escolher
                 tema, estilo da barra e avisos passo a passo, use "Configuração inicial...".</p>
-        `, forcar);
+        `, forcar, 780);
     }
 
     function mostrarTutorialFluxos(forcar = false) {
@@ -235,7 +241,7 @@
         const atual = predefinicaoAtual(config);
         const estilos = Object.keys(PREDEFINICOES_BOTAO);          // todos os estilos prontos
         if (!atual) estilos.unshift('atual');                       // e o da pessoa, se for personalizado
-        const exemplo = ['Ordem de Serviço', 'Pessoas', 'Títulos'];
+        const exemplo = ['Pessoas', 'Títulos', 'OS'];
         const cartaoEstilo = (chave) => `<label class="dbtEstiloBarra"><input type="radio" name="estiloBarra" value="${chave}"${chave === (atual || 'atual') ? ' checked' : ''}>
                 <span class="dbtPreviaFundo"><span class="dbtPreviaBarra" data-estilo="${chave}">${exemplo.map((t, i) =>
                     `<button type="button" tabindex="-1" class="${i === 0 ? 'ativo' : ''}" data-iniciais="${iniciaisTitulo(t)}">${t}</button>`).join('')}</span></span>
@@ -304,7 +310,7 @@
         const bDepois = new Ext.Button({ text: 'Configurar depois', handler: () => janela.close() });
         const bVoltar = new Ext.Button({ text: '&lsaquo; Voltar', handler: () => irPara(passo - 1) });
         const bProximo = new Ext.Button({ text: 'Começar &rsaquo;', cls: 'dbtPrimario', handler: () => (passo < TITULOS.length ? irPara(passo + 1) : concluir()) });
-        const alturaJanela = () => Math.min(640, Ext.getBody().getViewSize().height - 30);
+        const alturaJanela = () => Math.min(640, alturaAcimaDaBarra() - 24);
         const janela = janelaAssistente = new Ext.Window({
             title: titulo(),
             width: Math.min(640, Ext.getBody().getViewSize().width - 16),
@@ -324,6 +330,7 @@
                     // estatísticas (que estava no último passo) aparece depois, uma vez, como antes
                     if (T) aplicarEscolhaTema(temaOriginal);
                     aplicarAparenciaBotoes(containerBotoes, config);
+                    previaAlturaBarra(null);
                     const novo = copiar(config);
                     novo.configuracaoInicial = VERSAO_CONFIG_INICIAL;
                     novo.tutoriaisOcultos.boasVindas = true;
@@ -338,6 +345,7 @@
             const area = Ext.getBody().getViewSize();
             janela.setSize(Math.min(640, area.width - 16), alturaJanela());
             janela.center();
+            janela.setPosition(janela.getPosition()[0], Math.max(8, Math.round((alturaAcimaDaBarra() - janela.getHeight()) / 2)));
         };
 
         const campo = (nome) => raiz.querySelector(`[name="${nome}"]`);
@@ -392,6 +400,7 @@
             raiz.querySelectorAll('[name="estiloBarra"]').forEach(r => r.addEventListener('change', () => {
                 aplicarAparenciaBotoes(containerBotoes, escolhaDoEstilo(radio('estiloBarra')));
             }));
+            raiz.querySelectorAll('[name="alturaBarra"]').forEach(r => r.addEventListener('change', () => previaAlturaBarra(Number(radio('alturaBarra')))));
             // Avisos: som e notificação dependem do aviso ligado; a notificação pede a permissão do navegador
             const fluxos = campo('fluxosAtivo'), sub = raiz.querySelector('.dbtSubOpcoes');
             const apagar = () => sub.classList.toggle('dbtApagado', !fluxos.checked);
@@ -433,12 +442,15 @@
             novo.tutoriaisOcultos.privacidade = true;
             concluido = true;
             estadoFluxos.silenciarProxima = true;
+            alturaBarraPrevia = null;
             salvarConfig(novo);
             if (escolhaTema) aplicarEscolhaTema(escolhaTema);
             verificarFluxos();
             janela.close();
         }
 
+        botaoJanelaFluxo('assistente', 'D/F Configuração inicial', janela);
         janela.show();
+        ajustar();
         Ext.EventManager.onWindowResize(ajustar);
     }

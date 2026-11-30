@@ -27,13 +27,13 @@
     // para o ExtJS refazer o layout. Assim janelas maximizadas e o redimensionamento do navegador
     // continuam funcionando sem ajustes manuais de altura.
     function atualizarVisibilidadeBarra(forcar = false) {
-        const deveMostrar = registro.size > 0;
+        const deveMostrar = registro.size > 0 || botoesJanelasFluxo.size > 0;
         if (deveMostrar === barraVisivel && !forcar) return;
         barraVisivel = deveMostrar;
 
         containerBotoes.style.display = deveMostrar ? '' : 'none';
         posicionarBotaoBuscaMenu();
-        oW5Portal.statusbar.setHeight(alturaOriginalStatusbar + (deveMostrar ? config.alturaBarra : 0));
+        oW5Portal.statusbar.setHeight(alturaOriginalStatusbar + (deveMostrar ? alturaBarraAtual() : 0));
         oW5Portal.viewport.doLayout();
 
         // Janelas maximizadas precisam se ajustar ao novo tamanho da área central.
@@ -43,6 +43,51 @@
                 if (j.maximized && j.isVisible() && j.fitContainer) j.fitContainer();
             } catch (e) { /* iframe ainda não existe */ }
         });
+    }
+
+    // Altura da barra em uso: a das configurações, ou a que está sendo escolhida agora (prévia nas configurações e na
+    // configuração inicial, antes de salvar)
+    let alturaBarraPrevia = null;
+    function alturaBarraAtual() {
+        return alturaBarraPrevia || config.alturaBarra;
+    }
+    function previaAlturaBarra(altura) {
+        const nova = altura ? Math.min(60, Math.max(22, Math.round(altura))) : null;
+        if (nova === alturaBarraPrevia) return;
+        alturaBarraPrevia = nova;
+        aplicarEstilos();
+        atualizarVisibilidadeBarra(true);
+    }
+
+    // Botões da barra para as janelas do próprio Fluxo (configurações e configuração inicial): a barra aparece
+    // enquanto elas estão abertas e fica por cima do escurecido da janela, então o estilo e a altura escolhidos ficam
+    // à vista na hora. Só esses botões respondem ao mouse nesse tempo (a janela é modal).
+    const botoesJanelasFluxo = new Map();
+    function botaoJanelaFluxo(chave, titulo, janela) {
+        if (botoesJanelasFluxo.has(chave)) return;
+        const botao = elemento(document, 'button', { type: 'button', className: 'dbtBotaoJanelaFluxo ativo', title: titulo,
+                                                     dataset: { janelaFluxo: chave, iniciais: 'DF' } },
+                               elemento(document, 'i', { className: 'fa fa-cog' }), ' ' + titulo);
+        botao.addEventListener('click', () => janela.toFront());
+        botao.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); });
+        containerBotoes.appendChild(botao);
+        botoesJanelasFluxo.set(chave, botao);
+        marcarBotaoNovo(botao);
+        atualizarVisibilidadeBarra();
+        oW5Portal.statusbar.getEl().addClass('dbtBarraSobreMascara');
+        janela.on('destroy', () => {
+            botao.remove();
+            botoesJanelasFluxo.delete(chave);
+            if (!botoesJanelasFluxo.size) oW5Portal.statusbar.getEl().removeClass('dbtBarraSobreMascara');
+            atualizarVisibilidadeBarra();
+        });
+    }
+
+    // Área livre para as janelas do Fluxo: a tela menos a barra de status (com a barra de tarefas)
+    function alturaAcimaDaBarra() {
+        let barra = 0;
+        try { barra = oW5Portal.statusbar.getEl().getHeight(); } catch (e) { /* sem barra de status */ }
+        return Ext.getBody().getViewSize().height - barra;
     }
 
     // Agenda a atualização da barra para depois que o portal terminar o que está fazendo

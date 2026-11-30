@@ -406,6 +406,9 @@
                     configurarPrivacidade(raiz);
                     configurarSobre(raiz);
                     configurarAparenciaBotoes(raiz);
+                    // Altura da barra: prévia na hora (a barra fica à vista enquanto as configurações estão abertas)
+                    const altura = raiz.querySelector('[name="alturaBarra"]');
+                    altura.addEventListener('input', () => { if (Number(altura.value) >= 22) previaAlturaBarra(Number(altura.value)); });
                     lerFluxos = configurarFormFluxos(raiz);
                     formTema = configurarFormTema(raiz);
                     const busca = configurarBuscaConfig(raiz);
@@ -422,14 +425,16 @@
                 show: (w) => w.mostrarAba(aba || abaConfig),
                 close: () => {
                     janelaConfig = null;
+                    previaAlturaBarra(null);                                        // a altura também (prévia)
                     if (!salvou) aplicarAparenciaBotoes(containerBotoes, config);   // a aparência muda na hora; sem salvar, volta
                     if (!salvou && formTema) formTema.reverter();   // o tema muda na hora; sem salvar, volta
                 }
             }
         });
+        botaoJanelaFluxo('configuracoes', 'D/F Configurações', janelaConfig);
         janelaConfig.show();
         dimensionarConfig(janelaConfig);
-        encaixarNaTela(janelaConfig);
+        encaixarNaTela(janelaConfig, true);
     }
 
     // Busca nas configurações: com algo digitado, todas as abas aparecem uma embaixo da outra (com o nome da aba
@@ -539,9 +544,8 @@
         const raiz = janela.body.dom;
         const painel = raiz.querySelector('.dbtAbaPainel.ativa');
         if (!painel) return;
-        const area = Ext.getBody().getViewSize();
         const resto = janela.getHeight() - painel.offsetHeight;
-        const altura = Math.max(260, Math.min(ALTURA_MAX_PAINEL, area.height - 16 - resto));
+        const altura = Math.max(260, Math.min(ALTURA_MAX_PAINEL, alturaAcimaDaBarra() - 16 - resto));
         raiz.querySelectorAll('.dbtAbaPainel').forEach(p => { p.style.height = `${altura}px`; });
         raiz.querySelector('.dbtPaineis').style.height = `${altura}px`;      // na busca, todas as abas rolam juntas aqui
         const lista = raiz.querySelector('.dbtListaFluxos');

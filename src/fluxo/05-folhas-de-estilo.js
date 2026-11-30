@@ -49,7 +49,7 @@
     }
 
     function gerarEstilos(tema) {
-        const altura = config.alturaBarra;
+        const altura = alturaBarraAtual();
         const icones = Object.keys(ICONES).map(nome =>
             `.dbt-ico-${nome} { -webkit-mask-image: ${urlIcone(nome)}; mask-image: ${urlIcone(nome)}; }`).join('\n');
         return `
@@ -270,6 +270,12 @@
             }
             .barraTarefasTutorial .dbtAviso.dbtAvisoLocal { background: #e8f4ec; border-color: #5aa66a; }
 
+            /* Configurações abertas: a barra de status fica acima do escurecido da janela modal (para ver o estilo e a altura
+               na hora), mas só os botões das janelas do Fluxo respondem ao mouse */
+            .dbtBarraSobreMascara { z-index: 30000 !important; pointer-events: none; }
+            .dbtBarraSobreMascara .dbtBotaoJanelaFluxo { pointer-events: auto; }
+            .dbtBotaoJanelaFluxo i.fa { margin-right: 2px; }
+
             /* Seletor de tema com amostras (aba Tema e configuração inicial); as cores das amostras ficam em #dbt-paletas-css */
             .dbtSeletorTema { margin: 2px 0 6px; }
             .dbtModosTema { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 480px; }
@@ -331,16 +337,15 @@
             .dbtSubOpcoes.dbtApagado { opacity: .45; }
             .dbtSoComTema { margin: 0 0 6px; padding: 8px 10px; background: #f4f7fb; border: 1px solid #d6e2f1; border-radius: 4px; }
             .barraTarefasConfig .dbtSoComTema .dbtAvisoAlfa { border: 0; background: none; padding: 0; margin: 0 0 4px; }
-            .dbtEstilosBarra { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 7px; }
+            .dbtEstilosBarra { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px; }
             .dbtEstiloBarra { display: block; cursor: pointer; border: 2px solid #d4d4d4; border-radius: 6px; padding: 5px; text-align: center; position: relative; }
             .dbtEstiloBarra input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
             .dbtEstiloBarra:has(input:checked) { border-color: #2f6fd0; box-shadow: 0 0 0 2px rgba(47,111,208,.25); font-weight: bold; }
             .dbtEstiloBarra:has(input:checked) .dbtNomeEstilo:after { content: " \\2713"; color: #2f6fd0; }
             .dbtEstiloBarra:has(input:focus-visible) { outline: 2px solid #2f6fd0; outline-offset: 1px; }
-            .dbtEstiloBarra .dbtPreviaFundo { display: block; margin: 0 0 4px; padding: 4px 3px 3px; overflow: hidden; }
-            .dbtEstiloBarra .dbtPreviaBarra { display: flex; gap: 2px; pointer-events: none; }
-            .dbtEstiloBarra .dbtPreviaBarra button { flex: 1 1 0 !important; min-width: 0 !important; max-width: none !important; font-size: 9px !important;
-                height: 20px !important; line-height: 18px !important; padding: 0 3px !important; overflow: hidden; white-space: nowrap; }
+            /* A prévia usa o CSS de verdade da barra (formas, alturas, recortes) e é só reduzida por inteiro */
+            .dbtEstiloBarra .dbtPreviaFundo { display: block; margin: 0 0 5px; padding: 5px 4px 3px; overflow: hidden; zoom: .8; border-radius: 3px; }
+            .dbtEstiloBarra .dbtPreviaBarra { pointer-events: none; overflow: hidden; }
             .dbtAtalhosAssistente { display: grid; grid-template-columns: max-content 1fr; gap: 5px 14px; align-items: center;
                 margin: 0 0 10px; }
             .dbtAtalhoTecla { display: flex; align-items: center; gap: 3px; white-space: nowrap; }
