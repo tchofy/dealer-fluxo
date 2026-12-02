@@ -67,7 +67,7 @@
     window.__dealerFluxoCarregado = true;
 
     const NOME_EXIBICAO = 'Dealer/Fluxo';
-    const VERSAO_FLUXO = '2.0.1';                // versão da extensão (e do tema); a tag v<versão> precisa ser igual
+    const VERSAO_FLUXO = '2.0.2';                // versão da extensão (e do tema); a tag v<versão> precisa ser igual
     const CONTATO = 'igor.lima@grupogr7.com.br';
     const ENDERECO_CODIGO = 'https://github.com/tchofy/dealer-fluxo';
     const NOME_SCRIPT = 'Dealer/Fluxo';

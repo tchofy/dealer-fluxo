@@ -106,7 +106,12 @@
                 px.replaceChildren(svgIconeEl(doc, tipo === 'check' ? 'check' : regra.icone));
                 if (tipo === 'icone') {
                     if (regra.caixa) {
-                        if (w0) { px.style.width = w0 + 'px'; px.style.height = h0 + 'px'; }
+                        if (w0) {
+                            px.style.width = w0 + 'px'; px.style.height = h0 + 'px';
+                            // botão-ícone grande (sem texto, ex. 42x42): o desenho cresce com ele (60% do lado menor)
+                            const lado = Math.round(Math.min(w0, h0) * 0.6), sv = px.firstChild;
+                            if (lado > 16 && sv) sv.style.width = sv.style.height = lado + 'px';
+                        }
                     } else {
                         // o desenho ocupa a caixa inteira da imagem original (o traço já deixa uma margem de ~2px a
                         // cada 24): assim o ícone fica do tamanho visível da original, sem mudar o layout
@@ -184,7 +189,7 @@
     // Sai o que a versão atual já resolve (regra própria) e o que nunca é anotado (logos, espaçadores, ExtJS...).
     function aindaSemIcone(src) {
         src = String(src || '');
-        if (!src || /^data:/i.test(src) || /indicator\.gif|logo|\/ext\/|s\.gif$|ActionDisabled/i.test(src)) return false;
+        if (!src || /^data:/i.test(src) || /indicator\.gif|logo|\/ext\/|s\.gif$|ActionDisabled|spinner|(^|\/)blob\d+\.jpe?g/i.test(src)) return false;   // fotos e o spinner do portal não são ícones
         const r = regraDe(src);
         return !r || !!r.generico;
     }
