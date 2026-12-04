@@ -438,6 +438,9 @@
         btnuso: ['Utilização', 'volante', 'azul'],
         btnvistoria: ['Vistoria', 'carroBusca', 'azul'],
         btnvoltar: ['Voltar', 'desfazer', 'verde'],
+        // Relatos 2.0.2
+        btnfixo: ['Fixo', 'chaveMartelo', 'laranja'],
+        btnprodutofaixas: ['Faixas', 'cifrao', 'verde'],
     };
     // Ícones: nome do arquivo -> [ícone, cor, {titulo, caixa (cara de botão), clique}]
     const IMG_ICONES = {
@@ -733,6 +736,22 @@
         icovarinha: ['varinha', 'magenta', { titulo: 'Liberação Extraordinária' }],
         undeleterow: ['desfazer', 'verde', { titulo: 'Restaurar' }],
         wficoexecutar: ['engrenagem', 'amarelo', { titulo: 'Aguardando Processamento' }],
+        // Relatos 2.0.2
+        actioncleanfilters: ['limparFiltro', 'verde', { titulo: 'Limpar Filtros' }],
+        // conferência: sucesso (check), aviso (círculo com !), erro (triângulo): forma diferente em cada estado
+        actionconferenciawarning: ['alerta', 'amarelo', { titulo: 'Conferência' }],
+        icodemo: ['filmePlay', 'azul', { titulo: 'Demonstração' }],
+        // ao lado do Conciliar (quebra-cabeça): forma diferente, não só a cor
+        icodesconciliar: ['desfazer', 'vermelho', { titulo: 'Desconciliar' }],
+        icoparar: ['parar', 'vermelho', { titulo: 'Parar Serviço' }],
+        icoselagrupamento: ['pasta', 'azul'],
+        icoselcfop: ['folhaCfop', 'verde'],
+        icoselmodeloveiculo: ['carro', 'azul'],
+        icoseltipocobranca: ['codigoBarras', 'verde'],
+        icoselvaloragregado: ['dinheiro', 'verde'],
+        icotesourariaconciliado: ['documentoCheck', 'verde', { titulo: 'Status: conciliado' }],
+        // 18x18, sem espaço para texto
+        btnrecibo1: ['documentoCheck', 'azul', { titulo: 'Recibo' }],
     };
     // ícone e cor de um botão de texto que não está em BOTOES, pelo rótulo deduzido do nome do arquivo
     const ICONE_POR_TEXTO = [

@@ -11,6 +11,9 @@
     // Novidades de cada versão (a mais nova primeiro), mostradas na aba Sobre. Uma entrada por versão publicada,
     // em linguagem de usuário; o mesmo texto serve para a mensagem da tag v<versão> (notas da versão no GitHub).
     const NOVIDADES = [
+        ['2.0.3', [
+            'Tema: ícones para mais 15 botões e imagens relatados na 2.0.2 (Filtro Seleção, tesouraria, conciliação, OS, comercialização de veículos, markup)',
+        ]],
         ['2.0.2', [
             'Tema: ícones para mais de 60 botões e imagens (cadastro do veículo, pessoa e análise de crédito, tesouraria, notas e OS, balcão), relatados por quem usa',
             'Tema: na tesouraria, o saldo do documento controlado também aparece pela forma do saco de dinheiro (cheio, pela metade, vazio), não só pela cor',

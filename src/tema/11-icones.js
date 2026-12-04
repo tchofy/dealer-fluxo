@@ -163,6 +163,10 @@
         varinha: '<path d="M3.5 20.5l9.6-9.6"/><path d="M16.5 2.5L17.7 5.8L21.3 6.0L18.5 8.1L19.4 11.5L16.5 9.6L13.6 11.5L14.5 8.1L11.7 6.0L15.3 5.8z"/><path d="M6 5.5v2M5 6.5h2M20.5 15v2M19.5 16h2"/>',
         clipe: '<path d="M20.5 11.5l-8.4 8.4a5.2 5.2 0 0 1-7.4-7.4l8.6-8.6a3.5 3.5 0 0 1 4.9 4.9l-8.5 8.5a1.7 1.7 0 0 1-2.5-2.5l7.9-7.8"/>',
         cerquilha: '<path d="M10 3.5L8 20.5M16 3.5l-2 17M4.5 9h15.5M4 15h15.5"/>',
+        // fita de filme atrás (cor do texto) e o play na frente
+        filmePlay: '<g class="dt-k-texto" opacity=".6" stroke-width="1.5"><rect x="2.5" y="4" width="19" height="16" rx="1.5"/><path d="M6.5 4v16M17.5 4v16M2.5 8h4M2.5 12h4M2.5 16h4M17.5 8h4M17.5 12h4M17.5 16h4"/></g><path d="M10 8.5v7l5-3.5z" fill="currentColor" stroke-width="1.5"/>',
+        // folha (cor do texto) com "CFOP" escrito na cor do ícone
+        folhaCfop: '<path class="dt-k-texto" opacity=".6" stroke-width="1.5" d="M3.5 2.5h12l5 5v14h-17zM15.5 2.5v5h5"/><text x="12" y="16.6" text-anchor="middle" textLength="14" lengthAdjust="spacingAndGlyphs" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="7.4" fill="currentColor" stroke="none">CFOP</text>',
     };
     const SVG_ATRS = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
     // <svg> do ícone como elemento (sem innerHTML, que gera aviso na validação do AMO). Cada ícone é lido uma
