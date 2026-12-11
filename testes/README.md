@@ -68,6 +68,13 @@ Chromium simula rede lenta.
 - esquemas especiais: só o CSS do especial ativo entra, troca com o esquema e a fonte embutida carrega;
 - desempenho do tema numa grade grande (Veículo > Estoque > Estoque, Consultar com 100 registros e todos os tipos):
   a maior trava da tela com o tema ligado não passa de 3× a sem tema (ou +2 s). Conta sem esse item no menu: pulado;
+- desempenho do tema num relatório enorme do Reporting Services (Oficina > Relatórios > O.S. > O.S., tipo 6, de
+  01/01/2025 até hoje: ~39 mil linhas): gerado sem tema e com o tema, o "Aguarde" sai, o tema chega ao relatório,
+  a maior trava com o tema não passa de 3× a sem tema (ou +3 s) e o tempo até ficar pronto não passa de 1,5× (+20 s).
+  Leva ~2 min por tela (o servidor demora ~45 s para gerar);
+- teclado com o tema (Cadastro > Produto > Produto): o Tab sai do código do produto na mesma ordem de sem tema, e
+  Enter no botão Consultar do tema consulta;
+- janela maximizada aberta no cyberpunk (título mais alto) volta a ocupar a área ao trocar de esquema (sem vão embaixo);
 - botão "Início" (aparência e função) e indicador de carregamento (com rede lenta simulada), inclusive ao gerar um
   relatório (Financeiro > Relatórios > Contas a Receber > Títulos Emitidos a Receber);
 - avisos das telas (mensagens em vermelho do GeneXus): cartão no meio com "Copiar erro(s)" e "Fechar" à direita,

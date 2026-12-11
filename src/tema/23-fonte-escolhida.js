@@ -66,6 +66,8 @@
             if (observador) observador.disconnect();
             copias.forEach(cp => cp.remove());
             copias.clear();
+            const emMassa = doc.getElementById(PREFIXO + '-inline');      // regras de inlineEmMassa
+            if (emMassa) emMassa.remove();
             doc.querySelectorAll('[style],[bgcolor],font[color],font[size]').forEach(restaurarInline);
             removerProxies();
         }
@@ -81,6 +83,23 @@
         }
         aplicarFonte(c, escala);
         if (motorAtivo() && doc.readyState !== 'loading') ligar();
+        else if (motorAtivo()) quandoCorpo(adiantarEstilos);
+    }
+
+    // As cópias traduzidas das folhas e os ajustes entram assim que o <body> começa, não só no DOMContentLoaded: cada
+    // linha já chega com eles, em vez de o documento inteiro ser recalculado no fim (num relatório de 900 mil
+    // elementos, 6 a 14 s com a aba travada para cada folha nova). cssAjustes só olha o <head> (ExtJS, dhtmlx,
+    // relatório), então no fim o texto costuma ser o mesmo e garantirEstilo não mexe; a agenda (que olha o corpo)
+    // é pequena.
+    function quandoCorpo(fn) {
+        if (doc.body) { fn(); return; }
+        new MutationObserver((m, o) => { if (doc.body) { o.disconnect(); fn(); } }).observe(doc.documentElement, { childList: true });
+    }
+    function adiantarEstilos() {
+        if (!motorAtivo() || !trad || doc.readyState !== 'loading') return;
+        processarTodasFolhas();             // as folhas do <head> (no relatório, o <style> de 61 KB dele) já estão lá
+        garantirEstilo(PREFIXO + '-ajustes', escalarCss(cssAjustes(trad.esquema, trad.P)), false, PREFIXO + '-fonte');
+        if (ehRelatorioRs()) adiantarInlineRelatorio();
     }
 
     function ligar() {
@@ -95,7 +114,7 @@
         tempoLigar = performance.now() - t0;
         if (trad) {
             garantirEstilo(PREFIXO + '-base', cssBase(trad.esquema, trad.P), true);
-            garantirEstilo(PREFIXO + '-ajustes', escalarCss(cssAjustes(trad.esquema, trad.P)), false);
+            garantirEstilo(PREFIXO + '-ajustes', escalarCss(cssAjustes(trad.esquema, trad.P)), false, PREFIXO + '-fonte');
         }
         aplicarFonte(lerConfig(), escala);
         if (!observador) observador = new MutationObserver(aoMudarDom);
@@ -107,11 +126,11 @@
         const t = ev.target;
         if (motorAtivo() && t && t.tagName === 'LINK') processarFolha(t);
     }, true);
-    doc.addEventListener('DOMContentLoaded', () => { ligar(); });
+    doc.addEventListener('DOMContentLoaded', ligar);
     window.addEventListener('load', () => {
         if (!motorAtivo()) return;
         processarTodasFolhas();
-        if (trad) garantirEstilo(PREFIXO + '-ajustes', escalarCss(cssAjustes(trad.esquema, trad.P)), false);
+        if (trad) garantirEstilo(PREFIXO + '-ajustes', escalarCss(cssAjustes(trad.esquema, trad.P)), false, PREFIXO + '-fonte');
     });
     window.addEventListener('storage', ev => { if (ev.key === CHAVE) aplicar(); });
     if (midiaEscura) {

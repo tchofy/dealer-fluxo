@@ -111,6 +111,39 @@ ${MATIZES.map(m => `.dt-svg .dt-k-${m}{color:${c(P[m])}}`).join('\n')}
         s += `
 fieldset[id^="GROUPLEGENDA" i] td[data-dt-cat]{background:var(--dt-cat)!important;border-radius:5px;box-shadow:0 1px 2px rgba(0,0,0,${e.escuro ? .35 : .12})}
 `;
+        // Consulta Agendamento Diário: blocos de 10 min (data-dt-agenda, ver situacaoAgenda) e a legenda com o mesmo
+        // desenho. Cada situação tem cor E padrão (liso, listrado, pontilhado, contorno), não só a cor.
+        if (doc.querySelector('table[id^="TABLEBLOCOHORA_"], form[action^="wp_agendamentodiario" i]')) {
+            const leg = n => `form[action^="wp_agendamentodiario" i] .dt-amostra[data-dt-legenda="${n}"]`;
+            const sit = (k, n, css) => `table[id^="TABLEBLOCOHORA_"][data-dt-agenda="${k}"],${leg(n)}{${css}}`;
+            s += `
+table[id^="TABLEBLOCOHORA_"][data-dt-agenda],form[action^="wp_agendamentodiario" i] .dt-amostra[data-dt-legenda]{border:0!important;border-radius:3px!important;background-clip:padding-box}
+form[action^="wp_agendamentodiario" i] .dt-amostra[data-dt-legenda]{width:22px!important;height:16px!important}
+${sit('disponivel', 'img_legendacinzaclaro', `background:${x('fundo', 'borda', e.escuro ? .3 : .22)}!important;box-shadow:inset 0 0 0 1px ${x('fundo', 'borda', e.escuro ? .9 : 1)}`)}
+${sit('indisponivel', 'img_legendacinza', `background:repeating-linear-gradient(135deg,${x('fundo', 'apagado', e.escuro ? .4 : .45)} 0 1.5px,${x('fundo', 'borda', e.escuro ? .18 : .25)} 1.5px 5px)!important`)}
+${sit('ausente', 'imglegendalilas', `background:radial-gradient(circle,${x('fundo', 'magenta', .6)} 1.1px,transparent 1.6px) 0 0/5px 5px,${x('fundo', 'magenta', e.escuro ? .14 : .1)}!important`)}
+${sit('agendado', 'img_legendaazul', `background:${c(P.azul)}!important;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)`)}
+${sit('os', 'img_legendaverde', `background:${c(P.verde)}!important;box-shadow:inset 0 0 0 3px ${x('verde', 'fundo', .35)}`)}
+${sit('atrasado', 'img_legendavermelho', `background:repeating-linear-gradient(135deg,${c(P.vermelho)} 0 3px,${x('vermelho', 'fundo', .45)} 3px 6px)!important`)}
+table.TblPreta[id^="TABLEBLOCOHORA_"],${leg('img_legendapreta')}{box-shadow:0 0 0 2px ${c(P.texto)},0 0 8px ${x('fundo', 'texto', .5)}!important;position:relative;z-index:1}
+${leg('img_legendapreta')}{background:${x('fundo', 'borda', e.escuro ? .3 : .22)}!important}
+table[id^="TABLEBLOCOHORA_"][data-dt-agenda]:hover{outline:2px solid ${c(P.azul)};outline-offset:1px;position:relative;z-index:2}
+table[id^="TABLEBLOCOHORA_"][title*="/"]{cursor:pointer}
+table[id^="TABLEHORAFIXA_"][data-dt-agenda],table[id^="TABLEHORAFIXA_"][data-dt-agenda] td{border:0!important}
+table[id^="TABLEHORAFIXA_"][data-dt-agenda]{border-radius:0!important;background:${c(P.superficie)}!important;box-shadow:inset 0 -2px 0 ${x('superficie', 'azul', .55)}}
+/* a barra das horas é uma faixa só (a hora atual "desliza" por ela): cantos redondos só nas pontas */
+#GridhoraContainerTbl>tbody>tr>td:first-child table[id^="TABLEHORAFIXA_"][data-dt-agenda]{border-radius:5px 0 0 5px!important}
+#GridhoraContainerTbl>tbody>tr>td:last-child table[id^="TABLEHORAFIXA_"][data-dt-agenda]{border-radius:0 5px 5px 0!important}
+table[id^="TABLEHORAFIXA_"][data-dt-agenda="agora"]{background:${c(P.azul)}!important;box-shadow:0 0 10px ${x('fundo', 'azul', .5)}}
+table[id^="TABLEHORAFIXA_"][data-dt-agenda] span{color:${c(P.texto)}!important;letter-spacing:.3px}
+table[id^="TABLEHORAFIXA_"][data-dt-agenda="agora"] span{color:${c(P.fundo)}!important}
+table[id^="TABLECONSUTORPRODUTIVO_"],table[id^="TABLECONSUTORPRODUTIVO_"] td{border:0!important}
+table[id^="TABLECONSUTORPRODUTIVO_"]{background:${c(P.superficie)}!important;border-radius:4px!important;box-shadow:inset 3px 0 0 ${c(P.azul)}}
+table[id^="TABLECONSUTORPRODUTIVO_"] td{padding-left:7px!important}
+table[id^="TABLECONSUTORPRODUTIVO_"] span{color:${c(P.texto)}!important}
+table.QuadroTDBTable02HorarioH{border-color:${x('fundo', 'borda', .8)}!important}
+`;
+        }
         // árvore YUI (Delegar, Grupo de Acesso > Menu): o ícone do nó é fundo inline do <a> (padding-left 20px)
         const noArvore = (arq, nome, cor) => `a.BasicNodeTextDecoration[style*="${arq}" i]{background-image:none!important;position:relative}
 a.BasicNodeTextDecoration[style*="${arq}" i]::before{content:'';position:absolute;left:0;top:50%;width:16px;height:16px;margin-top:-6px;background-color:${c(P[cor])};${mascara(nome, '16px')}}
@@ -210,16 +243,20 @@ li:has(.W5Portal_Icon_Logout) + li img.x-menu-item-icon.W5Portal_Icon_Logout{${m
         return s;
     }
 
-    function garantirEstilo(id, css, inicio) {
+    // Trocar o texto de uma folha ou mudá-la de lugar recalcula o estilo do documento inteiro (num relatório de
+    // 900 mil elementos, 4 a 14 s cada vez): só mexe quando muda. antesDe: id da folha que tem de vir depois desta.
+    function garantirEstilo(id, css, inicio, antesDe) {
         let el = doc.getElementById(id);
         if (!el) {
             el = doc.createElement('style');
             el.id = id;
             el.setAttribute('data-dealer-tema', '');
         }
-        el.textContent = css;
+        if (el.textContent !== css) el.textContent = css;
         const pai = doc.head || doc.documentElement;
+        const depois = antesDe && doc.getElementById(antesDe);
         if (inicio) { if (pai.firstChild !== el) pai.insertBefore(el, pai.firstChild); }
+        else if (depois && depois.parentNode === pai) { if (el.nextElementSibling !== depois) pai.insertBefore(el, depois); }
         else if (el.parentNode !== pai || el !== pai.lastElementChild) pai.appendChild(el);
     }
 

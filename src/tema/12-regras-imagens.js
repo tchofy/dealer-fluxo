@@ -441,6 +441,21 @@
         // Relatos 2.0.2
         btnfixo: ['Fixo', 'chaveMartelo', 'laranja'],
         btnprodutofaixas: ['Faixas', 'cifrao', 'verde'],
+        // Relatos 2.0.3
+        btn_dadoslocacao: ['Dados da Locação', 'casa', 'laranja'],
+        btncestaoic1: ['Cesta OIC', 'carrinho', 'azul'],
+        btnconfirmaragendamento: ['Confirmar Agendamento', 'calendarioCheck', 'verde'],
+        btncontatodcheck: ['Contato Cliente', 'usuario', 'azul'],
+        btninclusaoautomatica: ['Inclusão Automática', 'engrenagem', 'azul'],
+        btnliberarentrega: ['Liberar Entrega', 'check', 'verde'],
+        btnpagamentodia: ['Pagamento Dia', 'sacoDinheiro', 'verde'],
+        btnprodutivo: ['Produtivo', 'usuarioFerramenta', 'azul'],
+        btnreagendar: ['Reagendar', 'calendarioRelogio', 'azul'],
+        btnrequisicaocompra: ['Req. Compra', 'enviar', 'verde'],
+        btntestacomunicacao: ['Testa Comunicação', 'nuvemTroca', 'azul'],
+        // Relatos 2.0.4
+        btnagendar: ['Agendar', 'calendario', 'azul'],
+        btncliente: ['Cliente', 'usuario', 'azul'],
     };
     // Ícones: nome do arquivo -> [ícone, cor, {titulo, caixa (cara de botão), clique}]
     const IMG_ICONES = {
@@ -752,6 +767,21 @@
         icotesourariaconciliado: ['documentoCheck', 'verde', { titulo: 'Status: conciliado' }],
         // 18x18, sem espaço para texto
         btnrecibo1: ['documentoCheck', 'azul', { titulo: 'Recibo' }],
+        // Relatos 2.0.3
+        filtro: ['filtro', 'azul', { titulo: 'Filtro' }],
+        icocalendarioverde: ['calendarioCheck', 'verde'],
+        icocarrinhook: ['carrinhoCheck', 'verde', { titulo: 'Comprar' }],
+        icodesconto: ['etiqueta', 'azul', { titulo: 'Desconto' }],
+        icoimagem: ['imagem', 'azul', { titulo: 'Imagem' }],
+        icoselclasabc: ['textoAbc', 'azul'],
+        icoselgrupolucratividade: ['grafico', 'verde'],
+        icoselgrupoproduto: ['pacote', 'laranja'],
+        icoseltipocreditodebito: ['cifrao', 'vermelho'],
+        icotarefas: ['checklist', 'verde', { titulo: 'Tarefas' }],
+        // Relatos 2.0.4
+        ico_voltar: ['desfazer', 'azul', { titulo: 'Voltar' }],
+        icodocumentoclaim: ['documentoCheck', 'azul'],          // "Clique se o Endereço Mudou" (só a variante D foi vista)
+        icoselempresa30sel: ['predio', 'verde'],                // casa com ponto verde (empresa escolhida; a versão sem Sel não existe no servidor)
     };
     // ícone e cor de um botão de texto que não está em BOTOES, pelo rótulo deduzido do nome do arquivo
     const ICONE_POR_TEXTO = [
@@ -815,7 +845,7 @@
         else if (/legenda/.test(nome)) r = { tipo: 'amostra' };
         else if (nome === 'portuguese') r = { tipo: 'figura', classe: 'dt-bandeira-br', titulo: 'Português' };   // bandeira do Brasil desenhada
         else if (/^(icobranco|img_transparente|transparencia|hide)$/.test(nome)) r = { tipo: 'vazio' };   // espaços em branco de propósito
-        else if (/^(barcode_scanner|multichannelmessage|semfoto|gp_normal_btn|icoradionbuttond?)$/.test(nome)) r = { tipo: 'manter' };   // ilustrações / widgets   // espaço em branco de propósito (ex. peça sem marca)
+        else if (/^(barcode_scanner|multichannelmessage|semfoto|gp_normal_btn|icoradionbuttond?|img_agendamento(on|off))$/.test(nome)) r = { tipo: 'manter' };   // ilustrações / widgets   // espaço em branco de propósito (ex. peça sem marca)
         else if (/^tab(begin|end)?(un)?selected(un)?(selected|end)?$|^tab(begin|end)(un)?selected$/.test(nome)) r = { tipo: 'vazio' };
         else if ((x = IMG_ICONES[nome])) r = Object.assign({ tipo: 'icone', icone: x[0], cor: x[1] }, x[2]);
         else if ((x = BOTOES[nome])) r = Object.assign({ tipo: 'texto', texto: x[0], icone: x[1], cor: x[2] }, x[3]);

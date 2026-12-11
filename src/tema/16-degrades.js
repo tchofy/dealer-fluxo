@@ -157,7 +157,8 @@
             copia.setAttribute('data-dealer-tema', '');
             copias.set(no, copia);
         }
-        copia.textContent = saida.join('\n');
+        const texto = saida.join('\n');
+        if (copia.textContent !== texto) copia.textContent = texto;     // mesmo texto: não recalcula o documento todo
         if (no.nextSibling !== copia) no.parentNode && no.parentNode.insertBefore(copia, no.nextSibling);
     }
 

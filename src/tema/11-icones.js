@@ -32,7 +32,8 @@
         prancheta: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',
         chave: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
         usuarios: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2c2.4.6 4 2.6 4 5.8"/>',
-        usuarioFerramenta: '<circle cx="9" cy="7.5" r="3.5"/><path d="M2 20c0-4 3-6.5 7-6.5 1.4 0 2.6.3 3.6.8"/><path d="M14 21l4.2-4.2M21.5 14.2a2.6 2.6 0 0 1-3.3 2.6M21.5 14.2l-1.6 1.1-1.5-1.5 1.1-1.6a2.6 2.6 0 0 0-3.1 3.3"/>',
+        // pessoa com chave inglesa cheia (o mesmo desenho da 'chave', menor, no canto): Produtivo, Selecionar Produtivo
+        usuarioFerramenta: '<circle cx="8.5" cy="7" r="3.5"/><path d="M2 20.5c0-4 2.9-6.5 6.5-6.5 1.2 0 2.3.25 3.2.7"/><path d="M18.42 13.38a2.4 2.4 0 0 0 -3.24 3.24L11.4 20.4l1.8 1.8 3.78 -3.78a2.4 2.4 0 0 0 3.24 -3.24l-1.56 1.56 -1.44 -0.36 -0.36 -1.44z" fill="currentColor" stroke-width="1"/>',
         usuarioMais: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/>',
         carrinho: '<path d="M3 4h2l2.5 11h11L21 7H6.4"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/>',
         janelaNova: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M12 12v5M9.5 14.5h5"/>',
@@ -167,6 +168,10 @@
         filmePlay: '<g class="dt-k-texto" opacity=".6" stroke-width="1.5"><rect x="2.5" y="4" width="19" height="16" rx="1.5"/><path d="M6.5 4v16M17.5 4v16M2.5 8h4M2.5 12h4M2.5 16h4M17.5 8h4M17.5 12h4M17.5 16h4"/></g><path d="M10 8.5v7l5-3.5z" fill="currentColor" stroke-width="1.5"/>',
         // folha (cor do texto) com "CFOP" escrito na cor do ícone
         folhaCfop: '<path class="dt-k-texto" opacity=".6" stroke-width="1.5" d="M3.5 2.5h12l5 5v14h-17zM15.5 2.5v5h5"/><text x="12" y="16.6" text-anchor="middle" textLength="14" lengthAdjust="spacingAndGlyphs" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="7.4" fill="currentColor" stroke="none">CFOP</text>',
+        // carrinho com check (Comprar Serviço Adicional), quadro com paisagem (imagem) e o texto ABC (Classificação ABC)
+        carrinhoCheck: '<g class="dt-k-texto" opacity=".6"><path d="M3 4h2l2.5 11h11L21 7H6.4"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></g><path d="M10.2 10.6l2.1 2.1 4.2-4.2" stroke-width="2.2"/>',
+        imagem: '<rect class="dt-k-texto" opacity=".6" x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M3.5 18.5l5.5-5.5 3.5 3.5 3-3 5 5"/>',
+        textoAbc: '<text x="12" y="16.2" text-anchor="middle" textLength="21" lengthAdjust="spacingAndGlyphs" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="11.5" fill="currentColor" stroke="none">ABC</text>',
     };
     const SVG_ATRS = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
     // <svg> do ícone como elemento (sem innerHTML, que gera aviso na validação do AMO). Cada ícone é lido uma

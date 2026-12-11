@@ -51,6 +51,7 @@
         }
         garantirContraste(el, reg, vistos);
         corDeCategoria(el, reg);
+        situacaoAgenda(el, reg);
         if (attrCor && !vistos.has('color')) {
             const c = lerCor(attrCor);
             if (c) { st.setProperty('color', trad.traduzir(c, 'texto')); reg['color'] = [attrCor, st.getPropertyValue('color'), '', true]; }
@@ -114,6 +115,31 @@
         el.style.setProperty('--dt-cat-borda', corCss(misturar(P.fundo, cor, escuro ? .55 : .5)));
         el.setAttribute('data-dt-cat', '');
     }
+    // Consulta Agendamento Diário (wp_agendamentodiario.aspx): cada bloco de 10 minutos é uma tabelinha com a cor
+    // da situação no style. Traduzidas uma a uma, Disponível e Almoço ficam quase iguais e a legenda deixa de bater.
+    // A cor original vira data-dt-agenda e o CSS (cssImagens) desenha cada situação com cor E padrão próprios.
+    const AGENDA_SITUACOES = { '0000ff': 'agendado', '009600': 'os', a0a0a0: 'indisponivel', dcdcdc: 'disponivel', c8bee6: 'ausente' };
+    const SEL_AGENDA = 'table[id^="TABLEBLOCOHORA_"], table[id^="TABLEHORAFIXA_"]';
+    function situacaoAgenda(el, reg) {
+        const r = reg['background-color'];
+        if (!r || !el.matches || !el.matches(SEL_AGENDA)) return;
+        const o = lerCor(r[0]);
+        let k = null;
+        if (o && o[3] > 0) {
+            const hex = corCss([o[0], o[1], o[2], 1]).slice(1);
+            if (el.id.startsWith('TABLEHORAFIXA_')) k = hex === 'dcdcdc' ? 'agora' : 'hora';      // hora atual: cinza com borda preta
+            else k = AGENDA_SITUACOES[hex] || (o[0] > 170 && o[1] < 110 && o[2] < 110 ? 'atrasado' : null);   // atraso: pelo tom vermelho
+        }
+        if (k) el.setAttribute('data-dt-agenda', k); else el.removeAttribute('data-dt-agenda');
+    }
+
+    // Relatórios do Reporting Services ("Microsoft Report", dentro de aprc_reportingservices.aspx): só as cores
+    // traduzidas. Num relatório grande (Oficina > Relatórios > O.S. > O.S., tipo 6, quase 2 anos: 39 mil linhas, 900
+    // mil elementos) qualquer mudança de estilo recalcula tudo (4 a 15 s): ver inlineEmMassa e adiantarInlineRelatorio.
+    function ehRelatorioRs() {
+        return !!doc.querySelector('meta[name="Generator" i][content^="Microsoft Report" i]');
+    }
+
     function limparCategoria(el) {
         el.removeAttribute('data-dt-cat');
         for (const v of ['--dt-cat', '--dt-cat-fundo', '--dt-cat-sobre', '--dt-cat-borda']) el.style.removeProperty(v);
@@ -131,6 +157,7 @@
         }
         if (el.hasAttribute('data-dt-contraste')) { el.removeAttribute('data-dt-contraste'); el.style.removeProperty('--dt-contraste'); }
         if (el.hasAttribute('data-dt-cat')) limparCategoria(el);
+        el.removeAttribute && el.removeAttribute('data-dt-agenda');
         inline.delete(el);
     }
 
@@ -138,7 +165,73 @@
         if (raiz.nodeType !== 1) return;
         processarInline(raiz);
         const lista = raiz.querySelectorAll('[style],[bgcolor],font[color],font[size]');
+        if (raiz === doc.documentElement && lista.length > LIMITE_INLINE_EM_MASSA && trad) {
+            const resto = inlineEmMassa(lista);
+            if (resto) { for (const el of resto) processarInline(el); return; }
+        }
         for (let i = 0; i < lista.length; i++) processarInline(lista[i]);
+    }
+
+    // Documento enorme (ex. relatório O.S. tipo 6 do Reporting Services: 900 mil elementos, 540 mil células com
+    // style="background-color:white|silver"): traduzir célula por célula levava ~24 s, mais ~19 s recalculando os
+    // estilos, e a aba estourava a memória. Mas são poucas declarações diferentes (ali, 4): cada uma vira UMA regra
+    // com !important que acha o texto exato no atributo style (o atributo não muda; com o tema desligado ou trocado,
+    // a folha sai ou é refeita). O que uma regra não cobre bem segue elemento por elemento: atalhos (background:,
+    // border:), !important, imagem de fundo, tamanho de letra, fundo translúcido, bgcolor e <font>, elementos do
+    // próprio tema e os já traduzidos. Sem ajuste de contraste nem categorias (telas assim são relatórios).
+    const LIMITE_INLINE_EM_MASSA = 20000;
+    // Relatório ainda carregando (o servidor manda as linhas aos poucos, ~45 s no maior): com 2000 linhas já dá para
+    // conhecer as declarações (no relatório de O.S., as 4 aparecem logo); as regras entram aí e as linhas seguintes já
+    // chegam com a cor traduzida. No fim, varrerInline refaz a conta e, se nada mudou, a folha fica como está.
+    // Os poucos que seguem um a um (as tabelas de fora, com border: etc.) já são traduzidos aqui: mexer no estilo de
+    // um ancestral depois de tudo carregado refaz o layout do relatório inteiro (~6 s); no fim, já traduzidos, ficam.
+    function adiantarInlineRelatorio() {
+        if (doc.__dtAdiantarInline) return;
+        doc.__dtAdiantarInline = true;
+        const linhas = doc.getElementsByTagName('tr');
+        const t = setInterval(() => {
+            if (!trad || !motorAtivo() || doc.readyState !== 'loading') { clearInterval(t); return; }
+            if (linhas.length < 2000) return;
+            clearInterval(t);
+            const resto = inlineEmMassa(doc.querySelectorAll('[style],[bgcolor],font[color],font[size]'));
+            if (resto) for (const el of resto) processarInline(el);
+        }, 300);
+    }
+    const RE_DECLARACAO = /(^|;)([^;:]*):([^;]*)/g;
+    const RE_ATALHO_COR = /^\s*(background|border|border-(top|right|bottom|left|block|inline)(-(start|end))?|outline|text-decoration|column-rule|text-emphasis)\s*$/i;
+    function inlineEmMassa(lista) {
+        const regras = new Map();          // trecho exato do atributo -> [propriedade, valor]
+        const resto = [];
+        for (let i = 0; i < lista.length; i++) {
+            const el = lista[i];
+            const s = el.getAttribute('style');
+            if (!s) { resto.push(el); continue; }                               // bgcolor, <font color/size>
+            if (el.hasAttribute('bgcolor') || el.tagName === 'FONT' || el.hasAttribute('data-dealer-tema') || inline.has(el)) { resto.push(el); continue; }
+            let sozinho = false;
+            const achados = [];
+            RE_DECLARACAO.lastIndex = 0;
+            let m;
+            while ((m = RE_DECLARACAO.exec(s))) {
+                const prop = m[2].trim().toLowerCase(), papel = papelDe(prop);
+                if (!papel) { if (RE_ATALHO_COR.test(prop)) { sozinho = true; break; } continue; }
+                if (papel === 'fonte') { if (escala === 1) continue; sozinho = true; break; }
+                if (prop === 'background-image' || /!\s*important/i.test(m[3]) || (prop === 'background-color' && /(^|;)\s*opacity\s*:/i.test(s))) { sozinho = true; break; }
+                achados.push([(m[2] + ':' + m[3]).toLowerCase(), prop, m[3].trim()]);    // WHITE e white: a mesma regra
+            }
+            if (sozinho) { resto.push(el); continue; }
+            for (const [trecho, prop, valor] of achados) if (!regras.has(trecho)) regras.set(trecho, [prop, valor]);
+            if (regras.size > 200) return null;                                 // variado demais: elemento por elemento
+        }
+        const q = t => '"' + t.replace(/["\\]/g, '\\$&').replace(/\n/g, '\\a ') + '"';
+        let css = '';
+        for (const [trecho, [prop, valor]] of regras) {
+            const novo = trad.traduzirValor(valor, papelDe(prop));
+            if (!novo || novo === valor) continue;
+            const sel = [`[style=${q(trecho)} i]`, `[style^=${q(trecho + ';')} i]`, `[style*=${q(';' + trecho + ';')} i]`, `[style$=${q(';' + trecho)} i]`].join(',');
+            css += `:is(${sel}):not([data-dealer-tema]){${prop}:${novo}!important}\n`;
+        }
+        garantirEstilo(PREFIXO + '-inline', css, false, PREFIXO + '-ajustes');
+        return resto;
     }
 
     function aoMudarDom(registros) {

@@ -11,6 +11,14 @@
     // Novidades de cada versão (a mais nova primeiro), mostradas na aba Sobre. Uma entrada por versão publicada,
     // em linguagem de usuário; o mesmo texto serve para a mensagem da tag v<versão> (notas da versão no GitHub).
     const NOVIDADES = [
+        ['2.0.4', [
+            'Tema: o Tab não volta mais para o mesmo campo (ex.: código em Cadastro > Produto > Produto), e Enter nos botões do tema funciona (antes só o Espaço)',
+            'Tema: relatórios muito grandes (ex.: O.S. de quase 2 anos) não travam mais a aba nem esgotam a memória',
+            'Tema: Consulta Agendamento Diário com cor e desenho por situação (agendado, em OS, atrasado, indisponível...), também na legenda',
+            'Tema: filtros da esquerda em Veículo > Estoque, paginação de CRM > Pesquisa e botões dos tipos da OS (C1, R5, R6) com visual novo',
+            'Janelas maximizadas voltam a ocupar a tela toda depois de trocar o tema (antes sobrava um vão embaixo)',
+            'Tema: ícones para mais 26 botões e imagens relatados na 2.0.3',
+        ]],
         ['2.0.3', [
             'Tema: ícones para mais 15 botões e imagens relatados na 2.0.2 (Filtro Seleção, tesouraria, conciliação, OS, comercialização de veículos, markup)',
         ]],

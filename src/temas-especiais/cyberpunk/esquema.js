@@ -153,4 +153,20 @@ div.x-tip{border-radius:0!important;border-color:${R}!important;background:#0d0f
 /* calendário e janelas de diálogo do GeneXus */
 div.calendar,div.calendarcombo,div.PopupBorder,div.DVelop-Dialog>.DVelop-Panel{border-radius:0!important;border-color:${R}!important}
 div.calendar tbody td.day{border-radius:0!important}
+/* Consulta Agendamento Diário: blocos quadrados, os ocupados com o canto cortado, ciano sob o mouse, hora atual em etiqueta amarela */
+html table[id^="TABLEBLOCOHORA_"][data-dt-agenda],html form .dt-amostra[data-dt-legenda]{border-radius:0!important}
+html table[id^="TABLEBLOCOHORA_"]:is([data-dt-agenda="agendado"],[data-dt-agenda="os"],[data-dt-agenda="atrasado"]),
+html form .dt-amostra:is([data-dt-legenda="img_legendaazul"],[data-dt-legenda="img_legendaverde"],[data-dt-legenda="img_legendavermelho"]){clip-path:${corte(5)}}
+html table[id^="TABLEBLOCOHORA_"][data-dt-agenda="agendado"],html form .dt-amostra[data-dt-legenda="img_legendaazul"]{background:${R}!important;box-shadow:0 0 6px rgba(255,95,86,.55)!important}
+html table[id^="TABLEBLOCOHORA_"][data-dt-agenda="disponivel"],html form .dt-amostra[data-dt-legenda="img_legendacinzaclaro"]{background:#13161c!important;box-shadow:inset 0 0 0 1px ${RD}!important}
+html table[id^="TABLEBLOCOHORA_"][data-dt-agenda="atrasado"],html form .dt-amostra[data-dt-legenda="img_legendavermelho"]{background:repeating-linear-gradient(135deg,#ff3b8d 0 3px,${BG} 3px 5px)!important}
+html table.TblPreta[id^="TABLEBLOCOHORA_"],html form .dt-amostra[data-dt-legenda="img_legendapreta"]{box-shadow:0 0 0 2px #f3e600,0 0 8px rgba(243,230,0,.55)!important;clip-path:none!important}
+html table[id^="TABLEBLOCOHORA_"][data-dt-agenda]:hover{outline:1px solid ${CY}!important;outline-offset:1px;filter:drop-shadow(0 0 4px rgba(94,246,255,.7));clip-path:none!important}
+html table[id^="TABLEHORAFIXA_"][data-dt-agenda]{border-radius:0!important;background:#11141a!important;box-shadow:inset 0 -2px 0 ${R}!important}
+html #GridhoraContainerTbl>tbody>tr>td:last-child table[id^="TABLEHORAFIXA_"][data-dt-agenda]{clip-path:${corteTopo(6)}}
+html table[id^="TABLEHORAFIXA_"][data-dt-agenda] span{font-family:${F}!important;font-weight:700!important;font-size:12.5px!important;letter-spacing:.08em;color:${RT}!important}
+html table[id^="TABLEHORAFIXA_"][data-dt-agenda="agora"]{background:#f3e600!important;box-shadow:none!important}
+html table[id^="TABLEHORAFIXA_"][data-dt-agenda="agora"] span{color:${ESC}!important}
+html table[id^="TABLECONSUTORPRODUTIVO_"]{border-radius:0!important;background:#11141a!important;box-shadow:inset 3px 0 0 ${R},inset 0 0 0 1px ${RD}!important;clip-path:${corte(6)}}
+html table[id^="TABLECONSUTORPRODUTIVO_"] span{font-family:${F}!important;font-weight:600!important;font-size:11.5px!important;letter-spacing:.05em;color:${RT}!important}
 `; } },

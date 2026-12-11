@@ -129,6 +129,55 @@ td[bgcolor]:has(span[id*="CTLPAGINACAO" i], input[id^="IMGPAGE" i]){background:$
 td[bgcolor]:has(span[id*="CTLPAGINACAO" i], input[id^="IMGPAGE" i]) :is(span,font){color:${c(P.texto)}!important}
 td[bgcolor]:has(span[id*="CTLPAGINACAO" i], input[id^="IMGPAGE" i]) span[id*="CTLPAGINACAO" i]{font-weight:600}
 td[bgcolor]:has(span[id*="CTLPAGINACAO" i], input[id^="IMGPAGE" i]) .dt-icone{color:${c(P.texto)}}
+/* o mesmo rodapé com o bgcolor na linha inteira (CRM > Pesquisas: "Marcar / Desmarcar Todos", setas e "1 /15"):
+   a barra é desenhada nas células, com os cantos redondos nas pontas */
+tr[bgcolor]:has(input[id^="IMGPAGE" i]){background:transparent!important;background-image:none!important}
+tr[bgcolor]:has(input[id^="IMGPAGE" i])>td{background:${c(P.elevado)}!important;background-image:none!important;color:${c(P.texto)}!important;
+  border-top:1px solid ${c(P.borda)}!important;border-bottom:1px solid ${c(P.borda)}!important;padding:3px 8px!important}
+tr[bgcolor]:has(input[id^="IMGPAGE" i])>td:first-child{border-left:1px solid ${c(P.borda)}!important;border-radius:8px 0 0 8px}
+tr[bgcolor]:has(input[id^="IMGPAGE" i])>td:last-child{border-right:1px solid ${c(P.borda)}!important;border-radius:0 8px 8px 0;font-weight:600}
+tr[bgcolor]:has(input[id^="IMGPAGE" i]) :is(span,font,td){color:${c(P.texto)}!important}
+tr[bgcolor]:has(input[id^="IMGPAGE" i]) .dt-icone{color:${c(P.texto)}}
+tr[bgcolor]:has(input[id^="IMGPAGE" i]) span.AttSemBorda{font-weight:600!important;display:inline-flex;align-items:center;gap:6px}
+/* Veículo > Estoque (wp_veiculoestoque.aspx): a coluna de filtros da esquerda (Tipo Venda, Estoque, Marca, Família,
+   Modelo, Tipo Faturamento...) vira um cartão: títulos pequenos com divisória, itens como linhas (sem sublinhado,
+   destaque ao passar o mouse) e a quantidade num selo; nomes longos quebram em vez de alargar a tela */
+form[action^="wp_veiculoestoque" i] #TABLEFILTROESQUERDA{background:${c(P.superficie)}!important;border:1px solid ${c(P.borda)}!important;
+  border-radius:8px;border-collapse:separate!important;border-spacing:0!important;padding:4px 6px 8px;width:250px}
+form[action^="wp_veiculoestoque" i] #TABLEFILTROESQUERDA table{width:100%;border-spacing:0!important}
+form[action^="wp_veiculoestoque" i] #TABLEFILTROESQUERDA td{padding:0!important;background:transparent!important}
+form[action^="wp_veiculoestoque" i] #TABLEFILTROESQUERDA .TextVecComFiltro{display:block;margin:10px 0 3px;padding:0 2px 3px;
+  border-bottom:1px solid ${c(P.borda)};color:${c(P.apagado)}!important;font-family:inherit!important;font-style:normal!important;
+  font-weight:700!important;font-size:10.5px!important;letter-spacing:.06em;text-transform:uppercase}
+form[action^="wp_veiculoestoque" i] #TABLEFILTROESQUERDA tr[class^="FreeStyleGrid"]>td{border-radius:5px}
+form[action^="wp_veiculoestoque" i] #TABLEFILTROESQUERDA tr[class^="FreeStyleGrid"]:hover>td{background:${x('superficie', 'azul', e.escuro ? .16 : .1)}!important}
+form[action^="wp_veiculoestoque" i] #TABLEFILTROESQUERDA tr[class^="FreeStyleGrid"] table td{vertical-align:middle!important;padding:2px 3px!important}
+form[action^="wp_veiculoestoque" i] #TABLEFILTROESQUERDA .ReadonlyAttVecComFiltro{font-style:normal!important;white-space:normal}
+form[action^="wp_veiculoestoque" i] #TABLEFILTROESQUERDA .ReadonlyAttVecComFiltro a{color:${c(P.texto)}!important;text-decoration:none!important;
+  font-style:normal!important;font-size:12px!important;overflow-wrap:anywhere}
+form[action^="wp_veiculoestoque" i] #TABLEFILTROESQUERDA .ReadonlyAttVecComFiltro a:hover{color:${c(P.azul)}!important;text-decoration:underline!important}
+form[action^="wp_veiculoestoque" i] #TABLEFILTROESQUERDA tr[class^="FreeStyleGrid"] table td{text-align:left!important}
+form[action^="wp_veiculoestoque" i] #TABLEFILTROESQUERDA tr[class^="FreeStyleGrid"] table td.TextVecComSeparator{width:1%;padding:0!important}
+form[action^="wp_veiculoestoque" i] #TABLEFILTROESQUERDA tr[class^="FreeStyleGrid"] table td:last-child:not(:first-child){text-align:right!important;white-space:nowrap;width:1%}
+form[action^="wp_veiculoestoque" i] #TABLEFILTROESQUERDA tr[class^="FreeStyleGrid"] table td:last-child:not(:first-child) font{font-size:0!important}
+form[action^="wp_veiculoestoque" i] #TABLEFILTROESQUERDA .ReadonlyAttVecComFiltroNum{display:inline-block;min-width:16px;padding:0 6px;
+  border-radius:9px;background:${c(P.fundo)};border:1px solid ${c(P.borda)};color:${c(P.apagado)}!important;font-size:10.5px!important;
+  font-style:normal!important;font-weight:600;line-height:16px;text-align:center}
+form[action^="wp_veiculoestoque" i] #TABLEFILTROESQUERDA .AttVecComFiltroNum a{color:${c(P.azul)}!important;text-decoration:none!important;
+  font-style:normal!important;font-weight:600;font-size:11px!important}
+/* OS (wp_oficinadados.aspx): os tipos da OS no alto (C1, R5, R6...) viram um grupo de botões grudados: cantos
+   redondos só nas pontas (o do meio fica quadrado); um tipo sozinho é redondo dos dois lados */
+form[action^="wp_oficinadados" i] #GridtipoosContainerTbl{border-collapse:separate!important;border-spacing:0!important}
+form[action^="wp_oficinadados" i] #GridtipoosContainerTbl td{padding:0!important;background:transparent!important}
+form[action^="wp_oficinadados" i] #GridtipoosContainerTbl .ReadonlyAttVecComSubTitle a{display:inline-block;min-width:30px;padding:6px 14px;
+  background:${c(P.elevado)};border:1px solid ${c(P.borda)};color:${c(P.texto)}!important;text-align:center;text-decoration:none!important;
+  font-family:inherit!important;font-style:normal!important;font-weight:700!important;font-size:13px!important;line-height:16px}
+form[action^="wp_oficinadados" i] #GridtipoosContainerTbl .ReadonlyAttVecComSubTitle a:hover{background:${x('elevado', 'azul', e.escuro ? .22 : .14)};
+  border-color:${c(P.azul)};color:${c(P.texto)}!important;position:relative;z-index:1}
+form[action^="wp_oficinadados" i] #GridtipoosContainerTbl td[id^="GridtipoosContainerRow_"]:not(:first-child) a{margin-left:-1px}
+form[action^="wp_oficinadados" i] #GridtipoosContainerTbl td[id^="GridtipoosContainerRow_"]:first-child a{border-radius:8px 0 0 8px}
+form[action^="wp_oficinadados" i] #GridtipoosContainerTbl td[id^="GridtipoosContainerRow_"]:last-child a{border-radius:0 8px 8px 0}
+form[action^="wp_oficinadados" i] #GridtipoosContainerTbl td[id^="GridtipoosContainerRow_"]:first-child:last-child a{border-radius:8px}
 table.WorkWith>*>tr[class$="Selection"],table.Grid>*>tr[class$="Selection"]{background-color:${x('fundo', 'azul', e.escuro ? .24 : .14)}}
 /* tela de login (LoginAux.aspx): a caixa #TABLELOGIN (border=1, fundo cinza inline) vira um cartão como as grades:
    cabeçalho com o nome da empresa e o logo, corpo com os campos e rodapé com a versão */

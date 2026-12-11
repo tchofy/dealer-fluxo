@@ -37,6 +37,7 @@
             if (!a) return null;
             px = doc.createElement('span');
             px.className = 'dt-img dt-amostra';
+            px.setAttribute('data-dt-legenda', regra.arquivo || '');     // CSS de legendas próprias (ex. Agendamento Diário)
             px.style.width = (el.width || a[2]) + 'px';
             px.style.height = (el.height || a[3]) + 'px';
             px.style.backgroundColor = trad.traduzir(a[0], 'fundo');
@@ -85,7 +86,13 @@
             const botao = !noLink && (clicavel || regra.clique || tipo === 'texto' || regra.caixa);
             // <img> dentro de <a>: um <span> dentro do link, o clique sobe sozinho
             px = doc.createElement(botao ? 'button' : 'span');
-            if (botao) px.type = 'button';
+            if (botao) {
+                px.type = 'button';
+                // fora de qualquer <form> (form apontando para um id que não existe): o GeneXus guarda a posição de cada
+                // campo em form.elements na carga (gxIndex) e acha o próximo do Tab por ela; um <button> novo dentro do
+                // form desloca tudo, e o Tab voltava para o mesmo campo (Cadastro > Produto > Produto, código do produto)
+                px.setAttribute('form', 'dt-sem-formulario');
+            }
             px.className = 'dt-img dt-' + tipo + (regra.caixa ? ' dt-caixa' : '') + (regra.desativado ? ' dt-desativado' : '');
             if (tipo === 'texto') {
                 const texto = regra.texto || rotuloDoArquivo(src) || el.title || el.alt || '';
@@ -146,6 +153,15 @@
                     el.click();
                 });
                 if (!botao && !clicavel) px.style.cursor = '';
+                // Enter no botão: o GeneXus trata o Enter no body (cancela o evento e roda a lógica dele, que só conhece os
+                // controles do site), e o botão nunca recebia o clique (Espaço funcionava: o clique vem no keyup). Aqui o
+                // Enter vira o clique e não sobe até o GeneXus (Cadastro > Produto > Produto, Consultar)
+                if (botao) px.addEventListener('keydown', ev => {
+                    if (ev.key !== 'Enter' || ev.repeat || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    px.click();
+                });
             }
             const hs = parseInt(el.getAttribute('hspace'), 10), vs = parseInt(el.getAttribute('vspace'), 10);
             if (hs || vs) px.style.margin = `${vs || 0}px ${hs || 0}px`;
@@ -181,6 +197,10 @@
         if (px) px.remove();
         proxyDe.delete(el);
         el.removeAttribute('data-dt-oculto');
+        if ('__dtTabindex' in el) {
+            if (el.__dtTabindex === null) el.removeAttribute('tabindex'); else el.setAttribute('tabindex', el.__dtTabindex);
+            delete el.__dtTabindex;
+        }
     }
 
     // Imagens sem regra (ou com rótulo deduzido) vistas ao navegar: ficam guardadas para o usuário
@@ -271,6 +291,8 @@
             if (!px) return;
             el.parentNode.insertBefore(px, el);
             el.setAttribute('data-dt-oculto', '');
+            // o botão do tema recebe o foco no lugar da original escondida (senão o Tab para nela, invisível)
+            if (px.tagName === 'BUTTON' && !('__dtTabindex' in el)) { el.__dtTabindex = el.getAttribute('tabindex'); el.setAttribute('tabindex', '-1'); }
             proxyDe.set(el, px);
         }
         if (sincronizar) sincronizar.push([el, px]); else sincronizarProxy(el, px);

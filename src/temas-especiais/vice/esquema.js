@@ -132,4 +132,16 @@ html .dt-check.dt-marcado{background-image:${caixa('url(#g)', 'url(#g)', visto)}
 /* dicas: cartão de mensagem do celular (canto bem arredondado, vidro escuro) */
 .x-tip{border-radius:14px!important;background:rgba(34,20,61,.94)!important;border:1px solid #4b2d7a!important;box-shadow:0 10px 30px -8px rgba(255,62,165,.55)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .x-tip .x-tip-header-text{font:400 13px ${A}!important;letter-spacing:.04em;color:#ffd1ec!important}
+/* Consulta Agendamento Diário: blocos com brilho neon, hora atual em pôr do sol, horas na fonte do jogo */
+html table[id^="TABLEBLOCOHORA_"][data-dt-agenda]{border-radius:4px!important}
+html table[id^="TABLEBLOCOHORA_"][data-dt-agenda="agendado"],html form .dt-amostra[data-dt-legenda="img_legendaazul"]{background:linear-gradient(135deg,#ff3ea5,#ff6f8f)!important;box-shadow:0 0 7px rgba(255,62,165,.65)!important}
+html table[id^="TABLEBLOCOHORA_"][data-dt-agenda="os"],html form .dt-amostra[data-dt-legenda="img_legendaverde"]{background:linear-gradient(135deg,#46f2a6,#2de2e6)!important;box-shadow:0 0 7px rgba(45,226,230,.55)!important}
+html table[id^="TABLEBLOCOHORA_"][data-dt-agenda="atrasado"],html form .dt-amostra[data-dt-legenda="img_legendavermelho"]{background:repeating-linear-gradient(135deg,#ff4d6d 0 3px,#ff8c42 3px 6px)!important;box-shadow:0 0 7px rgba(255,77,109,.6)!important}
+html table.TblPreta[id^="TABLEBLOCOHORA_"],html form .dt-amostra[data-dt-legenda="img_legendapreta"]{box-shadow:0 0 0 2px #fff,0 0 10px 2px rgba(255,140,66,.8)!important}
+html table[id^="TABLEBLOCOHORA_"][data-dt-agenda]:hover{outline-color:#2de2e6!important}
+html table[id^="TABLEHORAFIXA_"][data-dt-agenda]{background:rgba(45,26,79,.85)!important;box-shadow:inset 0 -2px 0 #ff3ea5!important}
+html table[id^="TABLEHORAFIXA_"][data-dt-agenda] span{font-family:${A}!important;font-weight:400!important;font-size:13px!important;letter-spacing:.06em;color:#ffd1ec!important}
+html table[id^="TABLEHORAFIXA_"][data-dt-agenda="agora"]{background:linear-gradient(90deg,#ff3ea5,#ff8c42)!important;box-shadow:0 0 12px rgba(255,62,165,.6)!important}
+html table[id^="TABLEHORAFIXA_"][data-dt-agenda="agora"] span{color:#1a0f2e!important}
+html table[id^="TABLECONSUTORPRODUTIVO_"]{background:linear-gradient(#ff3ea5,#ff8c42) 0 0/3px 100% no-repeat,rgba(34,20,61,.9)!important;box-shadow:none!important}
 ` } },

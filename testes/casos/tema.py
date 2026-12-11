@@ -269,3 +269,131 @@ def desempenho_grade(p):
     verificar(icones > 0, "com o tema ligado nenhuma imagem da grade virou ícone")
     limite = max(3 * sem, sem + 2000)
     verificar(com <= limite, f"com o tema a tela travou {com} ms ao consultar (sem tema: {sem} ms; limite {limite} ms)")
+
+
+@teste("Desempenho: relatório enorme do Reporting Services (Oficina > Relatórios > O.S. > O.S., tipo 6, 01/01/2025 a hoje: ~39 mil linhas) com o tema ligado não trava nem estoura a memória (antes das mudanças da 2.0.4 a aba travava ~50 s e passava de 7 GB)")
+def relatorio_grande(p):
+    p.preparar()
+    caminho = ["Oficina", "Relatórios", "O.S.", "O.S."]
+    if not p.js(ACHAR_MENU_JS, caminho):
+        print("         (pulado: a conta não tem Oficina > Relatórios > O.S. > O.S. no menu)")
+        return
+    import time
+    hoje = time.strftime("%d/%m/%Y")
+
+    def gerar(tema):
+        p.js(f"() => DealerTema.definir({{ tema: '{tema}' }})")
+        p.esperar(1000)
+        antes = p.js("() => oW5Portal.windows.length")
+        verificar(p.js(ABRIR_MENU_JS, caminho), "item Oficina > Relatórios > O.S. > O.S. não achado no menu")
+        p.esperar_js(f"() => oW5Portal.windows.length > {antes}", 15000, "a janela do relatório de O.S. não abriu")
+        tela_j = p.js("() => oW5Portal.windows[oW5Portal.windows.length - 1].id")
+        p.esperar_tela_carregada(tela_j)
+        t = p.tela(tela_j)
+        # só filtros (somente leitura): período longo e tipo 6, o relatório que travava
+        for campo, valor in (("#vDATAINICIO", "01/01/2025"), ("#vDATAFIM", hoje)):
+            t.locator(campo).fill(valor)
+            t.locator(campo).press("Tab")
+            p.esperar(600)
+        t.locator('input[name="vTIPO"][value="6"]').evaluate("e => { e.checked = true; e.click(); }")
+        p.esperar(1500)
+        n_jan = p.js("() => oW5Portal.windows.length")
+        inicio = time.time()
+        t.locator("#BTNGERAR").evaluate("e => e.click()")
+        p.esperar_js(f"() => oW5Portal.windows.length > {n_jan}", 30000, "a janela com o relatório não abriu")
+        rel = p.js("() => oW5Portal.windows[oW5Portal.windows.length - 1].id")
+        emb = f"document.querySelector('#{rel} iframe').contentDocument.querySelector('iframe[name=EMBPAGE]')"
+        p.js(MONITOR_JS)
+        # pronto: o relatório carregou inteiro e o "Aguarde" saiu (o servidor leva ~45 s para gerar)
+        p.esperar_js(f"""() => {{ try {{ const d = {emb}.contentDocument, v = document.querySelector('#{rel} iframe').contentDocument;
+            const ag = v.getElementById('dnf-aguarde');
+            return d.readyState === 'complete' && d.getElementsByTagName('tr').length > 100 && (!ag || ag.classList.contains('dnf-saindo')); }}
+            catch (e) {{ return false; }} }}""", 240000, f"com o tema '{tema}' o relatório não terminou em 4 min (ou o 'Aguarde' não saiu)")
+        segundos = time.time() - inicio
+        p.esperar(5000)                                   # tempo para qualquer coisa atrasada aparecer
+        trava = round(p.js("() => { clearInterval(window.__dtMonitor); return window.__dtMaiorTrava; }"))
+        linhas, folhas, esquema = p.js(f"""() => {{ const d = {emb}.contentDocument;
+            return [d.getElementsByTagName('tr').length, [...d.querySelectorAll('style[id^="dealer-tema"]')].map(s => s.id),
+                    d.documentElement.getAttribute('data-dealer-tema-esquema')]; }}""")
+        p.js("() => oW5Portal.closeAllWindows()")
+        p.esperar(1500)
+        return segundos, trava, linhas, folhas, esquema
+
+    s_sem, t_sem, linhas, _, _ = gerar("off")
+    s_com, t_com, linhas2, folhas, esquema = gerar("dracula")
+    print(f"         ({linhas} linhas; pronto em {s_sem:.0f} s sem tema e {s_com:.0f} s com o tema; maior trava: {t_sem} ms sem tema, {t_com} ms com o tema)")
+    verificar(esquema == "dracula" and folhas, f"o tema não chegou ao relatório (esquema: {esquema}, folhas: {folhas})")
+    limite_trava = max(3 * t_sem, t_sem + 3000)
+    verificar(t_com <= limite_trava, f"com o tema a tela travou {t_com} ms (sem tema: {t_sem} ms; limite {limite_trava} ms)")
+    verificar(s_com <= s_sem * 1.5 + 20, f"com o tema o relatório levou {s_com:.0f} s (sem tema: {s_sem:.0f} s)")
+
+
+@teste("Janela maximizada aberta num esquema (cyberpunk: título mais alto) continua ocupando a área depois de voltar ao original e trocar de esquema (sem vão embaixo)")
+def janela_troca_tema(p):
+    p.preparar()
+    p.js("() => DealerTema.definir({ tema: 'cyberpunk' })")
+    p.esperar(1500)
+    j = p.abrir_pessoas()
+    vao = lambda: p.js(f"""() => {{ const w = Ext.getCmp('{j}'); if (!w.maximized) return null;
+        return Math.round(oW5Portal.statusbar.getEl().dom.getBoundingClientRect().top - w.getEl().dom.getBoundingClientRect().bottom); }}""")
+    antes = vao()
+    if antes is None:
+        print("         (pulado: a janela não abriu maximizada)")
+        return
+    for tema in ("off", "dracula", "off"):
+        p.js(f"() => DealerTema.definir({{ tema: '{tema}' }})")
+        p.esperar(1200)
+        depois = vao()
+        verificar(abs(depois - antes) <= 1, f"depois de trocar para '{tema}' a janela maximizada ficou com {depois} px até a barra de status (antes: {antes} px)")
+    p.js("() => oW5Portal.closeAllWindows()")
+
+
+@teste("Teclado com o tema (Cadastro > Produto > Produto): o Tab sai do código do produto e segue a mesma ordem de sem tema; Enter no botão Consultar do tema consulta")
+def teclado_tema(p):
+    p.preparar()
+    caminho = ["Cadastro", "Produto", "Produto"]
+    if not p.js(ACHAR_MENU_JS, caminho):
+        print("         (pulado: a conta não tem Cadastro > Produto > Produto no menu)")
+        return
+    foco = """() => { const a = document.activeElement; if (!a) return null;
+        const o = a.__orig; return o ? 'tema:' + (o.id || o.getAttribute('src')) : a.tagName + '#' + a.id; }"""
+
+    def ordem(tema):
+        p.js(f"() => DealerTema.definir({{ tema: '{tema}' }})")
+        p.esperar(800)
+        antes = p.js("() => oW5Portal.windows.length")
+        verificar(p.js(ABRIR_MENU_JS, caminho), "item Cadastro > Produto > Produto não achado no menu")
+        p.esperar_js(f"() => oW5Portal.windows.length > {antes}", 15000, "a tela de Produto não abriu")
+        jan = p.js("() => oW5Portal.windows[oW5Portal.windows.length - 1].id")
+        p.esperar_tela_carregada(jan)
+        p.esperar(1500)
+        t = p.tela(jan)
+        campo = t.locator("#vPRODUTO_CODIGO")
+        campo.click()
+        campo.press("Control+a")
+        campo.type("123", delay=50)
+        seq = []
+        for _ in range(6):
+            p.page.keyboard.press("Tab")
+            p.esperar(500)
+            seq.append(t.locator('html').evaluate(foco))
+        return jan, t, seq
+
+    _, _, sem = ordem("off")
+    p.js("() => oW5Portal.closeAllWindows()")
+    p.esperar(800)
+    jan, t, com = ordem("dracula")
+    print(f"         (sem tema: {sem}; com o tema: {com})")
+    verificar(com[0] != "INPUT#vPRODUTO_CODIGO", f"com o tema o Tab voltou para o código do produto: {com}")
+    # o botão do tema conta como a original (mesma posição na ordem)
+    normal = lambda s: [x.replace("tema:", "INPUT#") for x in s]
+    verificar(normal(com) == sem, f"ordem do Tab diferente com o tema: {com} (sem tema: {sem})")
+    # Enter no Consultar do tema: só consulta (somente leitura); o evento do GeneXus é anotado e segue
+    t.locator('html').evaluate("() => { window.__evts = []; const ex = gx.evt.execEvt; gx.evt.execEvt = function (n) { __evts.push(n); return ex.apply(this, arguments); }; }")
+    t.locator('html').evaluate("() => document.getElementById('BTNCONSULTAR').previousElementSibling.focus()")
+    verificar(t.locator('html').evaluate(foco) == "tema:BTNCONSULTAR", f"o botão Consultar do tema não recebeu o foco ({t.locator('html').evaluate(foco)})")
+    p.page.keyboard.press("Enter")
+    p.esperar(1500)
+    evts = t.locator('html').evaluate("() => window.__evts")
+    verificar(any("DOBTNCONSULTAR" in e for e in evts), f"Enter no Consultar do tema não consultou (eventos: {evts})")
+    p.js("() => oW5Portal.closeAllWindows()")

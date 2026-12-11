@@ -423,6 +423,7 @@
         adicionarBotoesBuscaMenu();
         protegerArrastoSobreIframes();
         configurarInstrumentacao();
+        acompanharTema();
 
         // Toda Ext.Window se registra no WindowMgr quando é criada; interceptamos isso para
         // pegar janelas novas (menu, workspaces, duplicadas...) sem precisar de MutationObserver.

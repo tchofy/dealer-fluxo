@@ -60,6 +60,22 @@ O site não usa variáveis CSS, então o script **traduz as cores do próprio si
   Consultar) travava a tela por 15–40 s. Por isso `trocarVarias` mede todas as imagens antes de trocar a
   primeira e lê o estilo das originais depois da última, e o `MutationObserver` junta as imagens do lote todo.
   Código novo que percorre muitos elementos deve seguir o mesmo padrão (todas as leituras, depois todas as escritas).
+- **Desempenho: documentos enormes.** Num documento de 900 mil elementos (relatório O.S. do Reporting Services,
+  tipo 6, quase 2 anos: 39 mil linhas) **qualquer** troca de folha de estilo recalcula o estilo de tudo (4 a 14 s,
+  com layout quando a letra muda), e traduzir célula por célula levava ~24 s; a aba travava e estourava a memória.
+  Por isso:
+  - `garantirEstilo` e `processarFolha` só trocam o texto de uma folha quando ele muda (e não mudam a folha de lugar à
+    toa: `antesDe` mantém a ordem `-inline`, `-ajustes`, `-fonte`);
+  - as cópias traduzidas e os ajustes entram quando o `<body>` começa (`adiantarEstilos`), não no DOMContentLoaded:
+    cada linha já chega com eles. `cssAjustes` só olha o `<head>` (a agenda é exceção, e pequena);
+  - com mais de 20 mil elementos com estilo inline, `varrerInline` passa ao **modo em massa** (`inlineEmMassa`):
+    cada declaração diferente (no relatório, só `background-color:white|silver`) vira uma regra `!important` que acha
+    o texto exato no atributo (`[style*=";background-color:white;" i]`...), numa folha `-inline`. Atalhos
+    (`background:`), `!important`, imagem de fundo, tamanho de letra, fundo translúcido, `bgcolor` e `<font>` seguem um
+    a um; sem ajuste de contraste nem categorias. Em relatório do Reporting Services as regras já entram com 2000
+    linhas carregadas (`adiantarInlineRelatorio`), junto com os poucos elementos de fora que seguem um a um.
+  Resultado no relatório de O.S.: pronto em ~50 s (sem tema: ~45 s), maior trava ~3 s (sem tema: ~1,5 s) no Chromium.
+  No Firefox, o próprio navegador já trava ~25 s nesse relatório sem tema. Teste: `relatorio_grande`.
 
 ### Imagens viram HTML
 
@@ -69,6 +85,10 @@ Com um tema ativo, as imagens do site que só existem por causa do visual antigo
   e um ícone SVG. Os conhecidos estão na tabela `BOTOES` (texto como está desenhado na imagem + ícone + cor).
   Os desconhecidos são convertidos assim mesmo: o rótulo sai do nome do arquivo (`btnFiltroSelecao` →
   "Filtro Seleção") e o ícone de palavras-chave do rótulo; confira com o modo de depuração.
+  **Teclado:** o GeneXus acha o próximo campo do Tab pela posição em `form.elements` guardada na carga (`gxIndex`),
+  então o `<button>` do tema fica fora do form (`form="dt-sem-formulario"`), senão o Tab volta para o mesmo campo.
+  A original escondida sai da ordem do Tab (`tabindex=-1`, devolvido ao desfazer). O GeneXus cancela o Enter no
+  body: o `<button>` trata o Enter ele mesmo (vira clique). Teste: `teclado_tema` (Cadastro > Produto > Produto).
 - **Ícones** (tabela `IMG_ICONES`: ações das grades, paginação, calendário, lupa, alertas, bandeiras, e-mail/SMS/
   WhatsApp etc.) viram botões ou ícones SVG do mesmo tamanho; **caixinhas** `IcoMarcado(D).gif` viram checkbox; **quadrinhos de legenda** viram `<span>` com
   a cor traduzida (lida da própria imagem, então bate com a cor das linhas da grade).
@@ -155,6 +175,27 @@ de texto e erros de script nas telas.
 
 Para adicionar um esquema, acrescente uma entrada em `ESQUEMAS` (fundo, superficie, elevado, borda,
 apagado, texto + as 7 cores).
+
+### Telas com desenho próprio
+
+Algumas telas pintam o significado com cores inline ou têm HTML gerado, e a tradução cor a cor não basta:
+
+- **Quadro de agendamento** (dhtmlxScheduler, `QuadroAgendamento.shtml`) e a legenda dele: a cor original de cada
+  cartão vira uma categoria (`QUADRO_CATEGORIAS`, `data-dt-cat`).
+- **Consulta Agendamento Diário** (`wp_agendamentodiario.aspx`): cada bloco de 10 min (`table[id^="TABLEBLOCOHORA_"]`)
+  ganha `data-dt-agenda` pela cor original (`AGENDA_SITUACOES`: agendado, os, atrasado, indisponivel, disponivel,
+  ausente; nas horas do topo, hora e agora). Cada situação tem cor e padrão (liso, listrado, pontilhado, contorno),
+  e as amostras da legenda (`.dt-amostra[data-dt-legenda]`) usam o mesmo desenho. Bloco da hora atual: `TblPreta`.
+- **Paginação feita à mão com o `bgcolor` na linha** (CRM > Pesquisas: "Marcar / Desmarcar Todos", setas, "1 /15"):
+  a mesma barra dos rodapés das grades, desenhada nas células, com os cantos redondos nas pontas.
+- **Veículo > Estoque** (`wp_veiculoestoque.aspx`): a coluna de filtros da esquerda (`#TABLEFILTROESQUERDA`) vira um
+  cartão com títulos pequenos, itens em linhas e a quantidade num selo alinhado à direita; nomes longos quebram
+  (largura 250 px) em vez de empurrar os botões da direita para fora da tela.
+- **OS** (`wp_oficinadados.aspx`): os tipos da OS no alto (C1, R5, R6: `#GridtipoosContainerTbl`) viram um grupo de
+  botões grudados, com cantos redondos só nas pontas.
+
+Os especiais (`vice`, `cyberpunk`) têm a versão própria do agendamento e dos relatórios no `extra` de cada um; as
+outras telas acima usam as cores do esquema (as variáveis da paleta), que os especiais também têm.
 
 ## Temas de conta (gray e volks)
 

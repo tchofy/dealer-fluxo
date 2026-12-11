@@ -45,6 +45,30 @@
         });
     }
 
+    // O tema muda a altura do título e das bordas das janelas só por CSS (ex. cyberpunk: título com 27 px, no original
+    // 24): o ExtJS não refaz o layout, e a janela maximizada aberta num esquema fica com um vão embaixo no outro (ou passa
+    // da barra de status). Depois de cada troca, as maximizadas visíveis voltam a ocupar a área; as minimizadas se
+    // ajustam sozinhas ao reaparecer (o Ext.Window chama fitContainer no show). De novo quando as fontes do esquema
+    // terminam de carregar, que também mudam a altura do título.
+    function reajustarJanelasMaximizadas() {
+        oW5Portal.windows.forEach(j => {
+            try {
+                if (!j.maximized || !j.isVisible() || !j.fitContainer) return;
+                delete j.lastSize;           // o tamanho de fora é o mesmo: sem isso o setSize do Ext não refaz o corpo
+                j.fitContainer();
+            } catch (e) { /* janela fechando ou iframe ainda não existe */ }
+        });
+    }
+    function acompanharTema() {
+        const T = apiTema();
+        if (!T || typeof T.aoMudar !== 'function') return;
+        T.aoMudar(() => {
+            requestAnimationFrame(reajustarJanelasMaximizadas);
+            setTimeout(reajustarJanelasMaximizadas, 400);
+            if (document.fonts && document.fonts.ready) document.fonts.ready.then(reajustarJanelasMaximizadas, () => {});
+        });
+    }
+
     // Altura da barra em uso: a das configurações, ou a que está sendo escolhida agora (prévia nas configurações e na
     // configuração inicial, antes de salvar)
     let alturaBarraPrevia = null;
