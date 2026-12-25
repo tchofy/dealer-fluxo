@@ -132,7 +132,7 @@ def definicoes(fonte):
     out = {}
     for nome in ('BOTOES', 'IMG_ICONES'):
         a = fonte.index(f'const {nome} = {{')
-        for k, v in re.findall(r"^\s+'?([\w.-]+)'?: \[(.*)\],?$", fonte[a:fonte.index('\n    };', a)], re.M):
+        for k, v in re.findall(r"^\s+'?([\w.-]+)'?: \[(.*)\],?(?:\s*//.*)?$", fonte[a:fonte.index('\n    };', a)], re.M):
             q = re.findall(r"'([^']*)'", v)
             ic = q[1] if nome == 'BOTOES' and len(q) > 1 else (q[0] if q else '')
             out[k] = nome + '|' + v + '|' + ics.get(ic, '')

@@ -97,7 +97,7 @@
             if (tipo === 'texto') {
                 const texto = regra.texto || rotuloDoArquivo(src) || el.title || el.alt || '';
                 const dica = el.getAttribute('title') || el.getAttribute('alt') || '';
-                let ic = regra.icone ? [null, regra.icone, regra.cor] : (ICONE_POR_TEXTO.find(x => x[0].test(texto)) || ICONE_POR_TEXTO.find(x => x[0].test(dica)));
+                let ic = regra.icone ? [null, regra.icone, regra.cor] : (iconePorTexto(texto) || iconePorTexto(dica));
                 if (ic) { px.replaceChildren(svgIconeEl(doc, ic[1])); if (ic[2]) px.classList.add('dt-c-' + ic[2]); }
                 const sp = doc.createElement('span');
                 sp.textContent = texto;
@@ -189,7 +189,7 @@
         if (!t || /^GXM_/.test(t)) t = px.__regra.titulo || (t === 'GXM_display' ? 'Exibe' : t);
         if (px.title !== t) px.title = t;
         if (px.tagName === 'BUTTON') px.disabled = !!el.disabled;
-        if (px.__regra.tipo === 'check') px.classList.toggle('dt-marcado', !/MarcadoD\.|desmarcado/i.test(el.getAttribute('src') || ''));
+        if (px.__regra.tipo === 'check') px.classList.toggle('dt-marcado', !/MarcadoD\.|desmarcado|(^|\/)uncheck\./i.test(el.getAttribute('src') || ''));
     }
 
     function desfazerProxy(el) {
@@ -377,7 +377,7 @@
         const fundo = inp.parentNode;
         if (!fundo || fundo.nodeType !== 1 || !fundo.closest('span.BaseRBtn')) return;
         const t = inp.value || inp.title || '';
-        const ic = ICONE_POR_TEXTO.find(x => x[0].test(t));
+        const ic = iconePorTexto(t);
         if (!ic) { desmarcarBotaoRedondo(fundo); return; }
         let u = urlsMascara.get(ic[1]);
         if (!u) { u = mascaraUrl(ic[1]); urlsMascara.set(ic[1], u); }

@@ -150,7 +150,7 @@ a.BasicNodeTextDecoration[style*="${arq}" i]::before{content:'';position:absolut
 `;
         s += noArvore('customIcons/folder', 'pasta', 'amarelo') + noArvore('customIcons/folderopen', 'pastaAberta', 'amarelo')
             + noArvore('customIcons/page', 'documento', 'azul')
-            + noArvore('selectRow', 'checkGrosso', 'verde') + noArvore('unselectRow', 'checkGrosso', 'vermelho')
+            + noArvore('selectRow', 'checkGrosso', 'verde') + noArvore('unselectRow', 'xGrosso', 'vermelho')
             + noArvore('WorkflowOrganizationalModel', 'predio', 'azul') + noArvore('WorkflowRole', 'usuarios', 'magenta')
             + noArvore('WorkflowUser', 'usuario', 'ciano');
         if (!ext) return s;

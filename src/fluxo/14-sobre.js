@@ -11,6 +11,13 @@
     // Novidades de cada versão (a mais nova primeiro), mostradas na aba Sobre. Uma entrada por versão publicada,
     // em linguagem de usuário; o mesmo texto serve para a mensagem da tag v<versão> (notas da versão no GitHub).
     const NOVIDADES = [
+        ['2.0.5', [
+            'Tema: ícones para mais 19 botões e imagens relatados na 2.0.4 (atendimento do veículo, lote contábil, filtro de seleção, estoque, avaliação de usados)',
+            'Tema: situações que só mudavam de cor agora também mudam de forma (sinais, bandeiras, marcado e desmarcado, requisição de produtos, serviços da OS, entregar e receber)',
+            'Tema: desenhos revisados e mais fiéis aos originais (transferência, PDF, Word, carrinho, perguntas, horário, feriado, etiqueta, regime especial)',
+            'Tema: botões com o texto certo: "Comprar" aparecia como "Proposta", um "Confirmar" aparecia só como disquete e "Consultar Agendamento Ford" saía cortado',
+            'Tema: botões sem ícone próprio ganham um ícone que combina com a ação ("Excluir Cliente" aparecia com o de adicionar)',
+        ]],
         ['2.0.4', [
             'Tema: o Tab não volta mais para o mesmo campo (ex.: código em Cadastro > Produto > Produto), e Enter nos botões do tema funciona (antes só o Espaço)',
             'Tema: relatórios muito grandes (ex.: O.S. de quase 2 anos) não travam mais a aba nem esgotam a memória',
