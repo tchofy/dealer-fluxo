@@ -11,6 +11,10 @@
     // Novidades de cada versão (a mais nova primeiro), mostradas na aba Sobre. Uma entrada por versão publicada,
     // em linguagem de usuário; o mesmo texto serve para a mensagem da tag v<versão> (notas da versão no GitHub).
     const NOVIDADES = [
+        ['2.0.6', [
+            'Tema: ícones para mais 12 botões e imagens relatados na 2.0.5 (Pagamento Dia, Locação, Pedido FEI, Produto Balcão, faturamento de peças Fiat)',
+            'Tema: as bolinhas de resposta das Pesquisas de Pós-Venda, que eram imagens, agora são botões de opção com o visual de cada tema (inclusive GTA VI e Cyberpunk 2077)',
+        ]],
         ['2.0.5', [
             'Tema: ícones para mais 19 botões e imagens relatados na 2.0.4 (atendimento do veículo, lote contábil, filtro de seleção, estoque, avaliação de usados)',
             'Tema: situações que só mudavam de cor agora também mudam de forma (sinais, bandeiras, marcado e desmarcado, requisição de produtos, serviços da OS, entregar e receber)',

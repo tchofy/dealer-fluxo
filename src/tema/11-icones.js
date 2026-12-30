@@ -193,6 +193,7 @@
         olhoRiscado: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/>',
         despertador: '<circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 2M4 6l3-3M20 6l-3-3M7.5 19.5L6 21M16.5 19.5L18 21"/>',
         caixaEntrada: '<path d="M8 9H5l-2 5v6h18v-6l-2-5h-3"/><path d="M3 14h5l1.5 2.5h5L16 14h5"/><path d="M12 3v9M8.5 8.5l3.5 3.5 3.5-3.5"/>',
+        lista: '<path d="M9.5 6H21M9.5 12H21M9.5 18H21"/><path d="M4.5 6v.01M4.5 12v.01M4.5 18v.01" stroke-width="4"/>',
     };
     const SVG_ATRS = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
     // <svg> do ícone como elemento (sem innerHTML, que gera aviso na validação do AMO). Cada ícone é lido uma

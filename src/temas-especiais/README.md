@@ -40,7 +40,8 @@ Confira cada item no portal, com fotos, antes de dar por pronto.
      de seção, avisos;
    - caixas de marcar e opções (`input[type=checkbox]`, `input[type=radio]`: vazia, marcada, sob o mouse, foco,
      desativada) e as caixinhas que o tema desenha no lugar de `IcoMarcado(D).gif` (`.dt-check`, `.dt-check.dt-marcado`;
-     ex. lista de fluxos da tela inicial).
+     ex. lista de fluxos da tela inicial). As bolinhas em imagem (`IcoRadionButton(D).jpg`) viram `input[type=radio]`: o
+     visual das opções já vale para elas.
 3. **Fonte própria**, se o visual pedir: o arquivo `.woff2` na pasta (licença livre, só os caracteres latinos), a
    licença no `especial.json` e, no `recursos.js`, uma constante com o `@font-face` usando `url(@fonte:<arquivo>@)`.
 4. **`fluxo.js`**: `function css<Nome>()` com todo o CSS preso a `html[data-dealer-tema-esquema="<id>"]`, cobrindo a

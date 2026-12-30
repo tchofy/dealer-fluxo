@@ -85,9 +85,15 @@
             const noLink = el.tagName === 'IMG' && !el.hasAttribute('onclick') && el.closest('a[href], a[onclick]');
             const botao = !noLink && (clicavel || regra.clique || tipo === 'texto' || regra.caixa);
             // <img> dentro de <a>: um <span> dentro do link, o clique sobe sozinho
-            px = doc.createElement(botao ? 'button' : 'span');
-            if (botao) {
-                px.type = 'button';
+            // opção em imagem: vira um radio de verdade, com o visual de radio do esquema (inclusive o dos especiais)
+            px = doc.createElement(tipo === 'radio' ? 'input' : botao ? 'button' : 'span');
+            if (tipo === 'radio') {
+                px.type = 'radio';                     // sem name: quem desmarca as outras é o site, trocando as imagens
+                if (!botao) px.tabIndex = -1;
+                if (noLink) px.style.pointerEvents = 'none';     // o clique é do link em volta
+            }
+            if (botao || tipo === 'radio') {
+                if (botao && tipo !== 'radio') px.type = 'button';
                 // fora de qualquer <form> (form apontando para um id que não existe): o GeneXus guarda a posição de cada
                 // campo em form.elements na carga (gxIndex) e acha o próximo do Tab por ela; um <button> novo dentro do
                 // form desloca tudo, e o Tab voltava para o mesmo campo (Cadastro > Produto > Produto, código do produto)
@@ -108,7 +114,7 @@
                 // com fonte maior, rótulo de duas linhas não cabe na altura da imagem: o botão cresce
                 if (escala > 1) { px.style.minHeight = (h0 >= 18 ? h0 : 26) + 'px'; px.style.height = 'auto'; }
                 else px.style.height = (h0 >= 18 ? h0 : 26) + 'px';
-            } else {
+            } else if (tipo !== 'radio') {
                 if (regra.cor) px.classList.add('dt-c-' + regra.cor);
                 px.replaceChildren(svgIconeEl(doc, tipo === 'check' ? 'check' : regra.icone));
                 if (tipo === 'icone') {
@@ -151,6 +157,8 @@
                     if (el.disabled) return;
                     try { if (typeof el.onfocus === 'function') el.onfocus(); } catch (e) { /* gx */ }
                     el.click();
+                    // o preventDefault desfaz a marcação do navegador só depois do evento: aí o estado volta a ser o da imagem
+                    if (tipo === 'radio') window.setTimeout(() => marcarRadio(el, px), 0);
                 });
                 if (!botao && !clicavel) px.style.cursor = '';
                 // Enter no botão: o GeneXus trata o Enter no body (cancela o evento e roda a lógica dele, que só conhece os
@@ -172,6 +180,8 @@
         return px;
     }
 
+    function marcarRadio(el, px) { px.checked = !/ButtonD\./i.test(el.getAttribute('src') || ''); }
+
     function sincronizarProxy(el, px, cs) {
         // a original fica "escondida" sem display:none, então o estilo calculado ainda diz se o site a esconde
         // (com !important: o CSS dos botões novos usa display com !important e passaria por cima)
@@ -188,7 +198,8 @@
         let t = el.getAttribute('title') || el.getAttribute('alt') || '';
         if (!t || /^GXM_/.test(t)) t = px.__regra.titulo || (t === 'GXM_display' ? 'Exibe' : t);
         if (px.title !== t) px.title = t;
-        if (px.tagName === 'BUTTON') px.disabled = !!el.disabled;
+        if (px.tagName === 'BUTTON' || px.tagName === 'INPUT') px.disabled = !!el.disabled;
+        if (px.__regra.tipo === 'radio') marcarRadio(el, px);
         if (px.__regra.tipo === 'check') px.classList.toggle('dt-marcado', !/MarcadoD\.|desmarcado|(^|\/)uncheck\./i.test(el.getAttribute('src') || ''));
     }
 
@@ -292,7 +303,7 @@
             el.parentNode.insertBefore(px, el);
             el.setAttribute('data-dt-oculto', '');
             // o botão do tema recebe o foco no lugar da original escondida (senão o Tab para nela, invisível)
-            if (px.tagName === 'BUTTON' && !('__dtTabindex' in el)) { el.__dtTabindex = el.getAttribute('tabindex'); el.setAttribute('tabindex', '-1'); }
+            if ((px.tagName === 'BUTTON' || px.tagName === 'INPUT') && !('__dtTabindex' in el)) { el.__dtTabindex = el.getAttribute('tabindex'); el.setAttribute('tabindex', '-1'); }
             proxyDe.set(el, px);
         }
         if (sincronizar) sincronizar.push([el, px]); else sincronizarProxy(el, px);

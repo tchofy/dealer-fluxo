@@ -214,7 +214,7 @@ def main():
         tab = {n: [k for k in l if k in so] for n, l in tab.items()}
     idx = originais(tab['BOTOES'] + tab['IMG_ICONES'], a.baixar)
     icone_de, caixa = {}, set()
-    for k, v in re.findall(r"^\s+'?([\w.-]+)'?: \[([^\n]*)\],?$", fonte, re.M):
+    for k, v in re.findall(r"^\s+'?([\w.-]+)'?: \[([^\n]*)\],?(?:[ \t]*//[^\n]*)?$", fonte, re.M):
         m = re.findall(r"'([^']*)'", v)
         icone_de.setdefault(k, m)
         if 'caixa: true' in v: caixa.add(k)

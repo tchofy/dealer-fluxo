@@ -32,6 +32,52 @@ def especiais(p):
     verificar(estado() == [None, None], f"com o tema desligado o CSS do especial ficou: {estado()}")
 
 
+@teste("Bolinhas de opção em imagem (IcoRadionButton, Pesquisas de Pós-Venda) viram radio de verdade: estado, clique, teclado, visual do especial; voltam com o tema desligado")
+def radio_imagem(p):
+    # As imagens são postas numa tela qualquer (só no navegador), com um clique local que troca as imagens como o site
+    # faz: não depende de haver pesquisa no dia nem responde uma de verdade.
+    p.preparar()
+    j = p.abrir_pessoas()
+    p.js("() => DealerTema.definir({ tema: 'dracula' })")
+    doc = f"document.querySelector('#{j} iframe').contentDocument"
+    p.js(f"""() => {{ const d = {doc}, cx = d.createElement('div'); cx.id = 'dtTesteRadio';
+        cx.style.cssText = 'position:fixed;left:20px;top:20px;z-index:99999';
+        const l = [0, 1, 2].map(i => {{ const e = d.createElement('input'); e.type = 'image'; e.src = '/Resources/IcoRadionButton' + (i ? 'D' : '') + '.jpg';
+            e.onclick = () => {{ l.forEach(o => o.setAttribute('src', '/Resources/IcoRadionButton' + (o === e ? '' : 'D') + '.jpg')); return false; }}; return e; }});
+        cx.append(...l); d.forms[0].appendChild(cx); }}""")
+    estado = lambda: p.js(f"() => [...{doc}.querySelectorAll('#dtTesteRadio input[type=radio]')].map(r => r.checked)")
+    def espera(certo, mensagem):
+        p.esperar_condicao(lambda: estado() == certo, 5000)
+        verificar(estado() == certo, f"{mensagem}: {estado()}")
+    espera([True, False, False], "as imagens não viraram radios com o estado certo")
+    verificar(p.js(f"() => [...{doc}.forms[0].elements].every(e => !e.classList.contains('dt-radio'))"),
+              "o radio do tema entrou no form (desloca o Tab do GeneXus)")
+    radios = p.tela(j).locator("#dtTesteRadio input[type=radio]")
+    radios.nth(1).click()
+    espera([False, True, False], "clicar não marcou a opção")
+    radios.nth(1).click()
+    p.esperar(300)
+    espera([False, True, False], "clicar de novo desmarcou a opção")
+    radios.nth(2).focus()
+    p.page.keyboard.press("Enter")
+    espera([False, False, True], "Enter não marcou a opção")
+    verificar(p.js(f"() => {doc}.activeElement === {doc}.querySelectorAll('#dtTesteRadio input[type=radio]')[2]"), "a opção perdeu o foco ao ser marcada")
+    radios.nth(0).focus()
+    p.page.keyboard.press("Space")
+    espera([True, False, False], "Espaço não marcou a opção")
+    for id_ in ("vice", "cyberpunk"):
+        p.js(f"() => DealerTema.definir({{ tema: '{id_}' }})")
+        fundo = lambda: p.js(f"() => [...{doc}.querySelectorAll('#dtTesteRadio input[type=radio]')].map(r => getComputedStyle(r).backgroundImage)")
+        p.esperar_condicao(lambda: len(fundo()) == 3 and all("svg" in f for f in fundo()), 8000)
+        f = fundo()
+        verificar(len(f) == 3 and all("svg" in x for x in f) and f[0] != f[1] and estado() == [True, False, False],
+                  f"{id_}: a opção não tem o desenho do especial: {[x[:40] for x in f]} {estado()}")
+    p.js("() => DealerTema.definir({ tema: 'off' })")
+    p.esperar_condicao(lambda: estado() == [], 5000)
+    verificar(estado() == [] and p.js(f"() => {doc}.querySelectorAll('#dtTesteRadio input[data-dt-oculto]').length") == 0,
+              "com o tema desligado as imagens originais não voltaram")
+
+
 @teste("Tema (alfa): desligado; caixa de aceite libera a aba e o menu Tema da engrenagem; muda na hora e Cancelar volta; aceite da depuração; aceite e menu da fonte; ícones e sino com tema; mantém ao recarregar")
 def tema(p):
     p.preparar()

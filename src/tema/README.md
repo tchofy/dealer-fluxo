@@ -90,7 +90,7 @@ Com um tema ativo, as imagens do site que só existem por causa do visual antigo
   A original escondida sai da ordem do Tab (`tabindex=-1`, devolvido ao desfazer). O GeneXus cancela o Enter no
   body: o `<button>` trata o Enter ele mesmo (vira clique). Teste: `teclado_tema` (Cadastro > Produto > Produto).
 - **Ícones** (tabela `IMG_ICONES`: ações das grades, paginação, calendário, lupa, alertas, bandeiras, e-mail/SMS/
-  WhatsApp etc.) viram botões ou ícones SVG do mesmo tamanho; **caixinhas** `IcoMarcado(D).gif` viram checkbox; **quadrinhos de legenda** viram `<span>` com
+  WhatsApp etc.) viram botões ou ícones SVG do mesmo tamanho; **caixinhas** `IcoMarcado(D).gif` viram checkbox; **bolinhas de opção** `IcoRadionButton(D).jpg` (respostas das Pesquisas de Pós-Venda) viram um `<input type="radio">` de verdade, com o visual de radio do esquema; **quadrinhos de legenda** viram `<span>` com
   a cor traduzida (lida da própria imagem, então bate com a cor das linhas da grade).
 - No portal (ExtJS), os sprites dos botões da barra, das ferramentas das janelas, das setas de menu, das
   marcas de menu e da paginação viram ícones SVG em máscara CSS, pintados com a cor do tema.

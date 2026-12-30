@@ -463,6 +463,13 @@
         btnsolicitarcancelamento: ['Solicitar Cancelamento', 'aviso', 'amarelo'],
         btnliberarlotep: ['Liberar Lote', 'cadeadoAberto', 'verde'],                // imagem não está nas pastas públicas
         btnliberarlotedp: ['Liberar Lote', 'cadeadoAberto', 'verde', { desativado: true }],
+        // Relatos 2.0.6
+        btnpagtodiacreditodebito: ['Crédito/Débito', 'lista', 'azul'],
+        btnpagtodiaquitacao: ['Quitação', 'lista', 'azul'],
+        btntitulos: ['Títulos', 'cifrao', 'verde'],
+        btnmeuspedidos: ['Meus Pedidos', 'checklist', 'azul'],                      // como o btnlistasmall
+        btnnovopedido: ['Novo Pedido', 'mais', 'verde'],
+        btnrecorrencia1: ['Recorrência', 'cartao', 'azul'],                         // no cartão (o btnrecorrencia tem as setas)
     };
     // Ícones: nome do arquivo -> [ícone, cor, {titulo, caixa (cara de botão), clique}]
     const IMG_ICONES = {
@@ -802,6 +809,11 @@
         icoprospect: ['binoculo', 'azul'],
         icoselfamiliaveiculo: ['carro', 'laranja'],
         icoseltmo: ['ferramentas', 'azul'],
+        // Relatos 2.0.6
+        actionmanagefilters: ['filtro', 'azul'],
+        iconoticeerror: ['alerta', 'vermelho'],
+        icosacodinheiro: ['sacoDinheiroCheio', 'verde'],                           // "Credor possui adiantamento / título em aberto"
+        icosacodinheirod: ['sacoDinheiro', null, { desativado: true }],            // sem saldo: vazio, não só outra cor
     };
     // ícone e cor de um botão de texto que não está em BOTOES, pelo rótulo deduzido do nome do arquivo
     // A primeira regra que casa vale; o texto chega sem acentos (iconePorTexto). Negações e ações vêm antes dos nomes:
@@ -868,6 +880,9 @@
                 return w;
             }).join(' ').replace(/^./, ch => ch.toUpperCase());
     }
+    // bolinha de opção em imagem (IcoRadionButton marcada, IcoRadionButtonD vazia; ex. respostas das Pesquisas de Pós-Venda):
+    // a mesma regra para as duas, então responder só muda o estado do substituto, sem recriá-lo (o foco fica nele)
+    const REGRA_RADIO = { tipo: 'radio' };
     const cacheRegras = new Map();     // nome do arquivo -> regra (o mesmo objeto sempre: serve de identidade)
     function regraDe(src) {
         if (!src || /^data:/i.test(src)) return null;
@@ -876,10 +891,11 @@
         let r = null, x;
         if (/logo/.test(nome) || /\/logo\//i.test(src)) r = { tipo: 'manter' };
         else if (/^(icomarcadod?|checkbox(des)?marcado|(un)?check)$/.test(nome)) r = { tipo: 'check' };
+        else if (/^icoradionbuttond?$/.test(nome)) r = REGRA_RADIO;
         else if (/legenda/.test(nome)) r = { tipo: 'amostra' };
         else if (nome === 'portuguese') r = { tipo: 'figura', classe: 'dt-bandeira-br', titulo: 'Português' };   // bandeira do Brasil desenhada
         else if (/^(icobranco|img_transparente|transparencia|hide)$/.test(nome)) r = { tipo: 'vazio' };   // espaços em branco de propósito
-        else if (/^(barcode_scanner|multichannelmessage|semfoto|gp_normal_btn|icoradionbuttond?|img_agendamento(on|off))$/.test(nome)) r = { tipo: 'manter' };   // ilustrações / widgets   // espaço em branco de propósito (ex. peça sem marca)
+        else if (/^(barcode_scanner|multichannelmessage|semfoto|gp_normal_btn|img_agendamento(on|off))$/.test(nome)) r = { tipo: 'manter' };   // ilustrações / widgets   // espaço em branco de propósito (ex. peça sem marca)
         else if (/^tab(begin|end)?(un)?selected(un)?(selected|end)?$|^tab(begin|end)(un)?selected$/.test(nome)) r = { tipo: 'vazio' };
         else if ((x = IMG_ICONES[nome])) r = Object.assign({ tipo: 'icone', icone: x[0], cor: x[1] }, x[2]);
         else if ((x = BOTOES[nome])) r = Object.assign({ tipo: 'texto', texto: x[0], icone: x[1], cor: x[2] }, x[3]);
